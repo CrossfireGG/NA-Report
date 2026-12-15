@@ -87,6 +87,15 @@ FIELDS = {
     "rrset": ("Round Robin", [
         ("teams", "Number of Teams (2-10)", "6"),
     ]),
+    "brset": ("Bracket Info", [
+        ("fmt", "Format (SINGLE, DOUBLE or SWISS)", "SINGLE"),
+        ("teams", "Number of Teams (4-64)", "8"),
+        ("stage", "Stage Name", "Playoffs"),
+        ("reset", "Double: Grand Final Reset (YES or NO)", "NO"),
+        ("wins", "Swiss: Wins to Advance (blank = none)", "3"),
+        ("losses", "Swiss: Losses to Go Out (blank = none)", "3"),
+        ("rounds", "Swiss: Number of Rounds", "5"),
+    ]),
     "leadset": ("Stat Leaders Info", [
         ("stat", "Stat", "K/D RATIO"),
         ("subtitle", "Subtitle", "TEN MANS · WEEK 1"),

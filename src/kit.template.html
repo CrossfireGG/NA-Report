@@ -285,7 +285,7 @@ const COLORS = {red:'#D52B1E', blue:'#0A3161', green:'#006847'};
 const colorOf = c => COLORS[String(c||'').trim().toLowerCase()] || (/^#[0-9a-f]{3,8}$/i.test(String(c||'').trim()) ? String(c).trim() : '#D52B1E');
 
 /* ---------- data ---------- */
-const MULTI = new Set(['recap','highlight','gtw','pred','pred2','standings','bracket','picks','rr','rrset','results','leaders','leadset','sched','schedset']);
+const MULTI = new Set(['recap','highlight','gtw','pred','pred2','standings','bracket','picks','rr','rrset','brset','results','leaders','leadset','sched','schedset']);
 function blank(){
   const D = {};
   for (const [k, f] of Object.entries(SCHEMA.fields)) { const o = Object.fromEntries(f.rows.map(r => [r[0], r[2]])); D[k] = MULTI.has(k) ? [o] : o; }
@@ -310,7 +310,8 @@ const load = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch(
 const store = (o) => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} };
 let saved = load() || {};
 let DATA = merge(saved.data);
-function resolve(n){ const o = {...DATA}; for (const k of MULTI){ const a = DATA[k]; o[k] = a[Math.max(0, Math.min(n, a.length - 1))]; } return o; }
+/* n = which copy, plus 100 for each extra screen of a big bracket */
+function resolve(x){ const n = x % 100, o = {...DATA, copyN: n, page: Math.floor(x / 100)}; for (const k of MULTI){ const a = DATA[k]; o[k] = a[Math.max(0, Math.min(n, a.length - 1))]; } return o; }
 let D = resolve(0);
 const idb = () => new Promise(res => { try { const r = indexedDB.open('na-report-kit', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } });
 async function loadCache(){ const db = await idb(); if (!db) return; await new Promise(res => { try { const tx = db.transaction('img'), st = tx.objectStore('img'), out = {};
@@ -485,20 +486,8 @@ R.standings = () => { const rows = D.standings.slice(0, 12), n = Math.max(rows.l
   ${rows.map((r, i) => `<tr style="height:${rh}px"><td class="bb" style="font-size:${Math.round(fs*1.1)}px;background:${rankBg(i)};color:${i<3?'#fff':'#A8ADB8'}">${esc(r.rank)}</td><th scope="row" class="bb" style="text-align:left;font-size:${Math.round(fs*1.12)}px">${esc(r.player)}</th>${td(r.wl)}${td(r.win)}${td(r.kd)}${td(r.streak, /^l/i.test(r.streak)?'color:#A8ADB8':'')}</tr>`).join('')}
   </tbody></table></div></div>`; };
 
-R.bracket = () => { const S = Object.fromEntries(D.bracket.map(r => [String(r.slot).trim().toUpperCase(), r]));
-  const g = k => S[k] || {seed:'', team:'TBD', score:''};
-  const match = (k) => { const a = g(k+'-A'), b = g(k+'-B'), w = winner(a.score, b.score);
-    const row = (t, won) => `<div class="row"><p class="lb" style="margin:0;width:30px;font-size:16px;letter-spacing:.06em">${esc(t.seed)}</p><p class="bb" style="margin:0;flex:1;font-size:36px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.team)}</p><p class="bb" style="margin:0;font-size:38px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.score===''?'–':t.score)}</p></div>`;
-    return `<div class="mc">${row(a, w===1)}${row(b, w===2)}</div>`; };
-  const col = (title, color, body, just='space-around') => `<div style="display:flex;flex-direction:column;gap:14px"><p class="lb" style="margin:0;font-size:18px;border-bottom:3px solid ${color};padding-bottom:8px">${title}</p><div style="flex:1;display:flex;flex-direction:column;justify-content:${just};gap:14px">${body}</div></div>`;
-  const ch = g('CHAMP');
-  return `<div class="g full"><div class="pad">${head('EVENT BRACKET', D.show.event + ' · Playoffs')}
-  <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px">
-    ${col('Quarterfinals','#D52B1E',['QF1','QF2','QF3','QF4'].map(match).join(''))}
-    ${col('Semifinals','#0A3161',['SF1','SF2'].map(match).join(''))}
-    ${col('Grand final','#006847',match('F') + `<p class="lb" style="margin:0;font-size:18px">${esc(D.show.finalInfo)}</p>`,'center')}
-    ${col('Champion','#A8ADB8',`<div class="cB" style="padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:16px">${badge(ch.team, ch.logo, 170)}<p class="bb" style="margin:0;font-size:60px;text-align:center">${esc(ch.team)}</p></div>`,'center')}
-  </div></div></div>`; };
+/*__BRACKET_CORE__*/
+/*__BRACKET_VIEW__*/
 
 R.gtw = () => { const t = D.gtw;
   const side = (s, A) => `<div class="pn" style="border-top:8px solid ${A?'#D52B1E':'#006847'};padding:48px 56px;display:flex;flex-direction:column;align-items:${A?'flex-start':'flex-end'};justify-content:center;gap:22px;text-align:${A?'left':'right'}">
@@ -676,11 +665,17 @@ const VIEWS = [
   ['Ticker', [['ticker','League ticker']]],
 ];
 const NAMES = Object.fromEntries(VIEWS.flatMap(g => g[1]));
-const USES = {recap:['show','recap','teams','players'], highlight:['highlight'], highlight2:['highlight'], standings:['show','standings'], bracket:['show','bracket','teams'], gtw:['show','gtw','teams'], predictions:['pred','hosts'], predictions2:['pred2','picks','predictors','teams'], rr:['show','rrset','rr','teams'], results:['show','results','teams'], leaders:['leadset','leaders','players'], schedule:['schedset','sched','teams'],
+const USES = {recap:['show','recap','teams','players'], highlight:['highlight'], highlight2:['highlight'], standings:['show','standings'], bracket:['brset','bracket','show','teams'], gtw:['show','gtw','teams'], predictions:['pred','hosts'], predictions2:['pred2','picks','predictors','teams'], rr:['show','rrset','rr','teams'], results:['show','results','teams'], leaders:['leadset','leaders','players'], schedule:['schedset','sched','teams'],
   'lt-host':['hosts'], 'lt-topic':['show'], 'lt-score':['recap','show'], 'lt-stat':['recap'], 'lt-pick':['hosts'], ticker:['ticker']};
 const OPAQUE = new Set(['recap','standings','bracket','gtw','predictions','predictions2','rr','results','leaders','schedule']);
 const INDEXED = new Set(['lt-host','lt-pick']);
 const COPYKEY = {recap:'recap', highlight:'highlight', highlight2:'highlight', standings:'standings', bracket:'bracket', gtw:'gtw', predictions:'pred', predictions2:'picks', rr:'rr', results:'results', leaders:'leaders', schedule:'sched', 'lt-score':'recap', 'lt-stat':'recap'};
+const copyList = id => { const k = COPYKEY[id]; if (!k) return [0]; const L = DATA[k].map((_, i) => i);
+  return id === 'bracket' ? L.flatMap(i => brPages(i).map((p, pi) => brShows(p) ? i + 100 * pi : -1).filter(x => x >= 0)) : L; };
+const copyTag = (id, n) => { const k = COPYKEY[id]; if (!k) return ''; const lb = id === 'bracket' ? brPages(n % 100)[Math.floor(n / 100)]?.label : '';
+  return (DATA[k].length > 1 ? ' ' + (n % 100 + 1) : '') + (lb ? ' ' + lb : ''); };
+const pickName = (id, n) => { const k = COPYKEY[id], many = DATA[k].length > 1, lb = id === 'bracket' ? brPages(n % 100)[Math.floor(n / 100)]?.label : '';
+  return lb ? (many ? `${n % 100 + 1} · ` : '') + lb : copyName(k, n % 100); };
 const copyName = (k, i) => { const v = DATA[k][i]; if (Array.isArray(v)) return `${SCHEMA.tables[k].tab} ${i + 1}`;
   return `${i + 1} · ${v.teamA || 'Team A'} vs ${v.teamB || 'Team B'}`; };
 
@@ -763,20 +758,6 @@ RV.predictions = () => { const p = D.pred, H = D.hosts.slice(0, 4), cols = ['#D5
   <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;flex-direction:column"><div class="cB" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">CONSENSUS</p></div>
     <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb" style="margin:0;font-size:46px">${esc(p.consensus)}</p>${bug(46,20)}</div></div>
   </div></div>`; };
-RV.bracket = () => { const S = Object.fromEntries(D.bracket.map(r => [String(r.slot).trim().toUpperCase(), r]));
-  const g = k => S[k] || {seed:'', team:'TBD', score:''};
-  const match = (k, fs = 34) => { const a = g(k+'-A'), b = g(k+'-B'), w = winner(a.score, b.score);
-    const row = (t, won) => `<div class="row"><p class="lb" style="margin:0;width:28px;font-size:15px;letter-spacing:.06em">${esc(t.seed)}</p><p class="bb" style="margin:0;flex:1;font-size:${fs}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.team)}</p><p class="bb" style="margin:0;font-size:${fs + 2}px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.score===''?'–':t.score)}</p></div>`;
-    return `<div class="mc">${row(a, w===1)}${row(b, w===2)}</div>`; };
-  const sec = (title, color, body) => `<div style="display:flex;flex-direction:column;gap:12px"><p class="lb" style="margin:0;font-size:18px;border-bottom:3px solid ${color};padding-bottom:8px">${title}</p>${body}</div>`;
-  const ch = g('CHAMP');
-  return `<div class="g full"><div class="pad">${head('EVENT BRACKET', D.show.event + ' · Playoffs')}
-  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px;min-height:0">
-    ${sec('Quarterfinals', '#D52B1E', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${['QF1','QF2','QF3','QF4'].map(k => match(k)).join('')}</div>`)}
-    ${sec('Semifinals', '#0A3161', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${['SF1','SF2'].map(k => match(k)).join('')}</div>`)}
-    ${sec('Grand final', '#006847', match('F', 44) + (D.show.finalInfo ? `<p class="lb" style="margin:0;font-size:18px">${esc(D.show.finalInfo)}</p>` : ''))}
-    <div class="cB" style="padding:28px 30px;display:flex;align-items:center;gap:28px">${badge(ch.team, ch.logo, 150)}<div style="min-width:0"><p class="lb" style="margin:0;font-size:18px;color:#C8CBD2">Champion</p><p class="bb" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.team)}</p></div></div>
-  </div>${vBug()}</div></div>`; };
 RV.leaders = () => { const L = leaderRows(), top = L[0] || {player: 'PLAYER', team: '', value: '0', photo: ''}, rest = L.slice(1), s = D.leadset;
   const heroPic = pic(top.photo || playerPhoto(top.player), 300, 300, {radius: 12}) || `<div class="badge" style="width:300px;height:300px;border-radius:12px;flex:none"><span class="bb" style="font-size:140px;color:#C8CBD2;padding-top:14px">${esc(initials(top.player))}</span></div>`;
   return `<div class="g full"><div class="pad">${head('STAT LEADERS', s.subtitle)}
@@ -864,12 +845,12 @@ if (P.has('program')){
   let status = 'Loading the Sheet…';
   const push = () => { st.data = DATA; sendLive(st); paint(); };
   function paint(){
-    const nameOf = id => NAMES[id] + (COPYKEY[id] && DATA[COPYKEY[id]].length > 1 ? ' ' + ((st.n || 0) + 1) : '');
+    const nameOf = id => NAMES[id] + copyTag(id, st.n || 0);
     dock.innerHTML = `<div class="brandrow" aria-label="NA Report"><span class="na">NA</span><span class="rep"><span>REPORT</span></span></div>
       <div class="onair" role="status">On screen: <b>${st.view ? esc(nameOf(st.view)) : 'no graphic'}</b>${st.ov.length ? ' + ' + st.ov.map(o => esc(NAMES[o.id])).join(', ') : ''}</div>
       <h3>Graphics</h3>
-      ${SEGMENTS.map(id => { const k = COPYKEY[id], many = k && DATA[k].length > 1, on = st.view === id;
-        return `<div class="take"><button data-take="${id}" aria-pressed="${on}">${esc(NAMES[id])}</button>${many ? `<select data-copy="${id}" aria-label="Copy of ${esc(NAMES[id])}">${DATA[k].map((x, i) => `<option value="${i}" ${on && i === (st.n||0) ? 'selected' : ''}>${esc(copyName(k, i))}</option>`).join('')}</select>` : ''}</div>`; }).join('')}
+      ${SEGMENTS.map(id => { const list = copyList(id), many = list.length > 1, on = st.view === id;
+        return `<div class="take"><button data-take="${id}" aria-pressed="${on}">${esc(NAMES[id])}</button>${many ? `<select data-copy="${id}" aria-label="Copy of ${esc(NAMES[id])}">${list.map(i => `<option value="${i}" ${on && i === (st.n||0) ? 'selected' : ''}>${esc(pickName(id, i))}</option>`).join('')}</select>` : ''}</div>`; }).join('')}
       <button data-take="">Clear graphic</button>
       <h3>Lower thirds and ticker</h3>
       ${OVERLAYS.map(id => { const o = st.ov.find(x => x.id === id);
@@ -916,7 +897,8 @@ if (P.has('program')){
     for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !p && b.dataset.v === view);
     if (!p && cur) cur.scale(); window.scrollTo({top: 0}); }
   const ck = () => COPYKEY[view];
-  const cIdx = () => ck() ? Math.min(copy, DATA[ck()].length - 1) : 0;
+  const cIdx = () => { if (!ck()) return 0; const L = copyList(view); if (L.includes(copy)) return copy; const c = Math.min(copy % 100, DATA[ck()].length - 1); return L.find(x => x % 100 === c) ?? 0; };
+  const cData = () => cIdx() % 100;   // which copy of the data, whatever screen is open
   const slot = (k, c) => MULTI.has(k) ? DATA[k][Math.min(c, DATA[k].length - 1)] : DATA[k];
   const OV = (saved.ov && typeof saved.ov === 'object') ? saved.ov : {};
   const ovFor = () => (OV[view] || []).filter(o => o.id !== view);
@@ -944,7 +926,7 @@ if (P.has('program')){
   }
 
   function editors(){
-    const parts = [], c = cIdx();
+    const parts = [], c = cData();
     const copyBar = (k) => MULTI.has(k) ? `<span class="lbl">Copy ${Math.min(c, DATA[k].length - 1) + 1} of ${DATA[k].length}</span><button data-dup="${k}">Duplicate</button><button data-rm="${k}" ${DATA[k].length < 2 ? 'disabled' : ''}>Remove</button>` : '';
     const cardHead = (k, title, where) => `<div class="bar"><h2>${esc(title)}</h2><span class="hint">${esc(where)}</span><span class="grow"></span>${copyBar(k)}</div>`;
     for (const k of USES[view]){
@@ -962,12 +944,13 @@ if (P.has('program')){
     $('editors').innerHTML = parts.join('');
   }
 
+  const fillCopies = () => { $('copysel').innerHTML = copyList(view).map(i => `<option value="${i}">${esc(pickName(view, i))}</option>`).join(''); $('copysel').value = cIdx(); };
   function refresh(rebuildForms = true){
     $('vtitle').textContent = NAMES[view];
     for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !page && b.dataset.v === view);
     const indexed = INDEXED.has(view);
     $('copypick').hidden = !ck();
-    if (ck()){ copy = cIdx(); $('copysel').innerHTML = DATA[ck()].map((x, i) => `<option value="${i}">${esc(copyName(ck(), i))}</option>`).join(''); $('copysel').value = copy; }
+    if (ck()){ copy = cIdx(); fillCopies(); $('copysel').value = copy; }
     $('hostpick').hidden = !indexed;
     if (indexed){ $('hostsel').innerHTML = DATA.hosts.map((h, i) => `<option value="${i}">${esc(h.name || 'Host ' + (i+1))}</option>`).join(''); idx = Math.min(idx, Math.max(DATA.hosts.length - 1, 0)); $('hostsel').value = idx; }
     $('stagebox').classList.toggle('checker', !OPAQUE.has(view)); $('stagebox').classList.toggle('vert', V_());
@@ -987,13 +970,13 @@ if (P.has('program')){
   let deb = 0;
   $('editors').addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return;
     const k = t.dataset.k, box = slot(k, +(t.dataset.c || 0)); if (t.dataset.r !== undefined) box[+t.dataset.r][t.dataset.f] = t.value; else box[t.dataset.f] = t.value;
-    persist(); clearTimeout(deb); deb = setTimeout(() => { refresh(false); if (ck()) $('copysel').options[cIdx()].textContent = copyName(ck(), cIdx()); }, 150); });
+    persist(); clearTimeout(deb); deb = setTimeout(() => { refresh(false); }, 150); });
   $('editors').addEventListener('click', e => { const a = e.target.closest('[data-add],[data-del],[data-dup],[data-rm]'); if (!a) return;
     const c = +(a.dataset.c || 0);
     if (a.dataset.add){ const t = SCHEMA.tables[a.dataset.add]; slot(a.dataset.add, c).push(Object.fromEntries(t.cols.map(col => [col[0], '']))); }
     else if (a.dataset.del) slot(a.dataset.del, c).splice(+a.dataset.r, 1);
-    else if (a.dataset.dup){ const k = a.dataset.dup, i = cIdx(); DATA[k].splice(i + 1, 0, JSON.parse(JSON.stringify(DATA[k][i]))); copy = i + 1; setStatus(`Made copy ${copy + 1}. Remember to add it to the Sheet too.`); }
-    else if (a.dataset.rm){ const k = a.dataset.rm, i = cIdx(); if (DATA[k].length > 1){ DATA[k].splice(i, 1); copy = Math.max(0, i - 1); } }
+    else if (a.dataset.dup){ const k = a.dataset.dup, i = Math.min(cData(), DATA[k].length - 1); DATA[k].splice(i + 1, 0, JSON.parse(JSON.stringify(DATA[k][i]))); copy = i + 1; setStatus(`Made copy ${copy + 1}. Remember to add it to the Sheet too.`); }
+    else if (a.dataset.rm){ const k = a.dataset.rm, i = Math.min(cData(), DATA[k].length - 1); if (DATA[k].length > 1){ DATA[k].splice(i, 1); copy = Math.max(0, i - 1); } }
     persist(); refresh(); });
   $('copysel').addEventListener('change', e => { copy = +e.target.value; refresh(); });
   $('ovs').addEventListener('click', e => { const b = e.target.closest('[data-ov]'); if (!b) return; const id = b.dataset.ov, list = OV[view] = ovFor();
@@ -1069,7 +1052,7 @@ if (P.has('program')){
 
   /* ---------- PNG export (one, or all as a zip) ---------- */
   const ovOf = v => (OV[v] || []).filter(o => o.id !== v);
-  const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${COPYKEY[v] && DATA[COPYKEY[v]].length > 1 ? ' ' + (n + 1) : ''}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
+  const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${copyTag(v, n)}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
   async function renderPng(v, i, n, ov){
     const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`;
     document.body.appendChild(host); compose(host, v, i, n, ov);
@@ -1097,8 +1080,8 @@ if (P.has('program')){
     if (!window.htmlToImage || !window.JSZip){ setStatus('Download all needs an internet connection.', 'err'); return; }
     const jobs = [];
     for (const [, items] of VIEWS) for (const [v] of items){
-      const copies = COPYKEY[v] ? DATA[COPYKEY[v]].length : 1, hosts = INDEXED.has(v) ? Math.max(DATA.hosts.length, 1) : 1;
-      for (let n = 0; n < copies; n++) for (let i = 0; i < hosts; i++) jobs.push([v, i, n]); }
+      const copies = copyList(v), hosts = INDEXED.has(v) ? Math.max(DATA.hosts.length, 1) : 1;
+      for (const n of copies) for (let i = 0; i < hosts; i++) jobs.push([v, i, n]); }
     const zip = new JSZip(), missing = new Set(); let done = 0, failed = 0;
     for (const [v, i, n] of jobs){ setStatus(`Rendering ${++done} of ${jobs.length}: ${NAMES[v]}…`);
       try { const r = await renderPng(v, i, n, ovOf(v)); r.missing.forEach(m => missing.add(m)); zip.file(fileName(v, n, i), r.url.split(',')[1], {base64: true}); }
@@ -1115,10 +1098,9 @@ if (P.has('program')){
     const out = [], add = (level, v, n, msg) => out.push({level, v, n, msg});
     const ppl = new Set([...DATA.hosts, ...DATA.predictors, ...DATA.players].map(x => String(x.name||'').trim().toLowerCase()).filter(Boolean));
     for (const [, items] of VIEWS) for (const [v] of items){
-      const copies = COPYKEY[v] ? DATA[COPYKEY[v]].length : 1;
-      for (let n = 0; n < copies; n++){
+      for (const n of copyList(v)){
         const Dn = resolve(n);
-        for (const k of USES[v]){ if (['show','teams','players','predictors'].includes(k) && v !== 'lt-topic') continue;
+        for (const k of USES[v]){ if (n > 99) break; if (['show','teams','players','predictors'].includes(k) && v !== 'lt-topic') continue;
           const val = Dn[k];
           if (SCHEMA.fields[k]){ for (const [key, label] of SCHEMA.fields[k].rows){ const x = String(val[key] ?? '').trim();
               if (SAMPLE.test(x)) add('warn', v, n, `${label} still says “${x}”.`);
@@ -1147,7 +1129,7 @@ if (P.has('program')){
     const tag = {err: ['Fix', '#D52B1E'], warn: ['Check', '#B7791F'], info: ['Note', '#3A3A40']};
     $('checkout').innerHTML = res.length ? res.map((r, j) => `<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #222226">
       <span style="flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:${tag[r.level][1]};color:#fff">${tag[r.level][0]}</span>
-      <span style="flex:1"><b>${esc(NAMES[r.v])}${COPYKEY[r.v] && DATA[COPYKEY[r.v]].length > 1 ? ' ' + (r.n + 1) : ''}</b> · ${esc(r.msg)}</span><button data-goto="${j}">Show</button></li>`).join('')
+      <span style="flex:1"><b>${esc(NAMES[r.v])}${esc(copyTag(r.v, r.n))}</b> · ${esc(r.msg)}</span><button data-goto="${j}">Show</button></li>`).join('')
       : '<li style="color:#5BD08A">Everything looks ready to record.</li>';
     $('checkout').onclick = e => { const b = e.target.closest('[data-goto]'); if (!b) return; const r = res[+b.dataset.goto]; view = r.v; copy = r.n; location.hash = view; showPage(null); refresh(); window.scrollTo({top: 0, behavior: 'smooth'}); };
   });

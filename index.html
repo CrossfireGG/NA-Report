@@ -276,7 +276,7 @@ body.obs #app{display:none}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script>
 {
-const SCHEMA = {"fields": {"show": {"tab": "Show", "rows": [["league", "League", "ESEA MAIN"], ["week", "Week / Stage", "WEEK 1"], ["event", "Event Name", "NA REPORT CUP"], ["through", "Standings Through", "WEEK 1"], ["finalInfo", "Grand Final Info", "SUN · 8 PM CT · BO5"], ["segment", "Topic Bar Segment", "MATCH RECAP"], ["headline", "Topic Bar Headline", "TEAM A STAYS PERFECT"]]}, "recap": {"tab": "Recap", "rows": [["league", "League (blank = Show tab)", ""], ["week", "Week / Stage (blank = Show tab)", ""], ["teamA", "Team A", "TEAM A"], ["recA", "Team A Record", "0-0"], ["logoA", "Team A Logo URL", ""], ["teamB", "Team B", "TEAM B"], ["recB", "Team B Record", "0-0"], ["logoB", "Team B Logo URL", ""], ["scoreA", "Score A", "0"], ["scoreB", "Score B", "0"], ["maps", "Maps Shown (1-3)", "3"], ["map1", "Map 1", "MAP 1"], ["map1Score", "Map 1 Score", "0-0"], ["map2", "Map 2", "MAP 2"], ["map2Score", "Map 2 Score", "0-0"], ["map3", "Map 3", "MAP 3"], ["map3Score", "Map 3 Score", "0-0"], ["potm", "Player of the Match", "PLAYER"], ["potmTeam", "POTM Team", "TEAM A"], ["potmPhoto", "POTM Photo", ""], ["kda", "POTM K/D/A", "0 / 0 / 0"], ["adr", "POTM ADR", "0"], ["multi", "POTM Multi-Kills", "0"], ["kast", "POTM KAST%", "0%"]]}, "highlight": {"tab": "Highlight", "rows": [["teamA", "Team A", "TEAM A"], ["teamB", "Team B", "TEAM B"], ["scoreA", "Score A", "0"], ["scoreB", "Score B", "0"], ["map", "Map", "MAP"], ["round", "Round", "ROUND 1"], ["callout", "Callout", "PLAYER · 4K CLUTCH"], ["platform", "Platform", "TWITCH"], ["platformLogo", "Platform Logo", ""], ["streamUser", "Stream User", "STREAMER"]]}, "gtw": {"tab": "Game to Watch", "rows": [["league", "League (blank = Show tab)", ""], ["week", "Week / Stage (blank = Show tab)", ""], ["teamA", "Team A", "TEAM A"], ["recA", "Team A Record", "0-0"], ["seedA", "Team A Seed / Rank", "#1 SEED"], ["statA", "Team A Key Stat", "WON LAST 5 MAPS"], ["logoA", "Team A Logo URL", ""], ["teamB", "Team B", "TEAM B"], ["recB", "Team B Record", "0-0"], ["seedB", "Team B Seed / Rank", "#2 SEED"], ["statB", "Team B Key Stat", "BEST K/D IN LEAGUE"], ["logoB", "Team B Logo URL", ""], ["when", "Day and Time", "SAT · 7 PM CT"], ["where", "Where to Watch", "TWITCH.TV/YOURCHANNEL"]]}, "layout": {"tab": "Layout", "rows": [["lt-host_h", "Host ID (TV)", ""], ["lt-host_v", "Host ID (Vertical)", ""], ["lt-topic_h", "Topic bar (TV)", ""], ["lt-topic_v", "Topic bar (Vertical)", ""], ["lt-score_h", "Score bar (TV)", ""], ["lt-score_v", "Score bar (Vertical)", ""], ["lt-stat_h", "Player stat line (TV)", ""], ["lt-stat_v", "Player stat line (Vertical)", ""], ["lt-pick_h", "Prediction tag (TV)", ""], ["lt-pick_v", "Prediction tag (Vertical)", ""], ["ticker_h", "League ticker (TV)", ""], ["ticker_v", "League ticker (Vertical)", ""], ["recap.maps_h", "Match Recap - Map scores (TV)", ""], ["recap.maps_v", "Match Recap - Map scores (Vertical)", ""], ["recap.potm_h", "Match Recap - Player of the Match bar (TV)", ""], ["recap.potm_v", "Match Recap - Player of the Match bar (Vertical)", ""], ["recap.bar_h", "Match Recap - Logo bar (TV)", ""], ["recap.bar_v", "Match Recap - Logo bar (Vertical)", ""], ["highlight.tag_h", "NC overlay - Match Recap tag (TV)", ""], ["highlight.tag_v", "NC overlay - Match Recap tag (Vertical)", ""], ["highlight.score_h", "NC overlay - Score bug (TV)", ""], ["highlight.score_v", "NC overlay - Score bug (Vertical)", ""], ["highlight.logo_h", "NC overlay - NA Report logo (TV)", ""], ["highlight.logo_v", "NC overlay - NA Report logo (Vertical)", ""], ["highlight.round_h", "NC overlay - Round callout (TV)", ""], ["highlight.round_v", "NC overlay - Round callout (Vertical)", ""], ["highlight2.box_h", "NC overlay v2 - Platform and stream user (TV)", ""], ["highlight2.box_v", "NC overlay v2 - Platform and stream user (Vertical)", ""], ["gtw.bar_h", "Game to Watch - Watch live bar (TV)", ""], ["gtw.bar_v", "Game to Watch - Watch live bar (Vertical)", ""], ["predictions.bar_h", "Predictions - Consensus bar (TV)", ""], ["predictions.bar_v", "Predictions - Consensus bar (Vertical)", ""], ["predictions2.bar_h", "Predictions 2 - Poll bar (TV)", ""], ["predictions2.bar_v", "Predictions 2 - Poll bar (Vertical)", ""], ["rr.bar_h", "Round Robin - Legend bar (TV)", ""], ["rr.bar_v", "Round Robin - Legend bar (Vertical)", ""], ["bracket.bar_h", "Bracket - Logo bar (TV)", ""], ["bracket.bar_v", "Bracket - Logo bar (Vertical)", ""], ["results.bar_h", "Results - Logo bar (TV)", ""], ["results.bar_v", "Results - Logo bar (Vertical)", ""], ["leaders.bar_h", "Stat Leaders - Stat bar (TV)", ""], ["leaders.bar_v", "Stat Leaders - Stat bar (Vertical)", ""], ["schedule.bar_h", "Schedule - Logo bar (TV)", ""], ["schedule.bar_v", "Schedule - Logo bar (Vertical)", ""]]}, "rrset": {"tab": "Round Robin", "rows": [["teams", "Number of Teams (2-10)", "6"]]}, "leadset": {"tab": "Stat Leaders Info", "rows": [["stat", "Stat", "K/D RATIO"], ["subtitle", "Subtitle", "TEN MANS · WEEK 1"]]}, "schedset": {"tab": "Schedule Info", "rows": [["title", "Title", "UP NEXT"], ["subtitle", "Subtitle", "THIS WEEK"]]}, "pred2": {"tab": "Predictions 2", "rows": [["title", "Title", "PREDICTIONS"], ["subtitle", "Subtitle", "WEEK 1 PICK'EM"], ["pollNote", "Poll Note", "VOTE IN THE POLL ON X · @NAREPORT"]]}, "pred": {"tab": "Predictions", "rows": [["teamA", "Team A", "TEAM A"], ["teamB", "Team B", "TEAM B"], ["consensus", "Consensus", "2 OF 3 PICK TEAM A"]]}}, "tables": {"standings": {"tab": "Standings", "cols": [["rank", "Rank"], ["player", "Player"], ["wl", "W-L"], ["win", "Win %"], ["kd", "K/D"], ["streak", "Streak"]], "rows": [["1", "PLAYER 1", "0-0", "0%", "0.00", "W0"], ["2", "PLAYER 2", "0-0", "0%", "0.00", "W0"], ["3", "PLAYER 3", "0-0", "0%", "0.00", "W0"], ["4", "PLAYER 4", "0-0", "0%", "0.00", "W0"], ["5", "PLAYER 5", "0-0", "0%", "0.00", "W0"], ["6", "PLAYER 6", "0-0", "0%", "0.00", "W0"], ["7", "PLAYER 7", "0-0", "0%", "0.00", "W0"], ["8", "PLAYER 8", "0-0", "0%", "0.00", "W0"], ["9", "PLAYER 9", "0-0", "0%", "0.00", "W0"], ["10", "PLAYER 10", "0-0", "0%", "0.00", "W0"]]}, "bracket": {"tab": "Bracket", "cols": [["slot", "Slot"], ["seed", "Seed"], ["team", "Team"], ["score", "Score"], ["logo", "Logo"]], "rows": [["QF1-A", "1", "TEAM 1", "0"], ["QF1-B", "8", "TEAM 8", "0"], ["QF2-A", "4", "TEAM 4", "0"], ["QF2-B", "5", "TEAM 5", "0"], ["QF3-A", "2", "TEAM 2", "0"], ["QF3-B", "7", "TEAM 7", "0"], ["QF4-A", "3", "TEAM 3", "0"], ["QF4-B", "6", "TEAM 6", "0"], ["SF1-A", "", "TBD", ""], ["SF1-B", "", "TBD", ""], ["SF2-A", "", "TBD", ""], ["SF2-B", "", "TBD", ""], ["F-A", "", "TBD", ""], ["F-B", "", "TBD", ""], ["CHAMP", "", "TBD", ""]]}, "hosts": {"tab": "Hosts", "cols": [["name", "Host"], ["handle", "Handle"], ["pick", "Pick"], ["score", "Predicted Score"], ["photo", "Photo"]], "rows": [["HOST 1", "@HOST1", "TEAM A", "2-1"], ["HOST 2", "@HOST2", "TEAM B", "2-0"], ["HOST 3", "@HOST3", "TEAM A", "2-1"]]}, "picks": {"tab": "Pick Board", "cols": [["teamA", "Team A"], ["logoA", "Team A Logo"], ["teamB", "Team B"], ["logoB", "Team B Logo"], ["pollA", "Poll A %"], ["pollB", "Poll B %"], ["picksA", "Picks A"], ["picksB", "Picks B"], ["info", "Info"]], "rows": [["TEAM A", "", "TEAM B", "", "62", "38", "PREDICTOR 1, PREDICTOR 2", "PREDICTOR 3", "SAT 7 PM CT"], ["TEAM C", "", "TEAM D", "", "45", "55", "PREDICTOR 3", "PREDICTOR 1, PREDICTOR 2", "SAT 8 PM CT"], ["TEAM E", "", "TEAM F", "", "71", "29", "PREDICTOR 1, PREDICTOR 2, PREDICTOR 3", "", "SUN 7 PM CT"], ["TEAM G", "", "TEAM H", "", "50", "50", "PREDICTOR 2", "PREDICTOR 1, PREDICTOR 3", "SUN 8 PM CT"]]}, "rr": {"tab": "RR Standings", "cols": [["group", "Group"], ["rank", "Rank"], ["team", "Team"], ["logo", "Logo"], ["matches", "Matches W-L"], ["maps", "Maps W-L"], ["rd", "Round Diff"], ["pts", "Points"], ["form", "Form"], ["status", "Status"]], "rows": [["", "1", "TEAM 1", "", "5-0", "10-1", "+48", "15", "WWWWW", "QUALIFIED"], ["", "2", "TEAM 2", "", "4-1", "8-3", "+30", "12", "WWLWW", "QUALIFIED"], ["", "3", "TEAM 3", "", "3-2", "7-5", "+9", "9", "LWWLW", ""], ["", "4", "TEAM 4", "", "2-3", "5-7", "-6", "6", "WLLWL", ""], ["", "5", "TEAM 5", "", "1-4", "3-8", "-31", "3", "LLWLL", "ELIMINATED"], ["", "6", "TEAM 6", "", "0-5", "1-10", "-50", "0", "LLLLL", "ELIMINATED"]]}, "predictors": {"tab": "Predictors", "cols": [["name", "Name"], ["photo", "Photo"]], "rows": [["PREDICTOR 1", ""], ["PREDICTOR 2", ""], ["PREDICTOR 3", ""]]}, "results": {"tab": "Results", "cols": [["league", "League"], ["teamA", "Team A"], ["scoreA", "Score A"], ["teamB", "Team B"], ["scoreB", "Score B"], ["detail", "Detail"], ["status", "Status"]], "rows": [["ESEA", "TEAM A", "2", "TEAM B", "0", "MIRAGE · ANCIENT", "FINAL"], ["ESEA", "TEAM C", "1", "TEAM D", "2", "BO3", "FINAL"], ["CROSSFIRE", "TEAM E", "13", "TEAM F", "11", "INFERNO", "FINAL OT"], ["CROSSFIRE", "TEAM G", "", "TEAM H", "", "SAT 8 PM CT", "LIVE"]]}, "leaders": {"tab": "Stat Leaders", "cols": [["player", "Player"], ["team", "Team"], ["value", "Value"], ["photo", "Photo"]], "rows": [["PLAYER 1", "TEAM A", "1.42", ""], ["PLAYER 2", "TEAM B", "1.31", ""], ["PLAYER 3", "TEAM C", "1.28", ""], ["PLAYER 4", "TEAM D", "1.19", ""], ["PLAYER 5", "TEAM E", "1.12", ""]]}, "sched": {"tab": "Schedule", "cols": [["day", "Day"], ["time", "Time"], ["teamA", "Team A"], ["teamB", "Team B"], ["league", "League"], ["info", "Info"]], "rows": [["SATURDAY", "7 PM CT", "TEAM A", "TEAM B", "ESEA", "BO3"], ["SATURDAY", "8 PM CT", "TEAM C", "TEAM D", "ESEA", "BO3"], ["SUNDAY", "7 PM CT", "TEAM E", "TEAM F", "CROSSFIRE", "GRAND FINAL · BO5"]]}, "teams": {"tab": "Teams", "cols": [["name", "Team"], ["logo", "Logo"]], "rows": [["TEAM A", ""], ["TEAM B", ""]]}, "players": {"tab": "Players", "cols": [["name", "Player"], ["photo", "Photo"], ["team", "Team"]], "rows": [["PLAYER", "", "TEAM A"]]}, "ticker": {"tab": "Ticker", "cols": [["league", "League"], ["tab", "Tab"], ["header", "Header"], ["color", "Color (red/blue/green or #hex)"], ["item", "Item"], ["detail", "Detail"], ["tag", "Tag"], ["trend", "Trend"]], "rows": [["ESEA", "MAIN", "ESEA MAIN STANDINGS", "red", "1. TEAM A **9-1**", "4 STRAIGHT WINS", "", "up"], ["ESEA", "MAIN", "ESEA MAIN STANDINGS", "red", "2. TEAM B **8-2**", "", "", "down"], ["CROSSFIRE", "RESULTS", "CROSSFIRE WEEK 1 RESULTS", "blue", "TEAM A **13**, TEAM B 9", "MIRAGE", "FINAL", ""], ["CROSSFIRE", "RESULTS", "CROSSFIRE WEEK 1 RESULTS", "blue", "TEAM C **2**, TEAM D 1", "BO3", "UPSET", ""], ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "1. PLAYER 1 **14-3**", "1.42 K/D", "", "up"], ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "QUEUE OPENS 8 PM CT", "", "LIVE", ""]]}}};
+const SCHEMA = {"fields": {"show": {"tab": "Show", "rows": [["league", "League", "ESEA MAIN"], ["week", "Week / Stage", "WEEK 1"], ["event", "Event Name", "NA REPORT CUP"], ["through", "Standings Through", "WEEK 1"], ["finalInfo", "Grand Final Info", "SUN · 8 PM CT · BO5"], ["segment", "Topic Bar Segment", "MATCH RECAP"], ["headline", "Topic Bar Headline", "TEAM A STAYS PERFECT"]]}, "recap": {"tab": "Recap", "rows": [["league", "League (blank = Show tab)", ""], ["week", "Week / Stage (blank = Show tab)", ""], ["teamA", "Team A", "TEAM A"], ["recA", "Team A Record", "0-0"], ["logoA", "Team A Logo URL", ""], ["teamB", "Team B", "TEAM B"], ["recB", "Team B Record", "0-0"], ["logoB", "Team B Logo URL", ""], ["scoreA", "Score A", "0"], ["scoreB", "Score B", "0"], ["maps", "Maps Shown (1-3)", "3"], ["map1", "Map 1", "MAP 1"], ["map1Score", "Map 1 Score", "0-0"], ["map2", "Map 2", "MAP 2"], ["map2Score", "Map 2 Score", "0-0"], ["map3", "Map 3", "MAP 3"], ["map3Score", "Map 3 Score", "0-0"], ["potm", "Player of the Match", "PLAYER"], ["potmTeam", "POTM Team", "TEAM A"], ["potmPhoto", "POTM Photo", ""], ["kda", "POTM K/D/A", "0 / 0 / 0"], ["adr", "POTM ADR", "0"], ["multi", "POTM Multi-Kills", "0"], ["kast", "POTM KAST%", "0%"]]}, "highlight": {"tab": "Highlight", "rows": [["teamA", "Team A", "TEAM A"], ["teamB", "Team B", "TEAM B"], ["scoreA", "Score A", "0"], ["scoreB", "Score B", "0"], ["map", "Map", "MAP"], ["round", "Round", "ROUND 1"], ["callout", "Callout", "PLAYER · 4K CLUTCH"], ["platform", "Platform", "TWITCH"], ["platformLogo", "Platform Logo", ""], ["streamUser", "Stream User", "STREAMER"]]}, "gtw": {"tab": "Game to Watch", "rows": [["league", "League (blank = Show tab)", ""], ["week", "Week / Stage (blank = Show tab)", ""], ["teamA", "Team A", "TEAM A"], ["recA", "Team A Record", "0-0"], ["seedA", "Team A Seed / Rank", "#1 SEED"], ["statA", "Team A Key Stat", "WON LAST 5 MAPS"], ["logoA", "Team A Logo URL", ""], ["teamB", "Team B", "TEAM B"], ["recB", "Team B Record", "0-0"], ["seedB", "Team B Seed / Rank", "#2 SEED"], ["statB", "Team B Key Stat", "BEST K/D IN LEAGUE"], ["logoB", "Team B Logo URL", ""], ["when", "Day and Time", "SAT · 7 PM CT"], ["where", "Where to Watch", "TWITCH.TV/YOURCHANNEL"]]}, "layout": {"tab": "Layout", "rows": [["lt-host_h", "Host ID (TV)", ""], ["lt-host_v", "Host ID (Vertical)", ""], ["lt-topic_h", "Topic bar (TV)", ""], ["lt-topic_v", "Topic bar (Vertical)", ""], ["lt-score_h", "Score bar (TV)", ""], ["lt-score_v", "Score bar (Vertical)", ""], ["lt-stat_h", "Player stat line (TV)", ""], ["lt-stat_v", "Player stat line (Vertical)", ""], ["lt-pick_h", "Prediction tag (TV)", ""], ["lt-pick_v", "Prediction tag (Vertical)", ""], ["ticker_h", "League ticker (TV)", ""], ["ticker_v", "League ticker (Vertical)", ""], ["recap.maps_h", "Match Recap - Map scores (TV)", ""], ["recap.maps_v", "Match Recap - Map scores (Vertical)", ""], ["recap.potm_h", "Match Recap - Player of the Match bar (TV)", ""], ["recap.potm_v", "Match Recap - Player of the Match bar (Vertical)", ""], ["recap.bar_h", "Match Recap - Logo bar (TV)", ""], ["recap.bar_v", "Match Recap - Logo bar (Vertical)", ""], ["highlight.tag_h", "NC overlay - Match Recap tag (TV)", ""], ["highlight.tag_v", "NC overlay - Match Recap tag (Vertical)", ""], ["highlight.score_h", "NC overlay - Score bug (TV)", ""], ["highlight.score_v", "NC overlay - Score bug (Vertical)", ""], ["highlight.logo_h", "NC overlay - NA Report logo (TV)", ""], ["highlight.logo_v", "NC overlay - NA Report logo (Vertical)", ""], ["highlight.round_h", "NC overlay - Round callout (TV)", ""], ["highlight.round_v", "NC overlay - Round callout (Vertical)", ""], ["highlight2.box_h", "NC overlay v2 - Platform and stream user (TV)", ""], ["highlight2.box_v", "NC overlay v2 - Platform and stream user (Vertical)", ""], ["gtw.bar_h", "Game to Watch - Watch live bar (TV)", ""], ["gtw.bar_v", "Game to Watch - Watch live bar (Vertical)", ""], ["predictions.bar_h", "Predictions - Consensus bar (TV)", ""], ["predictions.bar_v", "Predictions - Consensus bar (Vertical)", ""], ["predictions2.bar_h", "Predictions 2 - Poll bar (TV)", ""], ["predictions2.bar_v", "Predictions 2 - Poll bar (Vertical)", ""], ["rr.bar_h", "Round Robin - Legend bar (TV)", ""], ["rr.bar_v", "Round Robin - Legend bar (Vertical)", ""], ["bracket.bar_h", "Bracket - Logo bar (TV)", ""], ["bracket.bar_v", "Bracket - Logo bar (Vertical)", ""], ["results.bar_h", "Results - Logo bar (TV)", ""], ["results.bar_v", "Results - Logo bar (Vertical)", ""], ["leaders.bar_h", "Stat Leaders - Stat bar (TV)", ""], ["leaders.bar_v", "Stat Leaders - Stat bar (Vertical)", ""], ["schedule.bar_h", "Schedule - Logo bar (TV)", ""], ["schedule.bar_v", "Schedule - Logo bar (Vertical)", ""]]}, "rrset": {"tab": "Round Robin", "rows": [["teams", "Number of Teams (2-10)", "6"]]}, "brset": {"tab": "Bracket Info", "rows": [["fmt", "Format (SINGLE, DOUBLE or SWISS)", "SINGLE"], ["teams", "Number of Teams (4-64)", "8"], ["stage", "Stage Name", "Playoffs"], ["reset", "Double: Grand Final Reset (YES or NO)", "NO"], ["wins", "Swiss: Wins to Advance (blank = none)", "3"], ["losses", "Swiss: Losses to Go Out (blank = none)", "3"], ["rounds", "Swiss: Number of Rounds", "5"]]}, "leadset": {"tab": "Stat Leaders Info", "rows": [["stat", "Stat", "K/D RATIO"], ["subtitle", "Subtitle", "TEN MANS · WEEK 1"]]}, "schedset": {"tab": "Schedule Info", "rows": [["title", "Title", "UP NEXT"], ["subtitle", "Subtitle", "THIS WEEK"]]}, "pred2": {"tab": "Predictions 2", "rows": [["title", "Title", "PREDICTIONS"], ["subtitle", "Subtitle", "WEEK 1 PICK'EM"], ["pollNote", "Poll Note", "VOTE IN THE POLL ON X · @NAREPORT"]]}, "pred": {"tab": "Predictions", "rows": [["teamA", "Team A", "TEAM A"], ["teamB", "Team B", "TEAM B"], ["consensus", "Consensus", "2 OF 3 PICK TEAM A"]]}}, "tables": {"standings": {"tab": "Standings", "cols": [["rank", "Rank"], ["player", "Player"], ["wl", "W-L"], ["win", "Win %"], ["kd", "K/D"], ["streak", "Streak"]], "rows": [["1", "PLAYER 1", "0-0", "0%", "0.00", "W0"], ["2", "PLAYER 2", "0-0", "0%", "0.00", "W0"], ["3", "PLAYER 3", "0-0", "0%", "0.00", "W0"], ["4", "PLAYER 4", "0-0", "0%", "0.00", "W0"], ["5", "PLAYER 5", "0-0", "0%", "0.00", "W0"], ["6", "PLAYER 6", "0-0", "0%", "0.00", "W0"], ["7", "PLAYER 7", "0-0", "0%", "0.00", "W0"], ["8", "PLAYER 8", "0-0", "0%", "0.00", "W0"], ["9", "PLAYER 9", "0-0", "0%", "0.00", "W0"], ["10", "PLAYER 10", "0-0", "0%", "0.00", "W0"]]}, "bracket": {"tab": "Bracket", "cols": [["slot", "Slot"], ["seed", "Seed"], ["team", "Team"], ["score", "Score"], ["logo", "Logo"]], "rows": [["QF1-A", "1", "TEAM 1", "0"], ["QF1-B", "8", "TEAM 8", "0"], ["QF2-A", "4", "TEAM 4", "0"], ["QF2-B", "5", "TEAM 5", "0"], ["QF3-A", "2", "TEAM 2", "0"], ["QF3-B", "7", "TEAM 7", "0"], ["QF4-A", "3", "TEAM 3", "0"], ["QF4-B", "6", "TEAM 6", "0"], ["SF1-A", "", "TBD", ""], ["SF1-B", "", "TBD", ""], ["SF2-A", "", "TBD", ""], ["SF2-B", "", "TBD", ""], ["F-A", "", "TBD", ""], ["F-B", "", "TBD", ""], ["CHAMP", "", "TBD", ""]]}, "hosts": {"tab": "Hosts", "cols": [["name", "Host"], ["handle", "Handle"], ["pick", "Pick"], ["score", "Predicted Score"], ["photo", "Photo"]], "rows": [["HOST 1", "@HOST1", "TEAM A", "2-1"], ["HOST 2", "@HOST2", "TEAM B", "2-0"], ["HOST 3", "@HOST3", "TEAM A", "2-1"]]}, "picks": {"tab": "Pick Board", "cols": [["teamA", "Team A"], ["logoA", "Team A Logo"], ["teamB", "Team B"], ["logoB", "Team B Logo"], ["pollA", "Poll A %"], ["pollB", "Poll B %"], ["picksA", "Picks A"], ["picksB", "Picks B"], ["info", "Info"]], "rows": [["TEAM A", "", "TEAM B", "", "62", "38", "PREDICTOR 1, PREDICTOR 2", "PREDICTOR 3", "SAT 7 PM CT"], ["TEAM C", "", "TEAM D", "", "45", "55", "PREDICTOR 3", "PREDICTOR 1, PREDICTOR 2", "SAT 8 PM CT"], ["TEAM E", "", "TEAM F", "", "71", "29", "PREDICTOR 1, PREDICTOR 2, PREDICTOR 3", "", "SUN 7 PM CT"], ["TEAM G", "", "TEAM H", "", "50", "50", "PREDICTOR 2", "PREDICTOR 1, PREDICTOR 3", "SUN 8 PM CT"]]}, "rr": {"tab": "RR Standings", "cols": [["group", "Group"], ["rank", "Rank"], ["team", "Team"], ["logo", "Logo"], ["matches", "Matches W-L"], ["maps", "Maps W-L"], ["rd", "Round Diff"], ["pts", "Points"], ["form", "Form"], ["status", "Status"]], "rows": [["", "1", "TEAM 1", "", "5-0", "10-1", "+48", "15", "WWWWW", "QUALIFIED"], ["", "2", "TEAM 2", "", "4-1", "8-3", "+30", "12", "WWLWW", "QUALIFIED"], ["", "3", "TEAM 3", "", "3-2", "7-5", "+9", "9", "LWWLW", ""], ["", "4", "TEAM 4", "", "2-3", "5-7", "-6", "6", "WLLWL", ""], ["", "5", "TEAM 5", "", "1-4", "3-8", "-31", "3", "LLWLL", "ELIMINATED"], ["", "6", "TEAM 6", "", "0-5", "1-10", "-50", "0", "LLLLL", "ELIMINATED"]]}, "predictors": {"tab": "Predictors", "cols": [["name", "Name"], ["photo", "Photo"]], "rows": [["PREDICTOR 1", ""], ["PREDICTOR 2", ""], ["PREDICTOR 3", ""]]}, "results": {"tab": "Results", "cols": [["league", "League"], ["teamA", "Team A"], ["scoreA", "Score A"], ["teamB", "Team B"], ["scoreB", "Score B"], ["detail", "Detail"], ["status", "Status"]], "rows": [["ESEA", "TEAM A", "2", "TEAM B", "0", "MIRAGE · ANCIENT", "FINAL"], ["ESEA", "TEAM C", "1", "TEAM D", "2", "BO3", "FINAL"], ["CROSSFIRE", "TEAM E", "13", "TEAM F", "11", "INFERNO", "FINAL OT"], ["CROSSFIRE", "TEAM G", "", "TEAM H", "", "SAT 8 PM CT", "LIVE"]]}, "leaders": {"tab": "Stat Leaders", "cols": [["player", "Player"], ["team", "Team"], ["value", "Value"], ["photo", "Photo"]], "rows": [["PLAYER 1", "TEAM A", "1.42", ""], ["PLAYER 2", "TEAM B", "1.31", ""], ["PLAYER 3", "TEAM C", "1.28", ""], ["PLAYER 4", "TEAM D", "1.19", ""], ["PLAYER 5", "TEAM E", "1.12", ""]]}, "sched": {"tab": "Schedule", "cols": [["day", "Day"], ["time", "Time"], ["teamA", "Team A"], ["teamB", "Team B"], ["league", "League"], ["info", "Info"]], "rows": [["SATURDAY", "7 PM CT", "TEAM A", "TEAM B", "ESEA", "BO3"], ["SATURDAY", "8 PM CT", "TEAM C", "TEAM D", "ESEA", "BO3"], ["SUNDAY", "7 PM CT", "TEAM E", "TEAM F", "CROSSFIRE", "GRAND FINAL · BO5"]]}, "teams": {"tab": "Teams", "cols": [["name", "Team"], ["logo", "Logo"]], "rows": [["TEAM A", ""], ["TEAM B", ""]]}, "players": {"tab": "Players", "cols": [["name", "Player"], ["photo", "Photo"], ["team", "Team"]], "rows": [["PLAYER", "", "TEAM A"]]}, "ticker": {"tab": "Ticker", "cols": [["league", "League"], ["tab", "Tab"], ["header", "Header"], ["color", "Color (red/blue/green or #hex)"], ["item", "Item"], ["detail", "Detail"], ["tag", "Tag"], ["trend", "Trend"]], "rows": [["ESEA", "MAIN", "ESEA MAIN STANDINGS", "red", "1. TEAM A **9-1**", "4 STRAIGHT WINS", "", "up"], ["ESEA", "MAIN", "ESEA MAIN STANDINGS", "red", "2. TEAM B **8-2**", "", "", "down"], ["CROSSFIRE", "RESULTS", "CROSSFIRE WEEK 1 RESULTS", "blue", "TEAM A **13**, TEAM B 9", "MIRAGE", "FINAL", ""], ["CROSSFIRE", "RESULTS", "CROSSFIRE WEEK 1 RESULTS", "blue", "TEAM C **2**, TEAM D 1", "BO3", "UPSET", ""], ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "1. PLAYER 1 **14-3**", "1.42 K/D", "", "up"], ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "QUEUE OPENS 8 PM CT", "", "LIVE", ""]]}}};
 const DEFAULT_SHEET = '1bo8C4uiZdS1gwt7K56No2wsklTcpiKLMcvrP6KkiqQo';
 const LS = 'na-report-kit-v1';
 const $ = id => document.getElementById(id);
@@ -285,7 +285,7 @@ const COLORS = {red:'#D52B1E', blue:'#0A3161', green:'#006847'};
 const colorOf = c => COLORS[String(c||'').trim().toLowerCase()] || (/^#[0-9a-f]{3,8}$/i.test(String(c||'').trim()) ? String(c).trim() : '#D52B1E');
 
 /* ---------- data ---------- */
-const MULTI = new Set(['recap','highlight','gtw','pred','pred2','standings','bracket','picks','rr','rrset','results','leaders','leadset','sched','schedset']);
+const MULTI = new Set(['recap','highlight','gtw','pred','pred2','standings','bracket','picks','rr','rrset','brset','results','leaders','leadset','sched','schedset']);
 function blank(){
   const D = {};
   for (const [k, f] of Object.entries(SCHEMA.fields)) { const o = Object.fromEntries(f.rows.map(r => [r[0], r[2]])); D[k] = MULTI.has(k) ? [o] : o; }
@@ -310,7 +310,8 @@ const load = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch(
 const store = (o) => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} };
 let saved = load() || {};
 let DATA = merge(saved.data);
-function resolve(n){ const o = {...DATA}; for (const k of MULTI){ const a = DATA[k]; o[k] = a[Math.max(0, Math.min(n, a.length - 1))]; } return o; }
+/* n = which copy, plus 100 for each extra screen of a big bracket */
+function resolve(x){ const n = x % 100, o = {...DATA, copyN: n, page: Math.floor(x / 100)}; for (const k of MULTI){ const a = DATA[k]; o[k] = a[Math.max(0, Math.min(n, a.length - 1))]; } return o; }
 let D = resolve(0);
 const idb = () => new Promise(res => { try { const r = indexedDB.open('na-report-kit', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } });
 async function loadCache(){ const db = await idb(); if (!db) return; await new Promise(res => { try { const tx = db.transaction('img'), st = tx.objectStore('img'), out = {};
@@ -485,20 +486,173 @@ R.standings = () => { const rows = D.standings.slice(0, 12), n = Math.max(rows.l
   ${rows.map((r, i) => `<tr style="height:${rh}px"><td class="bb" style="font-size:${Math.round(fs*1.1)}px;background:${rankBg(i)};color:${i<3?'#fff':'#A8ADB8'}">${esc(r.rank)}</td><th scope="row" class="bb" style="text-align:left;font-size:${Math.round(fs*1.12)}px">${esc(r.player)}</th>${td(r.wl)}${td(r.win)}${td(r.kd)}${td(r.streak, /^l/i.test(r.streak)?'color:#A8ADB8':'')}</tr>`).join('')}
   </tbody></table></div></div>`; };
 
-R.bracket = () => { const S = Object.fromEntries(D.bracket.map(r => [String(r.slot).trim().toUpperCase(), r]));
-  const g = k => S[k] || {seed:'', team:'TBD', score:''};
-  const match = (k) => { const a = g(k+'-A'), b = g(k+'-B'), w = winner(a.score, b.score);
-    const row = (t, won) => `<div class="row"><p class="lb" style="margin:0;width:30px;font-size:16px;letter-spacing:.06em">${esc(t.seed)}</p><p class="bb" style="margin:0;flex:1;font-size:36px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.team)}</p><p class="bb" style="margin:0;font-size:38px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.score===''?'–':t.score)}</p></div>`;
-    return `<div class="mc">${row(a, w===1)}${row(b, w===2)}</div>`; };
-  const col = (title, color, body, just='space-around') => `<div style="display:flex;flex-direction:column;gap:14px"><p class="lb" style="margin:0;font-size:18px;border-bottom:3px solid ${color};padding-bottom:8px">${title}</p><div style="flex:1;display:flex;flex-direction:column;justify-content:${just};gap:14px">${body}</div></div>`;
-  const ch = g('CHAMP');
-  return `<div class="g full"><div class="pad">${head('EVENT BRACKET', D.show.event + ' · Playoffs')}
-  <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px">
-    ${col('Quarterfinals','#D52B1E',['QF1','QF2','QF3','QF4'].map(match).join(''))}
-    ${col('Semifinals','#0A3161',['SF1','SF2'].map(match).join(''))}
-    ${col('Grand final','#006847',match('F') + `<p class="lb" style="margin:0;font-size:18px">${esc(D.show.finalInfo)}</p>`,'center')}
-    ${col('Champion','#A8ADB8',`<div class="cB" style="padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:16px">${badge(ch.team, ch.logo, 170)}<p class="bb" style="margin:0;font-size:60px;text-align:center">${esc(ch.team)}</p></div>`,'center')}
-  </div></div></div>`; };
+/* Bracket sizes and slot names. Shared by the kit and the Sheet script, so both always match. */
+function brInfo_(i) {
+  const n = (v, d) => { const x = parseInt(String(v == null ? '' : v).replace(/[^\d]/g, ''), 10); return isNaN(x) ? d : x; };
+  const f = String((i && i.fmt) || ''), fmt = /swiss/i.test(f) ? 'swiss' : (/doub/i.test(f) ? 'double' : 'single');
+  let N = Math.max(4, Math.min(64, n(i && i.teams, 8)));
+  if (fmt === 'swiss') N += N % 2; else { let p = 4; while (p < N) p *= 2; N = p; }
+  return {fmt: fmt, N: N, reset: /^\s*y/i.test(String((i && i.reset) || '')), W: Math.min(9, n(i && i.wins, 0)), L: Math.min(9, n(i && i.losses, 0)), rounds: Math.max(1, Math.min(9, n(i && i.rounds, 5)))};
+}
+/* Single elimination match names by round size: R64-1, R32-1, R16-1, QF1, SF1, F */
+function brName_(size, m) { return size >= 16 ? 'R' + size + '-' + m : (size === 8 ? 'QF' + m : (size === 4 ? 'SF' + m : 'F')); }
+/* Swiss: the record groups in each round, best record first */
+function brPools_(I) {
+  const out = []; let pools = [{w: 0, l: 0, t: I.N}];
+  for (let r = 1; r <= I.rounds && pools.length; r++) {
+    out.push(pools.map(p => ({w: p.w, l: p.l, n: Math.ceil(p.t / 2)})));
+    const next = {};
+    pools.forEach(p => [[p.w + 1, p.l, Math.ceil(p.t / 2)], [p.w, p.l + 1, Math.floor(p.t / 2)]].forEach(x => {
+      if ((I.W && x[0] >= I.W) || (I.L && x[1] >= I.L) || !x[2]) return;
+      const k = x[0] + '-' + x[1]; if (!next[k]) next[k] = {w: x[0], l: x[1], t: 0}; next[k].t += x[2]; }));
+    pools = Object.keys(next).map(k => next[k]).sort((a, b) => b.w - a.w);
+  }
+  return out;
+}
+const brSwissCount_ = (I, r) => (I.W || I.L) ? (brPools_(I)[r - 1] || []).reduce((a, p) => a + p.n, 0) : I.N / 2;
+const brSwissRounds_ = I => (I.W || I.L) ? brPools_(I).length : I.rounds;
+/* Every match in the order it is listed on the Bracket tab */
+function brMatches_(I) {
+  const out = [];
+  if (I.fmt === 'swiss') { for (let r = 1; r <= brSwissRounds_(I); r++) for (let m = 1; m <= brSwissCount_(I, r); m++) out.push('S' + r + '-' + m); return out; }
+  if (I.fmt === 'single') { for (let s = I.N; s >= 2; s /= 2) for (let m = 1; m <= s / 2; m++) out.push(brName_(s, m)); return out; }
+  const K = Math.log2(I.N);
+  for (let r = 1; r <= K; r++) for (let m = 1; m <= I.N / Math.pow(2, r); m++) out.push('U' + r + '-' + m);
+  for (let r = 1; r <= 2 * (K - 1); r++) for (let m = 1; m <= I.N / Math.pow(2, Math.ceil(r / 2) + 1); m++) out.push('L' + r + '-' + m);
+  out.push('GF'); if (I.reset) out.push('GF2');
+  return out;
+}
+/* Seeds for round one, so 1 and 2 can only meet in the final: 1 v 8, 4 v 5, 2 v 7, 3 v 6 */
+function brSeeds_(N) { let s = [1]; while (s.length < N) { const t = s.length * 2 + 1; s = [].concat.apply([], s.map(x => [x, t - x])); } return s; }
+
+/* ---------- event bracket: single elim, double elim and swiss, up to 64 teams ---------- */
+const brKnown = t => !!String(t||'').trim() && !/^tbd$/i.test(String(t).trim());
+const brBye = t => /^bye$/i.test(String(t||'').trim());
+const BRC = ['#D52B1E','#0A3161','#006847','#A8ADB8'];
+/* Works out every match. A team typed in the Sheet always wins; an empty or TBD spot fills from the match before it. */
+function brModel(rows, info){
+  const I = brInfo_(info), S = {}, memo = {}, K = Math.log2(I.N);
+  for (const r of rows) S[String(r.slot||'').trim().toUpperCase()] = r;
+  const spot = (slot, feed) => { const r = S[slot] || {}, sc = String(r.score ?? '').trim();
+    if (brKnown(r.team)) return {seed: r.seed || '', team: r.team, logo: r.logo || '', score: sc};
+    const f = feed && feed(); return f ? {...f, score: sc} : {seed: r.seed || '', team: 'TBD', logo: '', score: sc}; };
+  const mk = (id, fa, fb) => memo[id] = memo[id] || (() => { const a = spot(id + '-A', fa), b = spot(id + '-B', fb);
+    const w = brBye(b.team) && brKnown(a.team) ? 1 : brBye(a.team) && brKnown(b.team) ? 2 : (brKnown(a.team) && brKnown(b.team) ? winner(a.score, b.score) : 0);
+    return {id, a, b, w}; })();
+  const out = t => ({seed: t.seed, team: t.team, logo: t.logo});
+  const win = m => m.w ? out(m.w === 1 ? m.a : m.b) : null, lose = m => m.w ? out(m.w === 1 ? m.b : m.a) : null;
+  const E = (size, m) => size === I.N ? mk(brName_(size, m)) : mk(brName_(size, m), () => win(E(size * 2, 2 * m - 1)), () => win(E(size * 2, 2 * m)));
+  const U = (r, m) => r === 1 ? mk('U1-' + m) : mk(`U${r}-${m}`, () => win(U(r - 1, 2 * m - 1)), () => win(U(r - 1, 2 * m)));
+  const lc = r => I.N / 2 ** (Math.ceil(r / 2) + 1), LR = 2 * (K - 1);
+  const Lo = (r, m) => r === 1 ? mk('L1-' + m, () => lose(U(1, 2 * m - 1)), () => lose(U(1, 2 * m)))
+    : r % 2 ? mk(`L${r}-${m}`, () => win(Lo(r - 1, 2 * m - 1)), () => win(Lo(r - 1, 2 * m)))
+    : mk(`L${r}-${m}`, () => lose(U(r / 2 + 1, lc(r) + 1 - m)), () => win(Lo(r - 1, m)));   // reversed, so round-one opponents don't meet again straight away
+  const GF = () => mk('GF', () => win(U(K, 1)), () => win(Lo(LR, 1)));
+  const GF2 = () => mk('GF2', () => GF().w === 2 ? out(GF().a) : null, () => GF().w === 2 ? out(GF().b) : null);
+  const champ = () => spot('CHAMP', () => I.fmt === 'single' ? win(E(2, 1)) : I.reset && GF().w === 2 ? win(GF2()) : win(GF()));
+  return {I, K, LR, E, U, Lo, lc, GF, GF2, champ, mk};
+}
+/* Swiss: each team's record going into every round, and the final table */
+function brSwiss(M){
+  const I = M.I, rec = new Map(), R0 = [], key = t => String(t).trim().toLowerCase(), exp = brPools_(I), elim = !!(I.W || I.L);
+  for (let r = 1; r <= brSwissRounds_(I); r++){
+    const list = []; for (let m = 1; m <= brSwissCount_(I, r); m++) list.push(M.mk(`S${r}-${m}`));
+    const left = elim ? exp[r - 1].map(p => ({...p})) : [], groups = new Map(), open = [];
+    const put = (w, l, m) => { const k = w + '-' + l; if (!groups.has(k)) groups.set(k, {w, l, list: []}); groups.get(k).list.push(m); };
+    for (const m of list){ const t = [m.a, m.b].find(x => brKnown(x.team) && !brBye(x.team)); if (!t){ open.push(m); continue; }
+      const q = rec.get(key(t.team)) || {w: 0, l: 0}; put(q.w, q.l, m); const p = left.find(p => p.w === q.w && p.l === q.l); if (p) p.n--; }
+    for (const m of open){ const p = left.find(p => p.n > 0); if (p){ p.n--; put(p.w, p.l, m); } else if (r === 1) put(0, 0, m); else put('', '', m); }
+    R0.push([...groups.values()].sort((a, b) => (b.w === '' ? -1 : b.w) - (a.w === '' ? -1 : a.w) || a.l - b.l));
+    for (const m of list) for (const [t, won] of [[m.a, m.w === 1], [m.b, m.w === 2]]){ if (!brKnown(t.team) || brBye(t.team)) continue;
+      const k = key(t.team); if (!rec.has(k)) rec.set(k, {team: t.team, logo: t.logo, w: 0, l: 0}); const q = rec.get(k); if (t.logo && !q.logo) q.logo = t.logo; if (m.w) won ? q.w++ : q.l++; }
+  }
+  const table = [...rec.values()].map(t => ({...t, st: I.W && t.w >= I.W ? 'Q' : I.L && t.l >= I.L ? 'E' : ''})).sort((a, b) => b.w - a.w || a.l - b.l);
+  return {rounds: R0, table};
+}
+/* Screens for one bracket. Order never changes, so OBS links keep pointing at the same screen. wide = 16:9 only, tall = 9:16 only. */
+const brShows = p => V_() ? !p.wide : !p.tall;
+function brPages(n){
+  const at = (k) => DATA[k][Math.max(0, Math.min(n, DATA[k].length - 1))], I = brInfo_(at('brset')), P = [], N = I.N;
+  const add = (label, kind, o = {}) => P.push({label, kind, ...o});
+  if (I.fmt === 'swiss'){ const T = brSwissRounds_(I);
+    for (let r = 1; r <= T; r++) add('Round ' + r, 'round', {r});
+    add('Standings', 'table'); if (N <= 16 && T <= 5) add('Overview', 'swissall', {wide: true}); }
+  else if (I.fmt === 'single'){
+    if (N <= 16) add('', 'final', {from: N});
+    else { const q = N / 16; for (let s = 0; s < q; s++) add(`Section ${s + 1} of ${q}`, 'section', {s}); add('Finals', 'final', {from: 8}); add('Full bracket', 'full', {wide: true}); } }
+  else { if (N > 8){ const q = N / 16; for (let s = 0; s < q; s++) add(q > 1 ? `Upper ${s + 1} of ${q}` : 'Upper bracket', 'section', {s}); }
+    const LR = 2 * (Math.log2(N) - 1);
+    for (let r = 1; r <= LR - 4; r += 4){ const q = N / 2 ** (Math.ceil(r / 2) + 1) > 8 ? 2 : 1;
+      for (let s = 0; s < q; s++) add(`Lower rounds ${r}–${r + 3}${q > 1 ? ` · ${s + 1} of ${q}` : ''}`, 'lower', {r, s, q}); }
+    add(N > 8 ? 'Finals' : '', 'dfinal', {wide: true}); add('Upper finals', 'dfinal', {tall: true, half: 'U'}); add('Lower finals', 'dfinal', {tall: true, half: 'L'}); }
+  return P;
+}
+const brCard = (m, rh) => { const fs = Math.round(rh * .7), pad = Math.max(5, Math.round(rh * .3)), sw = Math.round(fs * .84);
+  const row = (t, won) => { const c = m.w && !won ? '#8C909A' : '#fff'; return `<div class="row" style="height:${rh}px;padding:0 ${pad}px;gap:${Math.round(pad * .7)}px">${m.id[0] === 'S' && /^S\d+-/.test(m.id) ? '' : `<p class="lb" style="margin:0;flex:none;width:${sw}px;font-size:${Math.max(9, Math.round(fs * .45))}px;letter-spacing:.04em">${esc(t.seed)}</p>`}<p class="bb" style="margin:0;flex:1;padding-top:2px;font-size:${fs}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${c}">${esc(t.team)}</p><p class="bb" style="margin:0;flex:none;padding-top:2px;font-size:${fs + 2}px;color:${c}">${esc(t.score === '' ? '–' : t.score)}</p></div>`; };
+  return `<div class="mc" style="flex:none">${row(m.a, m.w === 1)}${row(m.b, m.w === 2)}</div>`; };
+const brTitle = (t, c) => `<p class="lb" style="margin:0;font-size:${V_() ? 17 : 18}px;border-bottom:3px solid ${c};padding-bottom:8px;white-space:nowrap">${esc(t)}</p>`;
+const brSize = s => s === 8 ? 'Quarterfinals' : s === 4 ? 'Semifinals' : s === 2 ? 'Grand final' : 'Round of ' + s;
+const brFit = (h, n, max = 52) => Math.max(17, Math.min(max, Math.floor((h / n - (n > 8 ? 5 : 12)) / 2)));
+/* Columns of matches (16:9) or stacked groups, two matches wide (9:16) */
+function brCols(cols, h){
+  if (!V_()){ const rh = brFit(h - 44, Math.max(...cols.map(c => c.m.length)));
+    return cols.map(c => `<div style="display:flex;flex-direction:column;gap:14px">${brTitle(c.t, c.c)}<div style="flex:1;display:flex;flex-direction:column;justify-content:${c.m.length === 1 ? 'center' : 'space-around'};gap:4px">${c.m.map(m => brCard(m, rh)).join('')}${c.after || ''}</div></div>`).join(''); }
+  const G = []; for (const c of cols){ const p = G[G.length - 1]; if (c.m.length === 1 && !c.after && p && p.length === 1 && p[0].m.length === 1 && !p[0].after) p.push(c); else G.push([c]); }
+  const lines = G.reduce((a, g) => a + (g.length > 1 ? 1 : Math.ceil(g[0].m.length / 2)), 0), rh = brFit(h - G.length * 64, lines);
+  const one = c => `<div style="display:flex;flex-direction:column;gap:12px">${brTitle(c.t, c.c)}<div style="display:grid;grid-template-columns:repeat(${c.m.length > 1 ? 2 : 1},minmax(0,1fr));gap:12px 14px">${c.m.map(m => brCard(m, rh)).join('')}</div>${c.after || ''}</div>`;
+  return G.map(g => g.length > 1 ? `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">${g.map(one).join('')}</div>` : one(g[0])).join('');
+}
+const brChamp = (t, big) => V_() ? `<div class="cB" style="padding:${big ? 28 : 18}px 30px;display:flex;align-items:center;gap:28px">${badge(t.team, t.logo, big ? 150 : 110)}<div style="min-width:0"><p class="lb" style="margin:0;font-size:18px;color:#C8CBD2">Champion</p><p class="bb" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.team)}</p></div></div>`
+  : `<div class="cB" style="padding:${big ? 32 : 24}px 24px;display:flex;flex-direction:column;align-items:center;gap:16px">${badge(t.team, t.logo, big ? 170 : 130)}<p class="bb" style="margin:0;font-size:${big ? 60 : 50}px;text-align:center;max-width:100%;overflow-wrap:anywhere">${esc(t.team)}</p></div>`;
+const brRound = (r, K, side) => side === 'U' ? (r === K ? 'Upper final' : r === K - 1 ? 'Upper semifinals' : 'Upper round ' + r) : (r === K ? 'Lower final' : r === K - 1 ? 'Lower semifinal' : 'Lower round ' + r);
+R.bracket = () => {
+  const n = D.copyN || 0, pages = brPages(n), M = brModel(D.bracket, D.brset), {I, K} = M;
+  let p = pages[Math.min(D.page || 0, pages.length - 1)]; if (!brShows(p)) p = pages.find(brShows);
+  const seq = (c, f, from = 0) => Array.from({length: c}, (_, i) => f(from + i + 1)), v = V_(), H = v ? 1230 : 820;
+  const info = D.show.finalInfo ? `<p class="lb" style="margin:0;font-size:${v ? 18 : 16}px;line-height:1.4${v ? '' : ';margin-top:10px'}">${esc(D.show.finalInfo)}</p>` : '';
+  const grid = (c, body, gap = 48) => v ? `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;min-height:0">${body}</div>` : `<div style="flex:1;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));gap:${gap}px;min-height:0">${body}</div>`;
+  const champCol = big => v ? brChamp(M.champ(), big) : `<div style="display:flex;flex-direction:column;gap:14px">${brTitle('Champion', BRC[3])}<div style="flex:1;display:flex;flex-direction:column;justify-content:center">${brChamp(M.champ(), big)}</div></div>`;
+  let body = '';
+  if (p.kind === 'final'){ const cols = [];
+    for (let s = p.from; s >= 2; s /= 2) cols.push({t: brSize(s), c: s === 2 ? BRC[2] : BRC[cols.length % 2], m: seq(s / 2, m => M.E(s, m)), after: s === 2 ? info || ' ' : ''});
+    if (v) body = grid(1, brCols(cols, H - 240) + champCol(p.from <= 8));
+    else if (p.from > 8){ const ch = M.champ(); cols[cols.length - 1].after = info + `<div style="margin-top:26px;display:flex;flex-direction:column;gap:14px">${brTitle('Champion', BRC[3])}${brChamp(ch)}</div>`; body = grid(cols.length, brCols(cols, H), 40); }
+    else body = grid(cols.length + 1, brCols(cols, H) + champCol(true)); }
+  else if (p.kind === 'section'){ const dbl = I.fmt === 'double';
+    body = grid(4, brCols(seq(4, r => { const c = 8 / 2 ** (r - 1), s = I.N / 2 ** (r - 1);
+      return {t: dbl ? brRound(r, K, 'U') : brSize(s), c: BRC[r - 1], m: seq(c, m => dbl ? M.U(r, m) : M.E(s, m), p.s * c)}; }), H)); }
+  else if (p.kind === 'lower') body = grid(4, brCols(seq(4, i => { const r = p.r + i - 1, c = M.lc(r) / p.q; return {t: brRound(r, M.LR, 'L'), c: BRC[i - 1], m: seq(c, m => M.Lo(r, m), p.s * c)}; }), H));
+  else if (p.kind === 'dfinal'){
+    const ur = Math.max(1, K - 2), lr = Math.max(1, M.LR - 3);
+    const up = seq(K - ur + 1, i => { const r = ur + i - 1; return {t: brRound(r, K, 'U'), c: BRC[0], m: seq(I.N / 2 ** r, m => M.U(r, m))}; });
+    const lo = seq(M.LR - lr + 1, i => { const r = lr + i - 1; return {t: brRound(r, M.LR, 'L'), c: BRC[1], m: seq(M.lc(r), m => M.Lo(r, m))}; });
+    const gf = [{t: 'Grand final', c: BRC[2], m: [M.GF()], after: I.reset ? '' : info || ' '}]; if (I.reset) gf.push({t: 'Bracket reset', c: BRC[2], m: [M.GF2()]});
+    if (v) body = grid(1, p.half === 'L' ? brCols(lo, H) : brCols(up, H - 390) + brCols(gf, 190) + brChamp(M.champ()));
+    else { const a = up[0].m.length, b = lo[0].m.length, hs = H - 28, part = x => Math.round(hs * (x + .4) / (a + b + .8)), w = Math.max(up.length, lo.length);
+      const band = (cols, h) => `<div style="height:${h}px;display:grid;grid-template-columns:repeat(${w},minmax(0,1fr));gap:28px">${brCols(cols, h)}</div>`;
+      body = `<div style="flex:1;display:grid;grid-template-columns:${w}fr 1.1fr;gap:36px;min-height:0"><div style="display:flex;flex-direction:column;justify-content:center;gap:28px">${band(up, part(a))}${band(lo, part(b))}</div>
+        <div style="display:flex;flex-direction:column;justify-content:center;gap:28px">${brCols(gf, 160).replace(/flex:1;display:flex/g, 'display:flex')}<div style="display:flex;flex-direction:column;gap:14px">${brTitle('Champion', BRC[3])}${brChamp(M.champ())}</div></div></div>`; } }
+  else if (p.kind === 'full'){ const sizes = []; for (let s = I.N; s >= 4; s /= 2) sizes.push(s); const rh = brFit(H - 30, I.N / 4, 34);
+    const col = (s, right) => { const c = s / 4; return `<div style="display:flex;flex-direction:column;gap:8px"><p class="lb" style="margin:0;font-size:12px;letter-spacing:.1em;border-bottom:3px solid ${BRC[sizes.indexOf(s) % 2]};padding-bottom:5px;white-space:nowrap">${s === 8 ? 'Quarters' : s === 4 ? 'Semis' : 'Rd of ' + s}</p><div style="flex:1;display:flex;flex-direction:column;justify-content:space-around">${seq(c, m => brCard(M.E(s, m), rh), right ? c : 0).join('')}</div></div>`; };
+    const ch = M.champ(), f = sizes.length > 4 ? '1.25fr' : '1.15fr';
+    body = `<div style="flex:1;display:grid;grid-template-columns:repeat(${sizes.length},minmax(0,1fr)) minmax(0,${f}) repeat(${sizes.length},minmax(0,1fr));gap:10px;margin:0 -50px;min-height:0">${sizes.map(s => col(s)).join('')}
+      <div style="display:flex;flex-direction:column;justify-content:center;gap:14px"><div class="cB" style="padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:10px">${badge(ch.team, ch.logo, 100)}<p class="lb" style="margin:0;font-size:12px;color:#C8CBD2">Champion</p><p class="bb" style="margin:0;font-size:34px;text-align:center;max-width:100%;overflow-wrap:anywhere">${esc(ch.team)}</p></div>
+      <p class="lb" style="margin:0;font-size:12px;letter-spacing:.1em;border-bottom:3px solid ${BRC[2]};padding-bottom:5px">Grand final</p>${brCard(M.E(2, 1), 34)}</div>${[...sizes].reverse().map(s => col(s, true)).join('')}</div>`; }
+  else { const W = brSwiss(M), pc = g => g.w === '' ? '#3A3A40' : g.w > g.l ? BRC[2] : g.w < g.l ? BRC[0] : BRC[1], pt = g => g.w === '' ? 'To be decided' : `${g.w}–${g.l}`;
+    const stc = {Q: BRC[2], E: BRC[0]};
+    const line = (t, h) => `<div class="pn" style="flex:none;height:${h}px;display:flex;align-items:center;gap:${Math.round(h * .25)}px;padding:0 ${Math.round(h * .3)}px 0 ${Math.round(h * .22)}px;box-shadow:inset 6px 0 0 ${stc[t.st] || '#3A3A40'};padding-left:${Math.round(h * .22) + 8}px;${t.st === 'E' ? 'opacity:.6' : ''}">${badge(t.team, t.logo, Math.round(h * .74)).replace('border-radius:16px', 'border-radius:6px')}<p class="bb" style="margin:0;flex:1;padding-top:2px;font-size:${Math.round(h * .6)}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.team)}</p><p class="bb" style="margin:0;flex:none;padding-top:2px;font-size:${Math.round(h * .62)}px">${t.w}–${t.l}</p></div>`;
+    if (p.kind === 'round'){ const G = W.rounds[p.r - 1], tot = G.reduce((a, g) => a + g.list.length, 0), c = v ? (tot > 1 ? 2 : 1) : tot > 16 ? 4 : tot > 6 ? 3 : 2;
+      const lines = G.reduce((a, g) => a + Math.ceil(g.list.length / c), 0), rh = brFit(H - G.length * 66, lines, 56);
+      body = `<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;min-height:0">${G.map(g => `<div style="display:flex;flex-direction:column;gap:12px">${brTitle((g.w === '' ? '' : 'Record ') + pt(g), pc(g))}<div style="display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));gap:${lines > 8 ? 5 : 12}px 20px">${g.list.map(m => brCard(m, rh)).join('')}</div></div>`).join('')}</div>`; }
+    else if (p.kind === 'table'){ const T = W.table.length ? W.table : seq(I.N, () => ({team: 'TBD', logo: '', w: 0, l: 0, st: ''})), c = v ? (T.length > 16 ? 2 : 1) : T.length > 32 ? 4 : T.length > 16 ? 3 : 2, per = Math.ceil(T.length / c), gap = per > 16 ? 4 : 8, h = Math.max(28, Math.min(84, Math.floor(H / per) - gap));
+      body = `<div style="flex:1;display:grid;grid-template-columns:repeat(${c},minmax(0,1fr));gap:24px;align-content:center;min-height:0">${seq(c, i => `<div style="display:flex;flex-direction:column;gap:${gap}px">${T.slice((i - 1) * per, i * per).map(t => line(t, h)).join('')}</div>`).join('')}</div>`; }
+    else { const q = W.table.filter(t => t.st === 'Q'), e = W.table.filter(t => t.st === 'E'), rh = Math.min(...W.rounds.map(G => brFit(H - 44 - G.length * 34, G.reduce((a, g) => a + g.list.length, 0), 40)));
+      const res = (t, list, c) => `<div style="display:flex;flex-direction:column;gap:5px"><p class="lb" style="margin:0;font-size:15px;color:#fff;background:${c};padding:5px 10px">${t}</p>${list.length ? list.map(x => line(x, 36)).join('') : '<p class="lb" style="margin:0;font-size:14px;padding:6px 10px">None yet</p>'}</div>`;
+      body = `<div style="flex:1;display:grid;grid-template-columns:repeat(${W.rounds.length + (I.W || I.L ? 1 : 0)},minmax(0,1fr));gap:20px;min-height:0">${W.rounds.map((G, i) => `<div style="display:flex;flex-direction:column;gap:12px">${brTitle('Round ' + (i + 1), BRC[3])}<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px">${G.map(g => `<p class="lb" style="margin:0;font-size:15px;color:#fff;background:${pc(g)};padding:4px 10px">${pt(g)}</p>${g.list.map(m => brCard(m, rh)).join('')}`).join('')}</div></div>`).join('')}
+        ${I.W || I.L ? `<div style="display:flex;flex-direction:column;gap:12px">${brTitle('Results', BRC[3])}<div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:18px">${I.W ? res('Advanced', q, BRC[2]) : ''}${I.L ? res('Eliminated', e, BRC[0]) : ''}</div></div>` : ''}</div>`; } }
+  const stage = String(D.brset.stage || '').trim();
+  return `<div class="g full"><div class="pad">${head(I.fmt === 'swiss' ? 'SWISS STAGE' : 'EVENT BRACKET', [D.show.event, stage, p.label].filter(Boolean).join(' · '))}${body}${v ? vBug() : ''}</div></div>`; };
+
 
 R.gtw = () => { const t = D.gtw;
   const side = (s, A) => `<div class="pn" style="border-top:8px solid ${A?'#D52B1E':'#006847'};padding:48px 56px;display:flex;flex-direction:column;align-items:${A?'flex-start':'flex-end'};justify-content:center;gap:22px;text-align:${A?'left':'right'}">
@@ -676,11 +830,17 @@ const VIEWS = [
   ['Ticker', [['ticker','League ticker']]],
 ];
 const NAMES = Object.fromEntries(VIEWS.flatMap(g => g[1]));
-const USES = {recap:['show','recap','teams','players'], highlight:['highlight'], highlight2:['highlight'], standings:['show','standings'], bracket:['show','bracket','teams'], gtw:['show','gtw','teams'], predictions:['pred','hosts'], predictions2:['pred2','picks','predictors','teams'], rr:['show','rrset','rr','teams'], results:['show','results','teams'], leaders:['leadset','leaders','players'], schedule:['schedset','sched','teams'],
+const USES = {recap:['show','recap','teams','players'], highlight:['highlight'], highlight2:['highlight'], standings:['show','standings'], bracket:['brset','bracket','show','teams'], gtw:['show','gtw','teams'], predictions:['pred','hosts'], predictions2:['pred2','picks','predictors','teams'], rr:['show','rrset','rr','teams'], results:['show','results','teams'], leaders:['leadset','leaders','players'], schedule:['schedset','sched','teams'],
   'lt-host':['hosts'], 'lt-topic':['show'], 'lt-score':['recap','show'], 'lt-stat':['recap'], 'lt-pick':['hosts'], ticker:['ticker']};
 const OPAQUE = new Set(['recap','standings','bracket','gtw','predictions','predictions2','rr','results','leaders','schedule']);
 const INDEXED = new Set(['lt-host','lt-pick']);
 const COPYKEY = {recap:'recap', highlight:'highlight', highlight2:'highlight', standings:'standings', bracket:'bracket', gtw:'gtw', predictions:'pred', predictions2:'picks', rr:'rr', results:'results', leaders:'leaders', schedule:'sched', 'lt-score':'recap', 'lt-stat':'recap'};
+const copyList = id => { const k = COPYKEY[id]; if (!k) return [0]; const L = DATA[k].map((_, i) => i);
+  return id === 'bracket' ? L.flatMap(i => brPages(i).map((p, pi) => brShows(p) ? i + 100 * pi : -1).filter(x => x >= 0)) : L; };
+const copyTag = (id, n) => { const k = COPYKEY[id]; if (!k) return ''; const lb = id === 'bracket' ? brPages(n % 100)[Math.floor(n / 100)]?.label : '';
+  return (DATA[k].length > 1 ? ' ' + (n % 100 + 1) : '') + (lb ? ' ' + lb : ''); };
+const pickName = (id, n) => { const k = COPYKEY[id], many = DATA[k].length > 1, lb = id === 'bracket' ? brPages(n % 100)[Math.floor(n / 100)]?.label : '';
+  return lb ? (many ? `${n % 100 + 1} · ` : '') + lb : copyName(k, n % 100); };
 const copyName = (k, i) => { const v = DATA[k][i]; if (Array.isArray(v)) return `${SCHEMA.tables[k].tab} ${i + 1}`;
   return `${i + 1} · ${v.teamA || 'Team A'} vs ${v.teamB || 'Team B'}`; };
 
@@ -763,20 +923,6 @@ RV.predictions = () => { const p = D.pred, H = D.hosts.slice(0, 4), cols = ['#D5
   <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;flex-direction:column"><div class="cB" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">CONSENSUS</p></div>
     <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb" style="margin:0;font-size:46px">${esc(p.consensus)}</p>${bug(46,20)}</div></div>
   </div></div>`; };
-RV.bracket = () => { const S = Object.fromEntries(D.bracket.map(r => [String(r.slot).trim().toUpperCase(), r]));
-  const g = k => S[k] || {seed:'', team:'TBD', score:''};
-  const match = (k, fs = 34) => { const a = g(k+'-A'), b = g(k+'-B'), w = winner(a.score, b.score);
-    const row = (t, won) => `<div class="row"><p class="lb" style="margin:0;width:28px;font-size:15px;letter-spacing:.06em">${esc(t.seed)}</p><p class="bb" style="margin:0;flex:1;font-size:${fs}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.team)}</p><p class="bb" style="margin:0;font-size:${fs + 2}px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.score===''?'–':t.score)}</p></div>`;
-    return `<div class="mc">${row(a, w===1)}${row(b, w===2)}</div>`; };
-  const sec = (title, color, body) => `<div style="display:flex;flex-direction:column;gap:12px"><p class="lb" style="margin:0;font-size:18px;border-bottom:3px solid ${color};padding-bottom:8px">${title}</p>${body}</div>`;
-  const ch = g('CHAMP');
-  return `<div class="g full"><div class="pad">${head('EVENT BRACKET', D.show.event + ' · Playoffs')}
-  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px;min-height:0">
-    ${sec('Quarterfinals', '#D52B1E', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${['QF1','QF2','QF3','QF4'].map(k => match(k)).join('')}</div>`)}
-    ${sec('Semifinals', '#0A3161', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${['SF1','SF2'].map(k => match(k)).join('')}</div>`)}
-    ${sec('Grand final', '#006847', match('F', 44) + (D.show.finalInfo ? `<p class="lb" style="margin:0;font-size:18px">${esc(D.show.finalInfo)}</p>` : ''))}
-    <div class="cB" style="padding:28px 30px;display:flex;align-items:center;gap:28px">${badge(ch.team, ch.logo, 150)}<div style="min-width:0"><p class="lb" style="margin:0;font-size:18px;color:#C8CBD2">Champion</p><p class="bb" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.team)}</p></div></div>
-  </div>${vBug()}</div></div>`; };
 RV.leaders = () => { const L = leaderRows(), top = L[0] || {player: 'PLAYER', team: '', value: '0', photo: ''}, rest = L.slice(1), s = D.leadset;
   const heroPic = pic(top.photo || playerPhoto(top.player), 300, 300, {radius: 12}) || `<div class="badge" style="width:300px;height:300px;border-radius:12px;flex:none"><span class="bb" style="font-size:140px;color:#C8CBD2;padding-top:14px">${esc(initials(top.player))}</span></div>`;
   return `<div class="g full"><div class="pad">${head('STAT LEADERS', s.subtitle)}
@@ -864,12 +1010,12 @@ if (P.has('program')){
   let status = 'Loading the Sheet…';
   const push = () => { st.data = DATA; sendLive(st); paint(); };
   function paint(){
-    const nameOf = id => NAMES[id] + (COPYKEY[id] && DATA[COPYKEY[id]].length > 1 ? ' ' + ((st.n || 0) + 1) : '');
+    const nameOf = id => NAMES[id] + copyTag(id, st.n || 0);
     dock.innerHTML = `<div class="brandrow" aria-label="NA Report"><span class="na">NA</span><span class="rep"><span>REPORT</span></span></div>
       <div class="onair" role="status">On screen: <b>${st.view ? esc(nameOf(st.view)) : 'no graphic'}</b>${st.ov.length ? ' + ' + st.ov.map(o => esc(NAMES[o.id])).join(', ') : ''}</div>
       <h3>Graphics</h3>
-      ${SEGMENTS.map(id => { const k = COPYKEY[id], many = k && DATA[k].length > 1, on = st.view === id;
-        return `<div class="take"><button data-take="${id}" aria-pressed="${on}">${esc(NAMES[id])}</button>${many ? `<select data-copy="${id}" aria-label="Copy of ${esc(NAMES[id])}">${DATA[k].map((x, i) => `<option value="${i}" ${on && i === (st.n||0) ? 'selected' : ''}>${esc(copyName(k, i))}</option>`).join('')}</select>` : ''}</div>`; }).join('')}
+      ${SEGMENTS.map(id => { const list = copyList(id), many = list.length > 1, on = st.view === id;
+        return `<div class="take"><button data-take="${id}" aria-pressed="${on}">${esc(NAMES[id])}</button>${many ? `<select data-copy="${id}" aria-label="Copy of ${esc(NAMES[id])}">${list.map(i => `<option value="${i}" ${on && i === (st.n||0) ? 'selected' : ''}>${esc(pickName(id, i))}</option>`).join('')}</select>` : ''}</div>`; }).join('')}
       <button data-take="">Clear graphic</button>
       <h3>Lower thirds and ticker</h3>
       ${OVERLAYS.map(id => { const o = st.ov.find(x => x.id === id);
@@ -916,7 +1062,8 @@ if (P.has('program')){
     for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !p && b.dataset.v === view);
     if (!p && cur) cur.scale(); window.scrollTo({top: 0}); }
   const ck = () => COPYKEY[view];
-  const cIdx = () => ck() ? Math.min(copy, DATA[ck()].length - 1) : 0;
+  const cIdx = () => { if (!ck()) return 0; const L = copyList(view); if (L.includes(copy)) return copy; const c = Math.min(copy % 100, DATA[ck()].length - 1); return L.find(x => x % 100 === c) ?? 0; };
+  const cData = () => cIdx() % 100;   // which copy of the data, whatever screen is open
   const slot = (k, c) => MULTI.has(k) ? DATA[k][Math.min(c, DATA[k].length - 1)] : DATA[k];
   const OV = (saved.ov && typeof saved.ov === 'object') ? saved.ov : {};
   const ovFor = () => (OV[view] || []).filter(o => o.id !== view);
@@ -944,7 +1091,7 @@ if (P.has('program')){
   }
 
   function editors(){
-    const parts = [], c = cIdx();
+    const parts = [], c = cData();
     const copyBar = (k) => MULTI.has(k) ? `<span class="lbl">Copy ${Math.min(c, DATA[k].length - 1) + 1} of ${DATA[k].length}</span><button data-dup="${k}">Duplicate</button><button data-rm="${k}" ${DATA[k].length < 2 ? 'disabled' : ''}>Remove</button>` : '';
     const cardHead = (k, title, where) => `<div class="bar"><h2>${esc(title)}</h2><span class="hint">${esc(where)}</span><span class="grow"></span>${copyBar(k)}</div>`;
     for (const k of USES[view]){
@@ -962,12 +1109,13 @@ if (P.has('program')){
     $('editors').innerHTML = parts.join('');
   }
 
+  const fillCopies = () => { $('copysel').innerHTML = copyList(view).map(i => `<option value="${i}">${esc(pickName(view, i))}</option>`).join(''); $('copysel').value = cIdx(); };
   function refresh(rebuildForms = true){
     $('vtitle').textContent = NAMES[view];
     for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !page && b.dataset.v === view);
     const indexed = INDEXED.has(view);
     $('copypick').hidden = !ck();
-    if (ck()){ copy = cIdx(); $('copysel').innerHTML = DATA[ck()].map((x, i) => `<option value="${i}">${esc(copyName(ck(), i))}</option>`).join(''); $('copysel').value = copy; }
+    if (ck()){ copy = cIdx(); fillCopies(); $('copysel').value = copy; }
     $('hostpick').hidden = !indexed;
     if (indexed){ $('hostsel').innerHTML = DATA.hosts.map((h, i) => `<option value="${i}">${esc(h.name || 'Host ' + (i+1))}</option>`).join(''); idx = Math.min(idx, Math.max(DATA.hosts.length - 1, 0)); $('hostsel').value = idx; }
     $('stagebox').classList.toggle('checker', !OPAQUE.has(view)); $('stagebox').classList.toggle('vert', V_());
@@ -987,13 +1135,13 @@ if (P.has('program')){
   let deb = 0;
   $('editors').addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return;
     const k = t.dataset.k, box = slot(k, +(t.dataset.c || 0)); if (t.dataset.r !== undefined) box[+t.dataset.r][t.dataset.f] = t.value; else box[t.dataset.f] = t.value;
-    persist(); clearTimeout(deb); deb = setTimeout(() => { refresh(false); if (ck()) $('copysel').options[cIdx()].textContent = copyName(ck(), cIdx()); }, 150); });
+    persist(); clearTimeout(deb); deb = setTimeout(() => { refresh(false); }, 150); });
   $('editors').addEventListener('click', e => { const a = e.target.closest('[data-add],[data-del],[data-dup],[data-rm]'); if (!a) return;
     const c = +(a.dataset.c || 0);
     if (a.dataset.add){ const t = SCHEMA.tables[a.dataset.add]; slot(a.dataset.add, c).push(Object.fromEntries(t.cols.map(col => [col[0], '']))); }
     else if (a.dataset.del) slot(a.dataset.del, c).splice(+a.dataset.r, 1);
-    else if (a.dataset.dup){ const k = a.dataset.dup, i = cIdx(); DATA[k].splice(i + 1, 0, JSON.parse(JSON.stringify(DATA[k][i]))); copy = i + 1; setStatus(`Made copy ${copy + 1}. Remember to add it to the Sheet too.`); }
-    else if (a.dataset.rm){ const k = a.dataset.rm, i = cIdx(); if (DATA[k].length > 1){ DATA[k].splice(i, 1); copy = Math.max(0, i - 1); } }
+    else if (a.dataset.dup){ const k = a.dataset.dup, i = Math.min(cData(), DATA[k].length - 1); DATA[k].splice(i + 1, 0, JSON.parse(JSON.stringify(DATA[k][i]))); copy = i + 1; setStatus(`Made copy ${copy + 1}. Remember to add it to the Sheet too.`); }
+    else if (a.dataset.rm){ const k = a.dataset.rm, i = Math.min(cData(), DATA[k].length - 1); if (DATA[k].length > 1){ DATA[k].splice(i, 1); copy = Math.max(0, i - 1); } }
     persist(); refresh(); });
   $('copysel').addEventListener('change', e => { copy = +e.target.value; refresh(); });
   $('ovs').addEventListener('click', e => { const b = e.target.closest('[data-ov]'); if (!b) return; const id = b.dataset.ov, list = OV[view] = ovFor();
@@ -1069,7 +1217,7 @@ if (P.has('program')){
 
   /* ---------- PNG export (one, or all as a zip) ---------- */
   const ovOf = v => (OV[v] || []).filter(o => o.id !== v);
-  const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${COPYKEY[v] && DATA[COPYKEY[v]].length > 1 ? ' ' + (n + 1) : ''}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
+  const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${copyTag(v, n)}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
   async function renderPng(v, i, n, ov){
     const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`;
     document.body.appendChild(host); compose(host, v, i, n, ov);
@@ -1097,8 +1245,8 @@ if (P.has('program')){
     if (!window.htmlToImage || !window.JSZip){ setStatus('Download all needs an internet connection.', 'err'); return; }
     const jobs = [];
     for (const [, items] of VIEWS) for (const [v] of items){
-      const copies = COPYKEY[v] ? DATA[COPYKEY[v]].length : 1, hosts = INDEXED.has(v) ? Math.max(DATA.hosts.length, 1) : 1;
-      for (let n = 0; n < copies; n++) for (let i = 0; i < hosts; i++) jobs.push([v, i, n]); }
+      const copies = copyList(v), hosts = INDEXED.has(v) ? Math.max(DATA.hosts.length, 1) : 1;
+      for (const n of copies) for (let i = 0; i < hosts; i++) jobs.push([v, i, n]); }
     const zip = new JSZip(), missing = new Set(); let done = 0, failed = 0;
     for (const [v, i, n] of jobs){ setStatus(`Rendering ${++done} of ${jobs.length}: ${NAMES[v]}…`);
       try { const r = await renderPng(v, i, n, ovOf(v)); r.missing.forEach(m => missing.add(m)); zip.file(fileName(v, n, i), r.url.split(',')[1], {base64: true}); }
@@ -1115,10 +1263,9 @@ if (P.has('program')){
     const out = [], add = (level, v, n, msg) => out.push({level, v, n, msg});
     const ppl = new Set([...DATA.hosts, ...DATA.predictors, ...DATA.players].map(x => String(x.name||'').trim().toLowerCase()).filter(Boolean));
     for (const [, items] of VIEWS) for (const [v] of items){
-      const copies = COPYKEY[v] ? DATA[COPYKEY[v]].length : 1;
-      for (let n = 0; n < copies; n++){
+      for (const n of copyList(v)){
         const Dn = resolve(n);
-        for (const k of USES[v]){ if (['show','teams','players','predictors'].includes(k) && v !== 'lt-topic') continue;
+        for (const k of USES[v]){ if (n > 99) break; if (['show','teams','players','predictors'].includes(k) && v !== 'lt-topic') continue;
           const val = Dn[k];
           if (SCHEMA.fields[k]){ for (const [key, label] of SCHEMA.fields[k].rows){ const x = String(val[key] ?? '').trim();
               if (SAMPLE.test(x)) add('warn', v, n, `${label} still says “${x}”.`);
@@ -1147,7 +1294,7 @@ if (P.has('program')){
     const tag = {err: ['Fix', '#D52B1E'], warn: ['Check', '#B7791F'], info: ['Note', '#3A3A40']};
     $('checkout').innerHTML = res.length ? res.map((r, j) => `<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #222226">
       <span style="flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:${tag[r.level][1]};color:#fff">${tag[r.level][0]}</span>
-      <span style="flex:1"><b>${esc(NAMES[r.v])}${COPYKEY[r.v] && DATA[COPYKEY[r.v]].length > 1 ? ' ' + (r.n + 1) : ''}</b> · ${esc(r.msg)}</span><button data-goto="${j}">Show</button></li>`).join('')
+      <span style="flex:1"><b>${esc(NAMES[r.v])}${esc(copyTag(r.v, r.n))}</b> · ${esc(r.msg)}</span><button data-goto="${j}">Show</button></li>`).join('')
       : '<li style="color:#5BD08A">Everything looks ready to record.</li>';
     $('checkout').onclick = e => { const b = e.target.closest('[data-goto]'); if (!b) return; const r = res[+b.dataset.goto]; view = r.v; copy = r.n; location.hash = view; showPage(null); refresh(); window.scrollTo({top: 0, behavior: 'smooth'}); };
   });

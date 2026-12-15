@@ -33,7 +33,7 @@ Editing in Premiere or CapCut instead? In the kit press Download all PNGs.
 RULES
 • Don't rename tabs.
 • Don't change the labels in column A or the header rows.
-• Bracket: keep the Slot names (QF1-A to F-B, CHAMP).
+• Bracket: don't change the Slot names (like QF1-A or CHAMP).
 • Empty photo or logo cells show initials instead.
 
 TEAMS AND PLAYERS
@@ -45,8 +45,17 @@ PHOTOS AND LOGOS
 • Put images in the images folder next to the kit. In the Sheet type just the file name, like host1.png. A web link to an image also works.
 • To crop: in the kit press Photo…, drag to move, scroll to zoom, then Copy for Sheet and paste into that cell.
 
+BRACKETS (SINGLE ELIM, DOUBLE ELIM, SWISS, UP TO 64 TEAMS)
+• Bracket Info tab: set the Format and Number of Teams. Then NA Report menu > Set up bracket. It lists every match on the Bracket tab.
+• Type teams in round one and final scores as matches finish. Winners move on by themselves. A name you type always wins over the automatic one.
+• Type scores only when a match is over, because the higher score moves on.
+• Fewer teams than 8, 16, 32 or 64: type BYE in the empty spots.
+• Double elim: the kit picks where losers drop. If your event does it differently, type the right names into the L rows.
+• Swiss: type each round's matchups yourself. The kit works out records, who advanced and who is out.
+• Big brackets are split into screens. Pick one with the Copy picker in the kit or the OBS panel.
+
 COPIES (more than one of a segment)
-• Recap, Highlight, Game to Watch, Predictions, Predictions 2, Round Robin, Stat Leaders Info, Schedule Info: add a column next to Value called Value 2, Value 3 and so on.
+• Recap, Highlight, Game to Watch, Predictions, Predictions 2, Round Robin, Bracket Info, Stat Leaders Info, Schedule Info: add a column next to Value called Value 2, Value 3 and so on.
 • Bracket, Standings, Pick Board, RR Standings, Results, Stat Leaders, Schedule: right-click the tab > Duplicate and rename it with a number, like "Bracket 2".
 
 TICKER
@@ -85,15 +94,16 @@ IF SOMETHING BREAKS
 
 GS = r"""/**
  * NA Report — Sheet tools.
- * Adds an "NA Report" menu: Set up tabs, New episode, Create predictor form, Pull form picks into Pick Board.
+ * Adds an "NA Report" menu: Set up tabs, Set up bracket, New episode, Create predictor form, Pull form picks into Pick Board.
  */
 const SCHEMA = __SCHEMA__;
 const HOWTO = __HOWTO__;
-const RENAMES = {'Recap': {'potm hs%': 'POTM Multi-Kills', 'potm rating': 'POTM KAST%'}};
+__BRACKET_CORE__const RENAMES = {'Recap': {'potm hs%': 'POTM Multi-Kills', 'potm rating': 'POTM KAST%'}};
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('NA Report')
     .addItem('Set up tabs (run once, safe to re-run)', 'setupTabs')
+    .addItem('Set up bracket (after changing Bracket Info)', 'setupBracket')
     .addSeparator()
     .addItem('New episode (clear scores and picks)', 'newEpisode')
     .addSeparator()
@@ -195,6 +205,43 @@ function setupTabs() {
   SpreadsheetApp.getUi().alert('Set up done.\n\n' + (added.length ? 'Added:\n• ' + added.join('\n• ') : 'Nothing was missing.') + shared);
 }
 
+/* ---------- set up bracket: one row per team spot, for the format and size on Bracket Info ---------- */
+function setupBracket() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), ui = SpreadsheetApp.getUi(), info = ss.getSheetByName('Bracket Info');
+  const tabs = tabsLike_(ss, 'Bracket');
+  if (!info || !tabs.length) { ui.alert('Run NA Report › Set up tabs first.'); return; }
+  const F = SCHEMA.fields.find(f => f.tab === 'Bracket Info').rows, KEYS = ['fmt', 'teams', 'stage', 'reset', 'wins', 'losses', 'rounds'];
+  const grid = info.getDataRange().getDisplayValues(), short = l => String(l).trim().toLowerCase().split(' (')[0];
+  let cols = 1; grid.forEach(r => r.forEach((v, j) => { if (j > cols && String(v).trim()) cols = j; }));
+  const infoFor = n => { const o = {}; F.forEach((f, i) => { const r = grid.find(g => short(g[0]) === short(f[0])); o[KEYS[i]] = r ? r[Math.min(n, cols)] : f[1]; }); return brInfo_(o); };
+  const norm = v => String(v).trim().toUpperCase(), sample = v => !norm(v) || /^(TBD|TEAM \d+)$/.test(norm(v));
+  const plans = tabs.map(sh => {
+    const n = parseInt((sh.getName().match(/ (\d+)$/) || [0, 1])[1], 10), I = infoFor(n), idx = headerIndex_(sh), w = Math.max(sh.getLastColumn(), 1);
+    const c = {}; ['Slot', 'Seed', 'Team', 'Score'].forEach(h => c[h] = idx(h) - 1);
+    if (Object.keys(c).some(h => c[h] < 0)) return {sh: sh, bad: true};
+    const old = {}, last = sh.getLastRow();
+    if (last > 1) sh.getRange(2, 1, last - 1, w).getDisplayValues().forEach(r => { if (norm(r[c.Slot])) old[norm(r[c.Slot])] = r; });
+    const ids = brMatches_(I), slots = [], seeds = I.fmt === 'swiss' ? [] : brSeeds_(I.N);
+    ids.forEach(id => slots.push(id + '-A', id + '-B')); if (I.fmt !== 'swiss') slots.push('CHAMP');
+    const keep = !!old[slots[0]];   // a bigger or different bracket starts fresh, so old names can't block winners moving on
+    const rows = slots.map((s, i) => { const r = keep && old[s] ? old[s].slice() : Array(w).fill(''); r[c.Slot] = s;
+      if (i < seeds.length && !String(r[c.Seed]).trim() && sample(r[c.Team])) r[c.Seed] = String(seeds[i]); return r; });
+    const lost = Object.keys(old).filter(s => (!keep || slots.indexOf(s) < 0) && !sample(old[s][c.Team]));
+    return {sh: sh, I: I, w: w, rows: rows, last: last, lost: lost};
+  });
+  const bad = plans.filter(p => p.bad);
+  if (bad.length) { ui.alert('These tabs are missing a Slot, Seed, Team or Score column: ' + bad.map(p => p.sh.getName()).join(', ') + '. Run NA Report › Set up tabs first.'); return; }
+  const kind = {single: 'single elimination', double: 'double elimination', swiss: 'Swiss'};
+  const say = plans.map(p => p.sh.getName() + ': ' + p.I.N + ' teams, ' + kind[p.I.fmt] + (p.lost.length ? '. WARNING: ' + p.lost.length + ' typed team name(s) do not fit this bracket and will be removed' : '')).join('\n');
+  if (ui.alert('Set up bracket', say + '\n\nEverything else stays as it is. Continue?', ui.ButtonSet.YES_NO) !== ui.Button.YES) return;
+  plans.forEach(p => {
+    const need = p.rows.length + 1; if (p.sh.getMaxRows() < need) p.sh.insertRowsAfter(p.sh.getMaxRows(), need - p.sh.getMaxRows());
+    p.sh.getRange(2, 1, p.rows.length, p.w).setNumberFormat('@').setValues(p.rows);
+    if (p.last > need) p.sh.getRange(need + 1, 1, p.last - need, p.w).clearContent();
+  });
+  ui.alert('Bracket ready. Type the teams in round one, then press Load from Sheet in the kit.');
+}
+
 /* ---------- new episode ---------- */
 function newEpisode() {
   const ui = SpreadsheetApp.getUi();
@@ -275,5 +322,6 @@ function pullFormPicks() {
 """
 
 out = GS.replace("__SCHEMA__", json.dumps(schema, ensure_ascii=False)).replace("__HOWTO__", json.dumps(HOWTO, ensure_ascii=False))
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sheet", "NA Report Sheet Tools.gs"), "w").write(out)
+out = out.replace("__BRACKET_CORE__", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "bracket_core.js"), encoding="utf-8").read())
+open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sheet", "NA Report Sheet Tools.gs"), "w", encoding="utf-8", newline="\n").write(out)
 print(len(out))

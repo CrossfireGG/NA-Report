@@ -96,7 +96,7 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 | **Predictions 2** / **Pick Board** / **Predictors** | The pick'em board with poll percentages |
 | **Standings** | Ten Mans Standings |
 | **Round Robin** / **RR Standings** | Round Robin Standings |
-| **Bracket** | Event Bracket |
+| **Bracket Info** / **Bracket** | Event Bracket: single elim, double elim or Swiss, up to 64 teams |
 | **Results** | Results Board |
 | **Stat Leaders Info** / **Stat Leaders** | Stat Leaders |
 | **Schedule Info** / **Schedule** | Schedule / Up Next |
@@ -124,6 +124,17 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 - Most blank cells are fine; the graphic just leaves that spot empty.
 - Made a mistake? Use **File › Version history** in the Sheet to go back.
 - If tabs ever look wrong or are missing, use the **NA Report** menu › **Set up tabs**. It adds what's missing and doesn't delete your show info.
+
+### Brackets (single elim, double elim and Swiss)
+
+1. On the **Bracket Info** tab, set the **Format** (SINGLE, DOUBLE or SWISS) and the **Number of Teams** (up to 64).
+2. Use the **NA Report** menu › **Set up bracket**. It lists every match on the **Bracket** tab and warns you before it removes any rows with team names.
+3. Type the teams into the round one rows. If you don't have a full 8, 16, 32 or 64 teams, type **BYE** in the empty spots.
+4. Type each score **once the match is over**. The team with the higher score moves on by itself. If you type a team name into a later round, your name is used instead.
+
+- **Double elim:** rows starting with **U** are the upper bracket, **L** the lower bracket and **GF** the grand final. Events drop losers into the lower bracket in different orders, so check the L rows against the real bracket and type over any that are wrong.
+- **Swiss:** type each round's matchups yourself (**S1** is round 1, **S2** is round 2). The kit works out each team's record, who advanced and who is out. Teams with the same record aren't ranked by tiebreakers.
+- **Big brackets are split into screens** so the names stay readable. Switch between them with the **Copy** picker in the kit or the picker in the OBS dock. The **Full bracket** screen has small text at 64 teams, so it works better as an image than on stream.
 
 ### Predictor picks with a Google Form (optional)
 
