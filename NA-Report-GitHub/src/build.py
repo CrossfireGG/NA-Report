@@ -1,0 +1,17 @@
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from schema import schema_json
+
+s = open(os.path.join(HERE, "kit.template.html")).read()
+old = "const pull = async () => { try { const N = await fromSheet(sid); const j = JSON.stringify(N); if (j !== lastJson){ lastJson = j; D = N; if (view !== 'ticker' || !tk) cur = draw(obs, view, idx, obs); } } catch(e){} };\n    pull(); setInterval(pull, every);"
+new = "obs.style.visibility = 'hidden';\n    const reveal = setTimeout(() => { obs.style.visibility = ''; }, 5000);\n    const pull = async () => { try { const N = await fromSheet(sid); const j = JSON.stringify(N); if (j !== lastJson){ lastJson = j; D = N; cur = draw(obs, view, idx, obs); } } catch(e){} clearTimeout(reveal); obs.style.visibility = ''; };\n    pull(); setInterval(pull, every);"
+if old in s:
+    s = s.replace(old, new)
+s = s.replace("const sb = host.querySelector('.tk'); ", "")
+if "[hidden]{display:none!important}" not in s:
+    s = s.replace("*{box-sizing:border-box;min-width:0}", "*{box-sizing:border-box;min-width:0}\n[hidden]{display:none!important}")
+s = s.replace("__SCHEMA__", schema_json()).replace("__SHEET__", "1bo8C4uiZdS1gwt7K56No2wsklTcpiKLMcvrP6KkiqQo")
+assert "__" + "SCHEMA" not in s
+open(os.path.join(HERE, "..", "index.html"), "w").write(s)
+print("built", len(s))

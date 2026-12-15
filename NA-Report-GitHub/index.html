@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NA Report Graphics Kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin="anonymous" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* App shell */
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:#0B0B0C;color:#E8E9EC;font:15px/1.45 Inter,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:#1F1F23;border:1px solid #34343A;border-radius:8px;padding:9px 14px;cursor:pointer;min-height:40px}
+button:hover{background:#2A2A30}button.pri{background:#D52B1E;border-color:#D52B1E;color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5B8CFF;outline-offset:2px}
+input,select{background:#151518;border:1px solid #34343A;border-radius:7px;padding:8px 10px;width:100%;min-height:38px}
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
+#side{background:#111113;border-right:1px solid #222226;padding:16px 12px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebox{display:flex;flex-direction:column;gap:8px;background:#17171B;border:1px solid #25252B;border-radius:10px;padding:10px}
+.sidebox .status{margin:0;font-size:12px;line-height:1.35}
+button.wide{width:100%}
+.tick{display:flex;align-items:center;gap:8px;font-size:13px;color:#C8CBD2}.tick input{width:auto;min-height:auto}
+.brandrow{display:flex;align-items:center;gap:10px;padding:0 4px}
+.brandrow .na{font:400 40px/1 'Bebas Neue',Impact,sans-serif;color:#fff;padding-top:3px}
+.brandrow .rep{background:linear-gradient(90deg,#D52B1E 0 33.3%,#0A3161 33.3% 66.6%,#006847 66.6%);transform:skewX(-16deg);padding:2px 10px}
+.brandrow .rep span{display:block;transform:skewX(16deg);font:400 20px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.14em;color:#fff;padding-top:2px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav h3{margin:10px 8px 4px;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7D818B}
+.nav button{background:none;border:0;text-align:left;border-radius:7px;padding:6px 10px;min-height:34px;color:#C8CBD2;width:100%}
+.nav button:hover{background:#1C1C20}.nav button[aria-current=true]{background:#22222A;color:#fff;box-shadow:inset 3px 0 0 #D52B1E}
+#main{padding:18px 28px 48px;min-width:0}
+#main > section{display:flex;flex-direction:column;gap:14px;max-width:1500px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;min-height:44px}
+.vtitle{margin:0 8px 0 0;font:400 36px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.01em;color:#fff;padding-top:4px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8D919B;white-space:nowrap}
+.pickrow{display:flex;gap:8px;align-items:center}.pickrow select{width:auto;max-width:300px}
+.ovrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:#131316;border:1px solid #24242A;border-radius:10px;padding:10px 14px}
+.sect{margin:10px 0 0;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#8D919B}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.bar .grow,.toolbar .grow{flex:1}
+.status{font-size:13px;color:#9A9EA8}.status.ok{color:#5BD08A}.status.err{color:#FF7A6E}
+#stagebox{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid #26262C;background:#0B0B0C}
+#stagebox.vert{aspect-ratio:9/16;width:auto;height:min(78vh,1100px);margin:0 auto}
+.seg{display:inline-flex;border:1px solid #3A3A40;border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;margin:0}.seg button[aria-pressed=true]{background:#0A3161;color:#fff}
+#stagebox.checker{background:#2a2a2e conic-gradient(#323238 25%,#2a2a2e 0 50%,#323238 0 75%,#2a2a2e 0) 0 0/32px 32px}
+#stage{position:absolute;left:0;top:0;touch-action:none}
+#stage [data-ov]{pointer-events:none}#stage [data-ov] > *,#stage [data-part]{pointer-events:auto;cursor:move}#stage [data-ov].dragging > *,#stage [data-part].dragging{outline:3px dashed #fff;outline-offset:6px}#stage [data-ov] > *:hover,#stage [data-part]:hover{outline:2px dashed rgba(255,255,255,.55);outline-offset:6px}
+.ovs .grow{flex:1}.ovs .hint{font-size:13px;color:#8C909A}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.two .wide{grid-column:1/-1}
+@media(max-width:900px){.cards.two{grid-template-columns:minmax(0,1fr)}}
+#editors{grid-template-columns:minmax(0,1fr)}
+.card{background:#131316;border:1px solid #24242A;border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{margin:0;font-size:15px;color:#fff}.hint{margin:0;color:#8D919B;font-size:13px}
+.card summary{cursor:pointer;font-weight:600;color:#fff}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px}
+.form label,.field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A8ADB8;font-weight:500}
+.tbl th{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8D919B;text-align:left;padding:4px 6px;font-weight:600;white-space:nowrap}
+.tbl td{padding:3px}.tbl td input{min-height:34px;padding:6px 8px;min-width:90px}
+.steps{margin:0;padding-left:20px;display:grid;gap:6px;color:#C8CBD2}
+.btnlink{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #34343A;border-radius:8px;color:#fff;text-decoration:none;background:#1F1F23}
+.btnlink:hover{background:#2A2A30}
+.checklist{list-style:none;margin:0;padding:0;background:#131316;border:1px solid #24242A;border-radius:10px}
+.checklist li{display:flex;gap:12px;align-items:center;padding:10px 14px}.checklist li+li{border-top:1px solid #222226}
+.checklist:empty{display:none}
+#obslink{font:12px/1.4 ui-monospace,Consolas,monospace}
+.ovs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ovs .chip{display:flex;align-items:center;gap:6px;background:#17171B;border:1px solid #34343A;border-radius:999px;padding:4px 6px 4px 12px;min-height:40px}
+.ovs .chip button{background:none;border:0;padding:4px 8px 4px 0;min-height:30px;color:#C8CBD2}
+.ovs .chip[data-on=true]{background:#22222A;border-color:#D52B1E}.ovs .chip[data-on=true] button{color:#fff;font-weight:600}
+.ovs .chip select{width:auto;min-height:30px;padding:2px 6px}
+@media(max-width:900px){#app{grid-template-columns:1fr}#side{border-right:0;border-bottom:1px solid #222;position:static;height:auto}}
+
+/* OBS dock: narrow control panel */
+body.dock #app{display:none}
+#dock{display:none}body.dock #dock{display:flex;flex-direction:column;gap:12px;padding:12px;font-size:14px}
+#dock h3{margin:6px 0 0;font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#7D818B}
+#dock .take{display:flex;gap:6px;align-items:stretch}
+#dock .take button{flex:1;text-align:left;min-height:42px}
+#dock .take select{width:auto;max-width:44%;min-height:42px}
+#dock .take button[aria-pressed=true]{background:#D52B1E;border-color:#D52B1E;color:#fff;font-weight:600}
+#dock .onair{background:#1C1C20;border:1px solid #2C2C33;border-radius:8px;padding:8px 10px;font-size:13px}
+#dock .onair b{color:#fff}
+#prog{display:none}body.program #prog{display:block;position:fixed;inset:0}body.program{background:transparent;overflow:hidden}body.program #app{display:none}
+#prog .layer{position:absolute;inset:0;transition:opacity .35s ease}
+/* OBS mode: only the graphic */
+body.obs{background:transparent;overflow:hidden}
+body.obs #app{display:none}
+#obs{display:none}body.obs #obs{display:block;position:fixed;inset:0}
+
+/* Graphics, drawn at 1920x1080 */
+.g{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;color:#fff;font-family:Inter,sans-serif;transform-origin:0 0}
+.g.full{background:#111111}
+.g.v{width:1080px;height:1920px}
+.g.v .pad{padding:130px 50px 260px;gap:26px}
+.g.v .ltw{left:40px!important;bottom:430px!important;transform:scale(.8);transform-origin:left bottom}
+.g.v .ltt{left:30px!important;right:30px!important;bottom:430px!important;height:auto!important;min-height:74px}
+.g.v .ltt p{font-size:34px!important}.g.v .ltt .bug{display:none}
+.g.v .tk{bottom:330px}.g.v .tk .tb{min-width:0;padding:0 26px 0 26px}.g.v .tk .lg{min-width:120px}
+.g.v .hlTag{top:150px!important;left:40px!important}.g.v .hlBug{top:150px!important;right:40px!important;height:70px!important}
+.g.v .hlScore{top:290px!important}.g.v .hlRound{bottom:430px!important;left:40px!important;right:40px;flex-wrap:wrap}
+.g.v .hl2{top:150px!important;right:40px!important;transform:scale(.62);transform-origin:right top}
+.pad{position:absolute;inset:0;padding:60px 80px;display:flex;flex-direction:column;gap:32px}
+.bb{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;line-height:1;letter-spacing:-.01em}
+.lb{font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#A8ADB8}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:40px}
+.hd .l{display:flex;align-items:center;gap:30px}
+.tri{display:flex;gap:8px;height:84px}.tri i{display:block;width:22px;transform:skewX(-16deg)}
+.cR{background:#D52B1E}.cB{background:#0A3161}.cG{background:#006847}
+.pn{background:#1C1C1E}
+.trg{background:linear-gradient(90deg,#D52B1E 0 33.3%,#0A3161 33.3% 66.6%,#006847 66.6%)}
+.bug{display:flex;align-items:center;gap:12px;background:#111111;padding:0 26px}
+.bug .na{font-family:'Bebas Neue',Impact,sans-serif;font-size:56px;line-height:1;padding-top:5px}
+.bug .rep{transform:skewX(-16deg);padding:3px 14px}.bug .rep span{display:block;transform:skewX(16deg);font-family:'Bebas Neue',Impact,sans-serif;font-size:26px;line-height:1;letter-spacing:.14em;padding-top:2px}
+.badge{flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#26262A;border-radius:16px;overflow:hidden}
+.badge img{width:100%;height:100%;object-fit:contain}
+.pic{position:relative;overflow:hidden;background:#26262A;flex:0 0 auto}
+.pic img{position:absolute;inset:0;width:100%;height:100%;transform-origin:center}
+.imgrow{display:flex;gap:6px}.imgrow input{flex:1}.imgrow button{min-height:38px;padding:6px 10px;white-space:nowrap}
+.pm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}
+.pmbox{background:#141417;border:1px solid #2C2C33;border-radius:12px;padding:18px;width:min(440px,100%);display:flex;flex-direction:column;gap:12px}
+.pmbox h2{margin:0;font-size:16px;color:#fff}.pmbox label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#A8ADB8}
+.pmstage{position:relative;width:320px;height:320px;max-width:100%;margin:0 auto;overflow:hidden;background:#26262A;cursor:grab;touch-action:none;outline:2px solid #3A3A40}
+.pmstage:active{cursor:grabbing}.pmstage img{position:absolute;inset:0;width:100%;height:100%;transform-origin:center;pointer-events:none;user-select:none}
+.pmstage .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#7D818B;font-size:13px;text-align:center;padding:20px}
+.sh{box-shadow:0 8px 24px rgba(0,0,0,.45)}
+.mc{background:#1C1C1E}.mc .row{display:flex;align-items:center;gap:14px;padding:8px 16px}.mc .row+.row{border-top:1px solid rgba(255,255,255,.1)}
+.st{border-collapse:separate;border-spacing:0;width:100%;background:#1C1C1E;border-radius:6px;overflow:hidden}
+.st th,.st td{border-bottom:1px solid rgba(255,255,255,.1);padding:0 24px}
+.st tbody tr:last-child td{border-bottom:0}
+.st td{white-space:nowrap}
+.st thead th{background:#0B0B0C;height:56px}
+/* ticker */
+.tk{position:absolute;left:0;right:0;bottom:48px;height:62px;display:flex;background:#111;box-shadow:0 6px 24px rgba(0,0,0,.6)}
+.tk .lg{flex:0 0 auto;min-width:160px;padding:0 30px 0 22px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%);margin-right:-16px;z-index:3;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:background-color .45s}
+.tk .tb{flex:0 0 auto;min-width:150px;padding:0 34px 0 32px;background:#1C1C1E;clip-path:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);margin-right:-16px;z-index:2;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.tk .lg span,.tk .tb span{display:block;white-space:nowrap;transition:transform .42s cubic-bezier(.6,0,.2,1),opacity .42s}
+.tk.out .lg span,.tk.out .tb span{transform:translateY(120%);opacity:0}
+.tk.pre .lg span,.tk.pre .tb span{transform:translateY(-120%);opacity:0;transition:none}
+.tk .cr{position:relative;flex:1 1 auto;overflow:hidden;z-index:1;border-top:3px solid;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 40px,#000 calc(100% - 30px),transparent)}
+.tk .trk{position:absolute;top:0;left:0;height:100%;display:flex;align-items:center;white-space:nowrap;color:#E8E9EC;font-weight:500;font-size:22px}
+.tk .trk b{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;font-size:30px;margin-left:4px;color:#fff}
+.tk .tb{flex-direction:column;gap:6px}
+.tk .lgn{display:flex!important;gap:5px}.tk .lgn i{display:block;width:14px;height:4px;transform:skewX(-16deg)}
+.tk .it{display:inline-flex;align-items:center;gap:10px}
+.tk .tag{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:5px 9px 4px;line-height:1}
+.tk .tag .dot{display:block;width:8px;height:8px;border-radius:50%;background:#fff;animation:blink 1.2s steps(2) infinite}
+@keyframes blink{50%{opacity:.2}}
+.tk .tr{width:18px;height:18px;flex:0 0 auto}
+.tk .dt{color:#A8ADB8;font-size:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-left:12px;border-left:2px solid #3A3A40}
+.tk .sep{display:inline-flex;align-items:center;margin:0 26px;flex:0 0 auto}
+.tk .bug{margin-left:-16px;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);padding:0 26px 0 34px;z-index:2}
+@media (prefers-reduced-motion:reduce){.tk *{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <div class="brandrow" aria-label="NA Report"><span class="na">NA</span><span class="rep"><span>REPORT</span></span></div>
+
+    <div class="sidebox">
+      <button class="pri wide" id="load">Load from Sheet</button>
+      <label class="tick"><input type="checkbox" id="auto"> Auto-refresh every 15 s</label>
+      <p class="status" id="status" role="status">Not loaded from the Sheet yet.</p>
+    </div>
+
+    <div class="nav">
+      <h3>Episode</h3>
+      <button data-page="check">Check episode</button>
+      <button id="pngall">Download all PNGs</button>
+      <button id="newep">New episode</button>
+      <button data-page="setup">Sheet, files and OBS</button>
+    </div>
+    <nav class="nav" id="nav" aria-label="Graphics"></nav>
+
+  </aside>
+
+  <main id="main">
+    <!-- one graphic -->
+    <section id="gview">
+      <div class="toolbar">
+        <h1 id="vtitle" class="vtitle">Match Recap</h1>
+        <label class="pickrow" id="copypick" hidden><span class="lbl">Copy</span><select id="copysel"></select></label>
+        <label class="pickrow" id="hostpick" hidden><span class="lbl">Host</span><select id="hostsel"></select></label>
+        <span class="grow"></span>
+        <div class="seg" role="group" aria-label="Format"><button type="button" data-fmt="h" aria-pressed="true">16:9 TV</button><button type="button" data-fmt="v" aria-pressed="false">9:16 Vertical</button></div>
+        <button id="copyobs">Copy OBS link</button>
+        <button class="pri" id="png">Download PNG</button>
+      </div>
+      <div id="stagebox"><div id="stage"></div></div>
+      <div class="ovrow">
+        <span class="lbl" id="ovT">Lower thirds on this screen</span>
+        <div class="ovs" id="ovs" role="group" aria-labelledby="ovT"></div>
+      </div>
+      <div class="ovrow" id="partrow" hidden>
+        <span class="lbl" id="ptT">Built-in parts of this graphic</span>
+        <div class="ovs" id="parts" role="group" aria-labelledby="ptT"></div>
+      </div>
+      <input id="obslink" readonly aria-label="OBS browser source link for this graphic" hidden>
+      <h2 class="sect">Info for this graphic</h2>
+      <div class="cards" id="editors"></div>
+    </section>
+
+    <!-- check page -->
+    <section id="checkp" hidden>
+      <div class="toolbar"><h1 class="vtitle">Check episode</h1><span class="grow"></span><button class="pri" id="check">Run check</button></div>
+      <p class="hint">Looks through every graphic and copy for empty team names, leftover sample text, TBDs, polls that don't add up, and text too long to fit. Press Show to jump to it.</p>
+      <ul id="checkout" class="checklist"></ul>
+    </section>
+
+    <!-- setup page -->
+    <section id="setup" hidden>
+      <div class="toolbar"><h1 class="vtitle">Sheet, files and OBS</h1></div>
+      <div class="cards two">
+        <section class="card" aria-labelledby="srcT">
+          <h2 id="srcT">Google Sheet</h2>
+          <p class="hint">The kit and OBS read everything from this Sheet.</p>
+          <label class="field">Sheet link<input id="sheet" placeholder="Google Sheet link or ID"></label>
+          <div class="bar"><a id="openSheet" class="btnlink" href="#" target="_blank" rel="noopener">Open Sheet</a></div>
+        </section>
+        <section class="card" aria-labelledby="fileT">
+          <h2 id="fileT">Episode files</h2>
+          <p class="hint">A backup of everything in the kit. Only needed without the Sheet, or to keep an old episode.</p>
+          <div class="bar">
+            <button id="save">Save episode file</button>
+            <button id="openfile" type="button">Load episode file</button><input type="file" id="file" accept=".json,application/json" hidden>
+            <button id="reset">Reset to blank template</button>
+          </div>
+        </section>
+        <section class="card wide" aria-labelledby="ctlT">
+          <h2 id="ctlT">Run the show from OBS</h2>
+          <p class="hint">One browser source shows every graphic. A panel inside OBS switches between them.</p>
+          <ol class="steps">
+            <li>Press <b>Copy program link</b>. In OBS add Source › Browser named “NA Report”, untick Local file, paste the link into URL, set 1920 × 1080. Put it at the top of every scene.</li>
+            <li>Press <b>Copy dock link</b>. In OBS open Docks › Custom Browser Docks, name it “NA Report”, paste the link, Apply. Drag the panel next to your preview.</li>
+            <li>Click a graphic in the panel and it fades onto the NA Report source. Click lower thirds to add or remove them. Clear graphic leaves only the lower thirds over your camera.</li>
+          </ol>
+          <div class="bar"><button class="pri" id="cpprog">Copy program link</button><button id="cpdock">Copy dock link</button><span class="status" id="ctlS" role="status"></span></div>
+          <input id="ctlLink" readonly hidden aria-label="Copied link">
+        </section>
+        <details class="card wide" id="help">
+          <summary>Other ways: one OBS source per graphic, or PNGs for video editing</summary>
+          <ol class="steps" style="margin-top:12px">
+            <li><b>Vertical (Shorts, TikTok, Reels):</b> switch the preview to <b>9:16 Vertical</b> first. Download PNG, Download all and the OBS links then come out vertical. In OBS, use a 1080 × 1920 canvas and set the browser source to 1080 × 1920.</li>
+            <li>Keep this file in a fixed folder, such as Documents\NA Report. OBS links point to that spot.</li>
+            <li>One source per graphic: pick a graphic, press Copy OBS link, then in OBS add Source › Browser, untick Local file, paste into URL, 1920 × 1080, tick “Refresh browser when scene becomes active”.</li>
+            <li>Full-screen graphics go on their own scene. Lower thirds, the NC overlay and the ticker are see-through: put them above your camera or gameplay.</li>
+            <li>OBS links re-read the Sheet every 10 seconds, so a fix in the Sheet shows up on its own.</li>
+            <li>Editing in Premiere or CapCut? Use Download PNG or Download all PNGs. Lower thirds and overlays save with a transparent background.</li>
+          </ol>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="obs"></div>
+<div id="dock"></div>
+<div id="prog"></div>
+<div id="pm" class="pm" hidden role="dialog" aria-modal="true" aria-labelledby="pmT">
+  <div class="pmbox">
+    <h2 id="pmT">Photo</h2>
+    <div class="pmstage" id="pmStage" title="Drag to move, scroll to zoom"><img id="pmImg" alt=""><div class="empty" id="pmEmpty">Upload an image, or type a file name or link below.</div></div>
+    <label>Zoom <input type="range" id="pmZoom" min="0.3" max="4" step="0.01" value="1"></label>
+    <div class="bar"><button id="pmUpload">Upload image</button><input type="file" id="pmFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button id="pmReset">Reset position</button><button id="pmClear">Remove photo</button></div>
+    <label>Image file name (in the images folder) or link<input id="pmSrc" placeholder="host1.png or https://i.imgur.com/…"></label>
+    <p class="status" id="pmHint" style="margin:0"></p>
+    <div class="bar"><button id="pmCopy">Copy for Sheet</button><span class="grow"></span><button class="pri" id="pmDone">Done</button></div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+{
+const SCHEMA = {"fields": {"show": {"tab": "Show", "rows": [["league", "League", "ESEA MAIN"], ["week", "Week / Stage", "WEEK 1"], ["event", "Event Name", "NA REPORT CUP"], ["through", "Standings Through", "WEEK 1"], ["finalInfo", "Grand Final Info", "SUN · 8 PM CT · BO5"], ["segment", "Topic Bar Segment", "MATCH RECAP"], ["headline", "Topic Bar Headline", "TEAM A STAYS PERFECT"]]}, "recap": {"tab": "Recap", "rows": [["league", "League (blank = Show tab)", ""], ["week", "Week / Stage (blank = Show tab)", ""], ["teamA", "Team A", "TEAM A"], ["recA", "Team A Record", "0-0"], ["logoA", "Team A Logo URL", ""], ["teamB", "Team B", "TEAM B"], ["recB", "Team B Record", "0-0"], ["logoB", "Team B Logo URL", ""], ["scoreA", "Score A", "0"], ["scoreB", "Score B", "0"], ["maps", "Maps Shown (1-3)", "3"], ["map1", "Map 1", "MAP 1"], ["map1Score", "Map 1 Score", "0-0"], ["map2", "Map 2", "MAP 2"], ["map2Score", "Map 2 Score", "0-0"], ["map3", "Map 3", "MAP 3"], ["map3Score", "Map 3 Score", "0-0"], ["potm", "Player of the Match", "PLAYER"], ["potmTeam", "POTM Team", "TEAM A"], ["potmPhoto", "POTM Photo", ""], ["kda", "POTM K/D/A", "0 / 0 / 0"], ["adr", "POTM ADR", "0"], ["multi", "POTM Multi-Kills", "0"], ["kast", "POTM KAST%", "0%"]]}, "highlight": {"tab": "Highlight", "rows": [["teamA", "Team A", "TEAM A"], ["teamB", "Team B", "TEAM B"], ["scoreA", "Score A", "0"], ["scoreB", "Score B", "0"], ["map", "Map", "MAP"], ["round", "Round", "ROUND 1"], ["callout", "Callout", "PLAYER · 4K CLUTCH"], ["platform", "Platform", "TWITCH"], ["platformLogo", "Platform Logo", ""], ["streamUser", "Stream User", "STREAMER"]]}, "gtw": {"tab": "Game to Watch", "rows": [["league", "League (blank = Show tab)", ""], ["week", "Week / Stage (blank = Show tab)", ""], ["teamA", "Team A", "TEAM A"], ["recA", "Team A Record", "0-0"], ["seedA", "Team A Seed / Rank", "#1 SEED"], ["statA", "Team A Key Stat", "WON LAST 5 MAPS"], ["logoA", "Team A Logo URL", ""], ["teamB", "Team B", "TEAM B"], ["recB", "Team B Record", "0-0"], ["seedB", "Team B Seed / Rank", "#2 SEED"], ["statB", "Team B Key Stat", "BEST K/D IN LEAGUE"], ["logoB", "Team B Logo URL", ""], ["when", "Day and Time", "SAT · 7 PM CT"], ["where", "Where to Watch", "TWITCH.TV/YOURCHANNEL"]]}, "layout": {"tab": "Layout", "rows": [["lt-host_h", "Host ID (TV)", ""], ["lt-host_v", "Host ID (Vertical)", ""], ["lt-topic_h", "Topic bar (TV)", ""], ["lt-topic_v", "Topic bar (Vertical)", ""], ["lt-score_h", "Score bar (TV)", ""], ["lt-score_v", "Score bar (Vertical)", ""], ["lt-stat_h", "Player stat line (TV)", ""], ["lt-stat_v", "Player stat line (Vertical)", ""], ["lt-pick_h", "Prediction tag (TV)", ""], ["lt-pick_v", "Prediction tag (Vertical)", ""], ["ticker_h", "League ticker (TV)", ""], ["ticker_v", "League ticker (Vertical)", ""], ["recap.maps_h", "Match Recap - Map scores (TV)", ""], ["recap.maps_v", "Match Recap - Map scores (Vertical)", ""], ["recap.potm_h", "Match Recap - Player of the Match bar (TV)", ""], ["recap.potm_v", "Match Recap - Player of the Match bar (Vertical)", ""], ["recap.bar_h", "Match Recap - Logo bar (TV)", ""], ["recap.bar_v", "Match Recap - Logo bar (Vertical)", ""], ["highlight.tag_h", "NC overlay - Match Recap tag (TV)", ""], ["highlight.tag_v", "NC overlay - Match Recap tag (Vertical)", ""], ["highlight.score_h", "NC overlay - Score bug (TV)", ""], ["highlight.score_v", "NC overlay - Score bug (Vertical)", ""], ["highlight.logo_h", "NC overlay - NA Report logo (TV)", ""], ["highlight.logo_v", "NC overlay - NA Report logo (Vertical)", ""], ["highlight.round_h", "NC overlay - Round callout (TV)", ""], ["highlight.round_v", "NC overlay - Round callout (Vertical)", ""], ["highlight2.box_h", "NC overlay v2 - Platform and stream user (TV)", ""], ["highlight2.box_v", "NC overlay v2 - Platform and stream user (Vertical)", ""], ["gtw.bar_h", "Game to Watch - Watch live bar (TV)", ""], ["gtw.bar_v", "Game to Watch - Watch live bar (Vertical)", ""], ["predictions.bar_h", "Predictions - Consensus bar (TV)", ""], ["predictions.bar_v", "Predictions - Consensus bar (Vertical)", ""], ["predictions2.bar_h", "Predictions 2 - Poll bar (TV)", ""], ["predictions2.bar_v", "Predictions 2 - Poll bar (Vertical)", ""], ["rr.bar_h", "Round Robin - Legend bar (TV)", ""], ["rr.bar_v", "Round Robin - Legend bar (Vertical)", ""], ["bracket.bar_h", "Bracket - Logo bar (TV)", ""], ["bracket.bar_v", "Bracket - Logo bar (Vertical)", ""], ["results.bar_h", "Results - Logo bar (TV)", ""], ["results.bar_v", "Results - Logo bar (Vertical)", ""], ["leaders.bar_h", "Stat Leaders - Stat bar (TV)", ""], ["leaders.bar_v", "Stat Leaders - Stat bar (Vertical)", ""], ["schedule.bar_h", "Schedule - Logo bar (TV)", ""], ["schedule.bar_v", "Schedule - Logo bar (Vertical)", ""]]}, "rrset": {"tab": "Round Robin", "rows": [["teams", "Number of Teams (2-10)", "6"]]}, "leadset": {"tab": "Stat Leaders Info", "rows": [["stat", "Stat", "K/D RATIO"], ["subtitle", "Subtitle", "TEN MANS · WEEK 1"]]}, "schedset": {"tab": "Schedule Info", "rows": [["title", "Title", "UP NEXT"], ["subtitle", "Subtitle", "THIS WEEK"]]}, "pred2": {"tab": "Predictions 2", "rows": [["title", "Title", "PREDICTIONS"], ["subtitle", "Subtitle", "WEEK 1 PICK'EM"], ["pollNote", "Poll Note", "VOTE IN THE POLL ON X · @NAREPORT"]]}, "pred": {"tab": "Predictions", "rows": [["teamA", "Team A", "TEAM A"], ["teamB", "Team B", "TEAM B"], ["consensus", "Consensus", "2 OF 3 PICK TEAM A"]]}}, "tables": {"standings": {"tab": "Standings", "cols": [["rank", "Rank"], ["player", "Player"], ["wl", "W-L"], ["win", "Win %"], ["kd", "K/D"], ["streak", "Streak"]], "rows": [["1", "PLAYER 1", "0-0", "0%", "0.00", "W0"], ["2", "PLAYER 2", "0-0", "0%", "0.00", "W0"], ["3", "PLAYER 3", "0-0", "0%", "0.00", "W0"], ["4", "PLAYER 4", "0-0", "0%", "0.00", "W0"], ["5", "PLAYER 5", "0-0", "0%", "0.00", "W0"], ["6", "PLAYER 6", "0-0", "0%", "0.00", "W0"], ["7", "PLAYER 7", "0-0", "0%", "0.00", "W0"], ["8", "PLAYER 8", "0-0", "0%", "0.00", "W0"], ["9", "PLAYER 9", "0-0", "0%", "0.00", "W0"], ["10", "PLAYER 10", "0-0", "0%", "0.00", "W0"]]}, "bracket": {"tab": "Bracket", "cols": [["slot", "Slot"], ["seed", "Seed"], ["team", "Team"], ["score", "Score"], ["logo", "Logo"]], "rows": [["QF1-A", "1", "TEAM 1", "0"], ["QF1-B", "8", "TEAM 8", "0"], ["QF2-A", "4", "TEAM 4", "0"], ["QF2-B", "5", "TEAM 5", "0"], ["QF3-A", "2", "TEAM 2", "0"], ["QF3-B", "7", "TEAM 7", "0"], ["QF4-A", "3", "TEAM 3", "0"], ["QF4-B", "6", "TEAM 6", "0"], ["SF1-A", "", "TBD", ""], ["SF1-B", "", "TBD", ""], ["SF2-A", "", "TBD", ""], ["SF2-B", "", "TBD", ""], ["F-A", "", "TBD", ""], ["F-B", "", "TBD", ""], ["CHAMP", "", "TBD", ""]]}, "hosts": {"tab": "Hosts", "cols": [["name", "Host"], ["handle", "Handle"], ["pick", "Pick"], ["score", "Predicted Score"], ["photo", "Photo"]], "rows": [["HOST 1", "@HOST1", "TEAM A", "2-1"], ["HOST 2", "@HOST2", "TEAM B", "2-0"], ["HOST 3", "@HOST3", "TEAM A", "2-1"]]}, "picks": {"tab": "Pick Board", "cols": [["teamA", "Team A"], ["logoA", "Team A Logo"], ["teamB", "Team B"], ["logoB", "Team B Logo"], ["pollA", "Poll A %"], ["pollB", "Poll B %"], ["picksA", "Picks A"], ["picksB", "Picks B"], ["info", "Info"]], "rows": [["TEAM A", "", "TEAM B", "", "62", "38", "PREDICTOR 1, PREDICTOR 2", "PREDICTOR 3", "SAT 7 PM CT"], ["TEAM C", "", "TEAM D", "", "45", "55", "PREDICTOR 3", "PREDICTOR 1, PREDICTOR 2", "SAT 8 PM CT"], ["TEAM E", "", "TEAM F", "", "71", "29", "PREDICTOR 1, PREDICTOR 2, PREDICTOR 3", "", "SUN 7 PM CT"], ["TEAM G", "", "TEAM H", "", "50", "50", "PREDICTOR 2", "PREDICTOR 1, PREDICTOR 3", "SUN 8 PM CT"]]}, "rr": {"tab": "RR Standings", "cols": [["group", "Group"], ["rank", "Rank"], ["team", "Team"], ["logo", "Logo"], ["matches", "Matches W-L"], ["maps", "Maps W-L"], ["rd", "Round Diff"], ["pts", "Points"], ["form", "Form"], ["status", "Status"]], "rows": [["", "1", "TEAM 1", "", "5-0", "10-1", "+48", "15", "WWWWW", "QUALIFIED"], ["", "2", "TEAM 2", "", "4-1", "8-3", "+30", "12", "WWLWW", "QUALIFIED"], ["", "3", "TEAM 3", "", "3-2", "7-5", "+9", "9", "LWWLW", ""], ["", "4", "TEAM 4", "", "2-3", "5-7", "-6", "6", "WLLWL", ""], ["", "5", "TEAM 5", "", "1-4", "3-8", "-31", "3", "LLWLL", "ELIMINATED"], ["", "6", "TEAM 6", "", "0-5", "1-10", "-50", "0", "LLLLL", "ELIMINATED"]]}, "predictors": {"tab": "Predictors", "cols": [["name", "Name"], ["photo", "Photo"]], "rows": [["PREDICTOR 1", ""], ["PREDICTOR 2", ""], ["PREDICTOR 3", ""]]}, "results": {"tab": "Results", "cols": [["league", "League"], ["teamA", "Team A"], ["scoreA", "Score A"], ["teamB", "Team B"], ["scoreB", "Score B"], ["detail", "Detail"], ["status", "Status"]], "rows": [["ESEA", "TEAM A", "2", "TEAM B", "0", "MIRAGE · ANCIENT", "FINAL"], ["ESEA", "TEAM C", "1", "TEAM D", "2", "BO3", "FINAL"], ["CROSSFIRE", "TEAM E", "13", "TEAM F", "11", "INFERNO", "FINAL OT"], ["CROSSFIRE", "TEAM G", "", "TEAM H", "", "SAT 8 PM CT", "LIVE"]]}, "leaders": {"tab": "Stat Leaders", "cols": [["player", "Player"], ["team", "Team"], ["value", "Value"], ["photo", "Photo"]], "rows": [["PLAYER 1", "TEAM A", "1.42", ""], ["PLAYER 2", "TEAM B", "1.31", ""], ["PLAYER 3", "TEAM C", "1.28", ""], ["PLAYER 4", "TEAM D", "1.19", ""], ["PLAYER 5", "TEAM E", "1.12", ""]]}, "sched": {"tab": "Schedule", "cols": [["day", "Day"], ["time", "Time"], ["teamA", "Team A"], ["teamB", "Team B"], ["league", "League"], ["info", "Info"]], "rows": [["SATURDAY", "7 PM CT", "TEAM A", "TEAM B", "ESEA", "BO3"], ["SATURDAY", "8 PM CT", "TEAM C", "TEAM D", "ESEA", "BO3"], ["SUNDAY", "7 PM CT", "TEAM E", "TEAM F", "CROSSFIRE", "GRAND FINAL · BO5"]]}, "teams": {"tab": "Teams", "cols": [["name", "Team"], ["logo", "Logo"]], "rows": [["TEAM A", ""], ["TEAM B", ""]]}, "players": {"tab": "Players", "cols": [["name", "Player"], ["photo", "Photo"], ["team", "Team"]], "rows": [["PLAYER", "", "TEAM A"]]}, "ticker": {"tab": "Ticker", "cols": [["league", "League"], ["tab", "Tab"], ["header", "Header"], ["color", "Color (red/blue/green or #hex)"], ["item", "Item"], ["detail", "Detail"], ["tag", "Tag"], ["trend", "Trend"]], "rows": [["ESEA", "MAIN", "ESEA MAIN STANDINGS", "red", "1. TEAM A **9-1**", "4 STRAIGHT WINS", "", "up"], ["ESEA", "MAIN", "ESEA MAIN STANDINGS", "red", "2. TEAM B **8-2**", "", "", "down"], ["CROSSFIRE", "RESULTS", "CROSSFIRE WEEK 1 RESULTS", "blue", "TEAM A **13**, TEAM B 9", "MIRAGE", "FINAL", ""], ["CROSSFIRE", "RESULTS", "CROSSFIRE WEEK 1 RESULTS", "blue", "TEAM C **2**, TEAM D 1", "BO3", "UPSET", ""], ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "1. PLAYER 1 **14-3**", "1.42 K/D", "", "up"], ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "QUEUE OPENS 8 PM CT", "", "LIVE", ""]]}}};
+const DEFAULT_SHEET = '1bo8C4uiZdS1gwt7K56No2wsklTcpiKLMcvrP6KkiqQo';
+const LS = 'na-report-kit-v1';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = {red:'#D52B1E', blue:'#0A3161', green:'#006847'};
+const colorOf = c => COLORS[String(c||'').trim().toLowerCase()] || (/^#[0-9a-f]{3,8}$/i.test(String(c||'').trim()) ? String(c).trim() : '#D52B1E');
+
+/* ---------- data ---------- */
+const MULTI = new Set(['recap','highlight','gtw','pred','pred2','standings','bracket','picks','rr','rrset','results','leaders','leadset','sched','schedset']);
+function blank(){
+  const D = {};
+  for (const [k, f] of Object.entries(SCHEMA.fields)) { const o = Object.fromEntries(f.rows.map(r => [r[0], r[2]])); D[k] = MULTI.has(k) ? [o] : o; }
+  for (const [k, t] of Object.entries(SCHEMA.tables)) { const rows = t.rows.map(r => Object.fromEntries(t.cols.map((c, i) => [c[0], r[i] ?? '']))); D[k] = MULTI.has(k) ? [rows] : rows; }
+  return D;
+}
+function merge(X){
+  const B = blank();
+  for (const k in B){
+    const v = X?.[k];
+    if (SCHEMA.fields[k]){
+      if (MULTI.has(k)){ const arr = Array.isArray(v) ? v : (v && typeof v === 'object' ? [v] : null); if (arr && arr.length) B[k] = arr.map(o => ({...B[k][0], ...(o||{})})); }
+      else B[k] = {...B[k], ...(v||{})};
+    } else {
+      if (MULTI.has(k)){ const arr = Array.isArray(v) ? (v.length && Array.isArray(v[0]) ? v : (v.length ? [v] : null)) : null; if (arr) B[k] = arr.map(r => Array.isArray(r) ? r : []); }
+      else if (Array.isArray(v)) B[k] = v;
+    }
+  }
+  return B;
+}
+const load = () => { try { return JSON.parse(localStorage.getItem(LS)); } catch(e){ return null; } };
+const store = (o) => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch(e){} };
+let saved = load() || {};
+let DATA = merge(saved.data);
+function resolve(n){ const o = {...DATA}; for (const k of MULTI){ const a = DATA[k]; o[k] = a[Math.max(0, Math.min(n, a.length - 1))]; } return o; }
+let D = resolve(0);
+const idb = () => new Promise(res => { try { const r = indexedDB.open('na-report-kit', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } });
+async function loadCache(){ const db = await idb(); if (!db) return; await new Promise(res => { try { const tx = db.transaction('img'), st = tx.objectStore('img'), out = {};
+  const c = st.openCursor(); c.onsuccess = () => { const cur = c.result; if (cur){ out[cur.key] = cur.value; cur.continue(); } else { CACHE = out; res(); } }; c.onerror = () => res(); } catch(e){ res(); } }); }
+async function putCache(k, v){ CACHE[k] = v; const db = await idb(); if (!db) return; try { db.transaction('img', 'readwrite').objectStore('img').put(v, k); } catch(e){} }
+let sheetId = saved.sheet ?? DEFAULT_SHEET;
+
+/* ---------- Google Sheet ---------- */
+const idFrom = s => (String(s||'').match(/\/d\/([A-Za-z0-9_-]{20,})/) || String(s||'').match(/^([A-Za-z0-9_-]{20,})$/) || [])[1] || '';
+function csv(text){
+  const rows = []; let row = [], f = '', q = false;
+  for (let i = 0; i < text.length; i++){
+    const c = text[i];
+    if (q){ if (c === '"'){ if (text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ','){ row.push(f); f = ''; }
+    else if (c === '\n'){ row.push(f); rows.push(row); row = []; f = ''; }
+    else if (c !== '\r') f += c;
+  }
+  if (f !== '' || row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+/* Backup way to read the Sheet: load it as a script. Works in browsers or OBS setups that block the normal request. */
+let useScript = false, jpN = 0;
+function tabByScript(id, name){
+  return new Promise((ok, bad) => {
+    const cb = '__naSheet' + (++jpN) + '_' + Date.now(), s = document.createElement('script'); let done = false;
+    const end = () => { clearTimeout(tm); delete window[cb]; s.remove(); };
+    window[cb] = res => { done = true; end();
+      if (!res || res.status === 'error'){ const why = res?.errors?.[0]?.detailed_message || res?.errors?.[0]?.message || 'unknown error'; return bad(new Error(/access|denied|sign in/i.test(why) ? 'The Sheet is not shared as "Anyone with the link"' : why)); }
+      const T = res.table || {cols: [], rows: []}, cell = c => c == null ? '' : String(c.f ?? c.v ?? '');
+      ok([T.cols.map(c => c.label || ''), ...T.rows.map(r => (r.c || []).map(cell))]); };
+    const tm = setTimeout(() => { if (!done){ end(); bad(new Error('No answer from Google. Check the internet connection.')); } }, 15000);
+    s.onload = () => setTimeout(() => { if (!done){ end(); bad(new Error('The Sheet is not shared as "Anyone with the link"')); } }, 50);
+    s.onerror = () => { if (!done){ end(); bad(new Error('Could not reach Google Sheets. Check the internet connection, and turn off ad or tracker blockers for this page.')); } };
+    s.src = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+    document.head.appendChild(s);
+  });
+}
+async function tab(id, name){
+  if (useScript) return tabByScript(id, name);
+  const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`;
+  let r;
+  try { r = await fetch(url, {cache:'no-store'}); }
+  catch(e){ useScript = true; return tabByScript(id, name); }
+  if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`);
+  const t = await r.text();
+  if (/^\s*</.test(t)) throw new Error('The Sheet is not shared as "Anyone with the link"');
+  return csv(t);
+}
+function parseTable(t, rows){
+  const head = (rows[0] || []).map(h => String(h).trim().toLowerCase());
+  if (!head.includes(t.cols[0][1].toLowerCase()) && !head.includes(t.cols[0][0].toLowerCase())) return null;   // not this tab
+  const pos = t.cols.map(c => head.findIndex(h => h === c[1].toLowerCase() || h === c[0].toLowerCase()));
+  t.cols.forEach((c, i) => { if (pos[i] < 0) pos[i] = head.findIndex((h, j) => h && !pos.includes(j) && c[1].toLowerCase().startsWith(h)); });   // e.g. "Color" for "Color (red/blue/green or #hex)"
+  return rows.slice(1).filter(r => r.some(v => String(v).trim() !== '')).map(r => Object.fromEntries(t.cols.map((c, i) => [c[0], pos[i] < 0 ? '' : String(r[pos[i]]??'').trim()])));
+}
+async function fromSheet(id){
+  const out = {};
+  const jobs = [];
+  for (const [k, f] of Object.entries(SCHEMA.fields)) jobs.push(tab(id, f.tab).then(rows => {
+    const head = rows[0] || [], body = rows.slice(1), width = Math.max(head.length, ...body.map(r => r.length), 2);
+    const cols = []; for (let j = 1; j < width; j++) if (String(head[j]||'').trim() || body.some(r => String(r[j]||'').trim())) cols.push(j);
+    const labels = Object.fromEntries(body.map((r, i) => [String(r[0]||'').trim().toLowerCase(), i]));
+    const copyAt = j => Object.fromEntries(f.rows.map(([key, label, def]) => { const i = labels[label.toLowerCase()] ?? labels[label.split(' (')[0].toLowerCase()]; return [key, i === undefined ? def : String(body[i][j] ?? '').trim()]; }));
+    const list = (cols.length ? cols : [1]).map(copyAt);
+    out[k] = MULTI.has(k) ? list : list[0];
+  }));
+  for (const [k, t] of Object.entries(SCHEMA.tables)) {
+    if (!MULTI.has(k)) { jobs.push(tab(id, t.tab).then(rows => { const p = parseTable(t, rows); if (p) out[k] = p; }).catch(() => {})); continue; }
+    jobs.push((async () => {
+      const list = [];
+      for (let i = 1; i <= 12; i++){
+        let rows;
+        try { rows = await tab(id, i === 1 ? t.tab : `${t.tab} ${i}`); } catch(e){ if (i === 1) throw e; break; }
+        const head = (rows[0] || []).map(h => String(h).trim().toLowerCase());
+        const parsed = parseTable(t, rows);
+        if (!parsed) break;   // a missing tab returns the first sheet instead
+        list.push(parsed);
+      }
+      if (list.length) out[k] = list;
+    })());
+  }
+  await Promise.all(jobs);
+  return merge(out);
+}
+
+/* ---------- small pieces ---------- */
+const initials = n => String(n||'').split(/\s+/).filter(Boolean).map(w => w[0]).join('').slice(0,3).toUpperCase() || '?';
+/* photos: a cell holds "file-or-link | zoom 1.2 | x 10 | y -5" */
+let CACHE = {};
+const parseImg = v => { const p = String(v||'').split('|').map(s => s.trim()); const o = {src: p[0] || '', z: 1, x: 0, y: 0};
+  for (const q of p.slice(1)){ const m = q.match(/^(zoom|z|x|y)\s*:?\s*(-?[\d.]+)/i); if (m) o[m[1][0].toLowerCase() === 'z' ? 'z' : m[1].toLowerCase()] = parseFloat(m[2]) || (m[1][0].toLowerCase() === 'z' ? 1 : 0); }
+  return o; };
+const fmtImg = o => { if (!o.src) return ''; const r = n => Math.round(n * 100) / 100; return (o.z === 1 && !o.x && !o.y) ? o.src : `${o.src} | zoom ${r(o.z)} | x ${r(o.x)} | y ${r(o.y)}`; };
+const webImg = s => { const d = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/i.exec(s); if (d) return `https://lh3.googleusercontent.com/d/${d[1]}`;
+  if (/dropbox\.com\//i.test(s)) return s.replace(/([?&])dl=0/, '$1raw=1') + (/[?&](raw|dl)=/.test(s) ? '' : (s.includes('?') ? '&' : '?') + 'raw=1'); return s; };
+const imgSrc = s => !s ? '' : (/^(https?:|data:|blob:)/i.test(s) ? webImg(s) : (CACHE[s.toLowerCase()] || 'images/' + encodeURIComponent(s)));
+const pic = (v, w, h, {radius = 16, fit = 'cover'} = {}) => { const o = parseImg(v); if (!o.src) return ''; const src = imgSrc(o.src);
+  return `<div class="pic" style="width:${w}px;height:${h}px;border-radius:${radius === 'round' ? '50%' : radius + 'px'}"><img src="${esc(src)}"${/^https?:/i.test(src) ? ' crossorigin="anonymous"' : ''} alt="" style="object-fit:${fit};transform:translate(${o.x}%,${o.y}%) scale(${o.z})"></div>`; };
+const findIn = (list, name) => { const k = String(name||'').trim().toLowerCase(); return k ? (list || []).find(x => String(x.name||'').trim().toLowerCase() === k) : null; };
+const teamLogo = name => findIn(D.teams, name)?.logo || '';
+const playerPhoto = name => findIn(D.players, name)?.photo || '';
+const badge = (name, v, size) => pic(v || teamLogo(name), size, size, {fit: 'contain'})
+  || `<div class="badge" style="width:${size}px;height:${size}px"><span class="bb" style="font-size:${Math.round(size*.5)}px;color:#C8CBD2;padding-top:${Math.round(size*.06)}px">${esc(initials(name))}</span></div>`;
+const IMGF = {recap: {logoA: 'logo', logoB: 'logo', potmPhoto: 'square'}, gtw: {logoA: 'logo', logoB: 'logo'}, hosts: {photo: 'round'}, bracket: {logo: 'logo'}, picks: {logoA: 'logo', logoB: 'logo'}, predictors: {photo: 'round'}, rr: {logo: 'logo'}, highlight: {platformLogo: 'logo'}, leaders: {photo: 'square'}, teams: {logo: 'logo'}, players: {photo: 'square'}};
+const tri = (h=84) => { const w = Math.round(h * 22 / 84), g = Math.max(2, Math.round(h * 8 / 84)); return `<div class="tri" style="height:${h}px;gap:${g}px" aria-hidden="true"><i class="cR" style="width:${w}px"></i><i class="cB" style="width:${w}px"></i><i class="cG" style="width:${w}px"></i></div>`; };
+const bug = (na=56, rep=26) => `<div class="bug"><span class="na" style="font-size:${na}px">NA</span><span class="rep trg"><span style="font-size:${rep}px">REPORT</span></span></div>`;
+let FMT = 'h';
+const V_ = () => FMT === 'v';
+const dims = () => FMT === 'v' ? [1080, 1920] : [1920, 1080];
+const headV = (title, right, size = 96) => `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:24px">${tri(76)}<h1 class="bb" style="margin:0;font-size:${size}px">${esc(title)}</h1></div>${right ? `<p class="lb" style="margin:0;font-size:22px">${esc(right)}</p>` : ''}</div>`;
+const head = (title, right) => V_() ? headV(title, right) : headH(title, right);
+const headH = (title, right) => `<div class="hd"><div class="l">${tri()}<h1 class="bb" style="margin:0;font-size:104px">${esc(title)}</h1></div><p class="lb" style="margin:0;font-size:24px">${esc(right)}</p></div>`;
+const num = v => { const n = parseFloat(String(v).replace(/[^\d.-]/g,'')); return isNaN(n) ? null : n; };
+const winner = (a, b) => { const x = num(a), y = num(b); return x === null || y === null || x === y ? 0 : (x > y ? 1 : 2); };
+const stat = (label, val, size=48) => `<div><p class="lb" style="margin:0;font-size:20px">${esc(label)}</p><p class="bb" style="margin:4px 0 0;font-size:${size}px">${esc(val)}</p></div>`;
+
+/* ---------- graphics ---------- */
+const R = {};
+R.recap = () => { const r = D.recap, s = {league: r.league || D.show.league, week: r.week || D.show.week}, w = winner(r.scoreA, r.scoreB), nMaps = Math.max(1, Math.min(3, Math.round(num(r.maps) ?? 3)));
+  const potmPic = pic(r.potmPhoto || playerPhoto(r.potm), 150, 150, {radius: 8});
+  const team = (side) => { const A = side === 'A', name = r['team'+side], rec = r['rec'+side], won = w === (A ? 1 : 2);
+    const txt = `<div style="display:flex;flex-direction:column;gap:8px;align-items:${A?'flex-start':'flex-end'}">${won?'<p class="lb cR" style="margin:0;font-size:20px;color:#fff;padding:4px 12px">Winner</p>':''}<p class="bb" style="margin:0;font-size:84px;color:${w&&!won?'#8C909A':'#fff'};text-align:${A?'left':'right'}">${esc(name)}</p><p style="margin:0;font-size:24px;font-weight:500;color:#A8ADB8">Record ${esc(rec)}</p></div>`;
+    return `<div style="display:flex;align-items:center;gap:32px;justify-content:${A?'flex-start':'flex-end'}">${A?badge(name,r.logoA,220)+txt:txt+badge(name,r.logoB,220)}</div>`; };
+  const map = (n, c) => `<div class="pn" style="border-top:5px solid ${c};padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px"><p class="bb" style="margin:0;font-size:38px">${esc(r['map'+n])}</p><p class="bb" style="margin:0;font-size:46px">${esc(r['map'+n+'Score'])}</p></div>`;
+  return `<div class="g full"><div class="pad">${head('MATCH RECAP', `${s.league} · ${s.week}`)}
+  <div class="pn" style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:40px;padding:36px 56px">
+    ${team('A')}
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="cB" style="transform:skewX(-16deg);padding:6px 26px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:40px;letter-spacing:.12em">FINAL</p></div>
+      <div style="display:flex;align-items:center;gap:28px"><p class="bb" style="margin:0;font-size:230px;color:${w===2?'#7C808A':'#fff'}">${esc(r.scoreA)}</p><p class="bb" style="margin:0;font-size:110px;color:#6B6F78">–</p><p class="bb" style="margin:0;font-size:230px;color:${w===1?'#7C808A':'#fff'}">${esc(r.scoreB)}</p></div></div>
+    ${team('B')}
+  </div>
+  <div data-part="maps" data-pn="Map scores" style="display:grid;grid-template-columns:repeat(${nMaps},minmax(0,1fr));gap:20px">${[[1,'#D52B1E'],[2,'#0A3161'],[3,'#006847']].slice(0, nMaps).map(([i, c]) => map(i, c)).join('')}</div>
+  <div class="pn" data-part="potm" data-pn="Player of the Match bar" style="display:flex;align-items:stretch">
+    <div class="cR" style="padding:0 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;line-height:1.02">PLAYER OF<br>THE MATCH</p></div>
+    <div style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:40px;padding:18px 40px">
+      <div style="display:flex;align-items:center;gap:26px">${potmPic}<div><p class="bb" style="margin:0;font-size:${potmPic ? 76 : 66}px">${esc(r.potm)}</p><p class="lb" style="margin:${potmPic ? 8 : 2}px 0 0;font-size:${potmPic ? 20 : 18}px">${esc(r.potmTeam)}</p></div></div>
+      <div style="display:flex;gap:56px">${stat('K / D / A', r.kda)}${stat('ADR', r.adr)}${stat('Multi-kills', r.multi)}${stat('KAST', r.kast)}</div>
+    </div>${bug(52,24)}
+  </div></div></div>`; };
+
+R.highlight = () => { const h = D.highlight;
+  return `<div class="g">
+  <div class="sh hlTag" data-part="tag" data-pn="Match Recap tag" style="position:absolute;top:48px;left:56px;display:flex;align-items:stretch;background:#111">
+    <div style="display:flex;align-items:center;padding:0 10px 0 22px">${tri(56)}</div>
+    <div style="padding:10px 24px 10px 8px"><p class="bb" style="margin:0;font-size:50px">MATCH RECAP</p><p class="lb" style="margin:2px 0 0;font-size:16px">No commentary · Highlights</p></div>
+  </div>
+  <div class="sh hlScore" data-part="score" data-pn="Score bug" style="position:absolute;top:48px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch">
+    <div style="background:#1C1C1E;padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(h.teamA)}</p></div>
+    <div class="cB" style="padding:6px 26px;display:flex;align-items:center;gap:18px"><p class="bb" style="margin:0;font-size:54px">${esc(h.scoreA)}</p><p class="lb" style="margin:0;font-size:16px;color:#C8CBD2">${esc(h.map)}</p><p class="bb" style="margin:0;font-size:54px">${esc(h.scoreB)}</p></div>
+    <div style="background:#1C1C1E;padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(h.teamB)}</p></div>
+  </div>
+  <div class="sh hlBug" data-part="logo" data-pn="NA Report logo" style="position:absolute;top:48px;right:56px;height:78px;display:flex">${bug(50,22)}</div>
+  <div class="sh hlRound" data-part="round" data-pn="Round callout" style="position:absolute;left:56px;bottom:56px;display:flex;align-items:stretch">
+    <div class="cR" style="padding:8px 20px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">${esc(h.round)}</p></div>
+    <div style="background:#111;padding:8px 24px;display:flex;align-items:center"><p style="margin:0;font-size:26px;font-weight:500">${esc(h.callout)}</p></div>
+  </div></div>`; };
+
+R.highlight2 = () => { const h = D.highlight, logo = pic(h.platformLogo, 84, 84, {radius: 10, fit: 'contain'});
+  return `<div class="g">
+  <div class="sh hl2" data-part="box" data-pn="Platform and stream user" style="position:absolute;top:48px;right:56px;display:flex;align-items:stretch;background:#111">
+    <div style="display:flex;align-items:center;gap:16px;padding:14px 18px;background:#1C1C1E">${logo || `<span class="lb" style="font-size:20px;color:#fff">${esc(h.platform)}</span>`}</div>
+    <div style="display:flex;align-items:center;gap:20px;padding:10px 30px 10px 22px">${tri(56)}<p class="bb" style="margin:0;font-size:96px;padding-top:8px;white-space:nowrap">${esc(h.streamUser)}</p></div>
+  </div></div>`; };
+R.standings = () => { const rows = D.standings.slice(0, 12), n = Math.max(rows.length, 1);
+  const rh = V_() ? Math.min(104, Math.floor(1240 / (n + 1))) : Math.min(64, Math.floor(700 / n)), fs = Math.round(rh * .58);
+  const rankBg = i => ['#D52B1E','#0A3161','#006847'][i] || 'transparent';
+  const th = (t, w, al='right') => `<th class="lb" style="width:${w}%;text-align:${al};font-size:17px">${esc(t)}</th>`;
+  const td = (v, extra='') => `<td class="bb" style="text-align:right;font-size:${fs}px;${extra}">${esc(v)}</td>`;
+  return `<div class="g full"><div class="pad">${head('TEN MANS STANDINGS', 'Through ' + D.show.through)}
+  <table class="st"><thead><tr>${th('Rk',8,'left')}${th('Player',40,'left')}${th('W–L',13)}${th('Win %',13)}${th('K/D',13)}${th('Streak',13)}</tr></thead><tbody>
+  ${rows.map((r, i) => `<tr style="height:${rh}px"><td class="bb" style="font-size:${Math.round(fs*1.1)}px;background:${rankBg(i)};color:${i<3?'#fff':'#A8ADB8'}">${esc(r.rank)}</td><th scope="row" class="bb" style="text-align:left;font-size:${Math.round(fs*1.12)}px">${esc(r.player)}</th>${td(r.wl)}${td(r.win)}${td(r.kd)}${td(r.streak, /^l/i.test(r.streak)?'color:#A8ADB8':'')}</tr>`).join('')}
+  </tbody></table></div></div>`; };
+
+R.bracket = () => { const S = Object.fromEntries(D.bracket.map(r => [String(r.slot).trim().toUpperCase(), r]));
+  const g = k => S[k] || {seed:'', team:'TBD', score:''};
+  const match = (k) => { const a = g(k+'-A'), b = g(k+'-B'), w = winner(a.score, b.score);
+    const row = (t, won) => `<div class="row"><p class="lb" style="margin:0;width:30px;font-size:16px;letter-spacing:.06em">${esc(t.seed)}</p><p class="bb" style="margin:0;flex:1;font-size:36px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.team)}</p><p class="bb" style="margin:0;font-size:38px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.score===''?'–':t.score)}</p></div>`;
+    return `<div class="mc">${row(a, w===1)}${row(b, w===2)}</div>`; };
+  const col = (title, color, body, just='space-around') => `<div style="display:flex;flex-direction:column;gap:14px"><p class="lb" style="margin:0;font-size:18px;border-bottom:3px solid ${color};padding-bottom:8px">${title}</p><div style="flex:1;display:flex;flex-direction:column;justify-content:${just};gap:14px">${body}</div></div>`;
+  const ch = g('CHAMP');
+  return `<div class="g full"><div class="pad">${head('EVENT BRACKET', D.show.event + ' · Playoffs')}
+  <div style="flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px">
+    ${col('Quarterfinals','#D52B1E',['QF1','QF2','QF3','QF4'].map(match).join(''))}
+    ${col('Semifinals','#0A3161',['SF1','SF2'].map(match).join(''))}
+    ${col('Grand final','#006847',match('F') + `<p class="lb" style="margin:0;font-size:18px">${esc(D.show.finalInfo)}</p>`,'center')}
+    ${col('Champion','#A8ADB8',`<div class="cB" style="padding:32px 24px;display:flex;flex-direction:column;align-items:center;gap:16px">${badge(ch.team, ch.logo, 170)}<p class="bb" style="margin:0;font-size:60px;text-align:center">${esc(ch.team)}</p></div>`,'center')}
+  </div></div></div>`; };
+
+R.gtw = () => { const t = D.gtw;
+  const side = (s, A) => `<div class="pn" style="border-top:8px solid ${A?'#D52B1E':'#006847'};padding:48px 56px;display:flex;flex-direction:column;align-items:${A?'flex-start':'flex-end'};justify-content:center;gap:22px;text-align:${A?'left':'right'}">
+    ${badge(t['team'+s], t['logo'+s], 260)}<p class="bb" style="margin:0;font-size:110px">${esc(t['team'+s])}</p>
+    <p style="margin:0;font-size:28px;font-weight:500;color:#A8ADB8">Record ${esc(t['rec'+s])} · ${esc(t['seed'+s])}</p>
+    <p style="margin:0;font-size:24px;font-weight:600;background:#26262A;padding:10px 16px"><span class="lb" style="font-size:16px;margin-right:10px">Key stat</span>${esc(t['stat'+s])}</p></div>`;
+  return `<div class="g full"><div class="pad">${head('GAME TO WATCH', `${t.league || D.show.league} · ${t.week || D.show.week}`)}
+  <div style="flex:1;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">${side('A',true)}${side('B',false)}
+    <div class="cB sh" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-16deg);padding:18px 44px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:120px">VS</p></div></div>
+  <div class="pn" data-part="bar" data-pn="Watch live bar" style="display:flex;align-items:stretch"><div class="cR" style="padding:14px 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:40px;letter-spacing:.04em">WATCH LIVE</p></div>
+    <div style="flex:1;padding:14px 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(t.when)} · ${esc(t.where)}</p></div>${bug(52,24)}</div>
+  </div></div>`; };
+
+R.predictions = () => { const p = D.pred, H = D.hosts.slice(0, 4), cols = ['#D52B1E','#0A3161','#006847','#A8ADB8'];
+  return `<div class="g full"><div class="pad"><div class="hd"><div class="l">${tri()}<h1 class="bb" style="margin:0;font-size:104px">PREDICTIONS</h1></div>
+    <div style="display:flex;align-items:center;gap:20px"><p class="bb" style="margin:0;font-size:52px">${esc(p.teamA)}</p><div class="cB" style="transform:skewX(-16deg);padding:4px 16px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:36px">VS</p></div><p class="bb" style="margin:0;font-size:52px">${esc(p.teamB)}</p></div></div>
+  <div style="flex:1;display:grid;grid-template-columns:repeat(${Math.max(H.length,1)},minmax(0,1fr));gap:28px">
+    ${H.map((h, i) => `<div class="pn" style="border-top:8px solid ${cols[i]};padding:36px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center">
+      ${pic(h.photo, 190, 190, {radius: 'round'}) || `<div class="badge" style="width:190px;height:190px;border-radius:50%"><span class="bb" style="font-size:90px;color:#C8CBD2;padding-top:10px">${esc(initials(h.name))}</span></div>`}
+      <p class="bb" style="margin:0;font-size:46px">${esc(h.name)}</p><p class="lb" style="margin:0;font-size:18px">Picks</p>
+      <p class="bb" style="margin:0;font-size:96px">${esc(h.pick)}</p><p class="bb" style="margin:0;font-size:50px;padding:4px 24px;background:${cols[i]==='#A8ADB8'?'#26262A':cols[i]}">${esc(h.score)}</p></div>`).join('')}
+  </div>
+  <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;align-items:stretch"><div class="cB" style="padding:14px 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:40px;letter-spacing:.04em">CONSENSUS</p></div>
+    <div style="flex:1;padding:14px 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(p.consensus)}</p></div>${bug(52,24)}</div>
+  </div></div>`; };
+
+R.predictions2 = () => { const p = D.pred2, M = D.picks.filter(m => String(m.teamA||m.teamB||'').trim()).slice(0, 8), n = Math.max(M.length, 1), two = n > 4, cols2 = two && !V_();
+  const ppl = {}; for (const x of [...D.hosts, ...D.predictors]) if (x && String(x.name||'').trim()) ppl[String(x.name).trim().toLowerCase()] = x;
+  const sz = two ? 40 : 52;
+  const chips = (list, right) => { const names = String(list||'').split(/[,;\n]/).map(s => s.trim()).filter(Boolean); if (!names.length) return '';
+    const shown = names.slice(0, 5), more = names.length - shown.length;
+    return `<div style="display:flex;align-items:center;flex-direction:${right?'row-reverse':'row'}">${shown.map((nm, i) => { const who = ppl[nm.toLowerCase()];
+      const face = pic(who?.photo || playerPhoto(nm), sz, sz, {radius:'round'}) || `<div class="badge" style="width:${sz}px;height:${sz}px;border-radius:50%;background:#3A3A40"><span class="bb" style="font-size:${Math.round(sz*.48)}px;color:#E8E9EC;padding-top:3px">${esc(initials(nm))}</span></div>`;
+      return `<div title="${esc(nm)}" style="border:3px solid #1C1C1E;border-radius:50%;${i ? (right ? 'margin-right' : 'margin-left') + ':-12px;' : ''}position:relative;z-index:${10 - i}">${face}</div>`; }).join('')}${more > 0 ? `<span class="bb" style="font-size:${Math.round(sz*.6)}px;color:#A8ADB8;margin:0 10px">+${more}</span>` : ''}</div>`; };
+  const pct = v => { const x = num(v); return x === null ? null : Math.max(0, Math.min(100, x)); };
+  const card = m => { let a = pct(m.pollA), b = pct(m.pollB); if (a !== null && b === null) b = 100 - a; if (b !== null && a === null) a = 100 - b;
+    const tot = (a ?? 0) + (b ?? 0), aw = tot ? a / tot * 100 : 50, logo = two ? 64 : 84, name = two ? 46 : 60;
+    const side = (t, l, right) => `<div style="display:flex;align-items:center;gap:16px;justify-content:${right?'flex-end':'flex-start'};flex-direction:${right?'row-reverse':'row'};min-width:0">
+      ${badge(t, l, logo)}<p class="bb" style="margin:0;font-size:${name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t)}</p></div>`;
+    const bar = a === null ? '<div style="flex:1"></div>' : `<div style="flex:1;display:flex;height:${two?34:40}px;overflow:hidden">
+      <div class="cR" style="width:${aw}%;display:flex;align-items:center;padding:0 12px;min-width:0"><span class="bb" style="font-size:${two?28:32}px;padding-top:3px">${aw >= 12 ? Math.round(a) + '%' : ''}</span></div>
+      <div class="cB" style="width:${100-aw}%;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;min-width:0"><span class="bb" style="font-size:${two?28:32}px;padding-top:3px">${100-aw >= 12 ? Math.round(b) + '%' : ''}</span></div></div>`;
+    return `<div class="pn" style="display:flex;flex-direction:column;justify-content:center;gap:${two?12:16}px;padding:${two?'16px 20px':'20px 28px'}">
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px">
+        ${side(m.teamA, m.logoA, false)}
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="cB" style="transform:skewX(-16deg);padding:3px 14px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${two?28:34}px">VS</p></div>${m.info ? `<p class="lb" style="margin:0;font-size:15px;white-space:nowrap">${esc(m.info)}</p>` : ''}</div>
+        ${side(m.teamB, m.logoB, true)}
+      </div><div style="display:flex;align-items:center;gap:14px"><div style="min-width:${sz}px">${chips(m.picksA, false)}</div>${bar}<div style="min-width:${sz}px;display:flex;justify-content:flex-end">${chips(m.picksB, true)}</div></div></div>`; };
+  return `<div class="g full"><div class="pad">${head(p.title || 'PREDICTIONS', p.subtitle)}
+  <div style="flex:1;display:grid;grid-template-columns:repeat(${cols2?2:1},minmax(0,1fr));grid-template-rows:repeat(${cols2?Math.ceil(n/2):n},minmax(0,${n===1?'260px':'1fr'}));align-content:center;gap:${two?'18px 24px':'18px'};min-height:0">
+    ${M.map(card).join('')}</div>
+  <div class="pn" data-part="bar" data-pn="Poll bar" style="display:flex;align-items:stretch"><div class="cR" style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">POLL</p></div>
+    <div style="flex:1;padding:12px 28px;display:flex;align-items:center;gap:26px"><p class="bb" style="margin:0;font-size:38px">${esc(p.pollNote)}</p>
+</div>${bug(52,24)}</div>
+  </div></div>`; };
+R.rr = () => { const filled = D.rr.filter(r => String(r.team||'').trim()), want = num(D.rrset.teams);
+  const N = Math.max(2, Math.min(10, want === null ? filled.length || 2 : Math.round(want)));
+  const rows = filled.slice(0, N);
+  const lastG = rows.length ? rows[rows.length - 1].group : '';
+  while (rows.length < N) rows.push({group: lastG, rank: String(rows.length + 1), team: 'TBD', logo: '', matches: '0-0', maps: '0-0', rd: '0', pts: '0', form: '', status: ''});
+  const groups = []; const by = {}; for (const r of rows){ const g = String(r.group||'').trim(); if (!by[g]) { by[g] = []; groups.push(g); } by[g].push(r); }
+  if (!groups.length) groups.push('');
+  const G = groups.slice(0, 4), cols = V_() ? 1 : (G.length > 1 ? 2 : 1), perCol = Math.ceil(G.length / cols), maxRows = Math.max(...G.map(g => (by[g]||[]).length), 1);
+  const avail = (V_() ? 1920 - 390 - 116 - 26 - 70 - 26 : 1080 - 120 - 104 - 32 - 70 - 32) - (perCol > 1 ? perCol * 60 : (G[0] ? 60 : 0)), rh = Math.max(34, Math.min(cols > 1 ? 60 : (maxRows <= 5 ? 110 : 80), Math.floor(avail / perCol / (maxRows + 1)))), fs = Math.round(rh * .56), wide = cols === 1;
+  const st = v => { const k = String(v||'').trim().toLowerCase(); return k.startsWith('q') ? {c:'#006847', t:'Q'} : k.startsWith('e') ? {c:'#D52B1E', t:'E'} : k ? {c:'#0A3161', t:esc(String(v).trim().slice(0,3).toUpperCase())} : null; };
+  const form = v => String(v||'').toUpperCase().replace(/[^WLD]/g,'').slice(-5).split('').map(c => `<i style="display:inline-block;width:${Math.round(rh*.36)}px;height:${Math.round(rh*.36)}px;margin-left:4px;background:${c==='W'?'#006847':c==='L'?'#D52B1E':'#6B6F78'};transform:skewX(-16deg)" title="${c}"></i>`).join('');
+  const rd = v => { const x = num(v); return x === null ? esc(v) : (x > 0 ? '+' + x : String(x)); };
+  const th = (x, w, al='right') => `<th class="lb" style="width:${w}%;text-align:${al};font-size:${wide?16:14}px;height:${Math.round(rh*.8)}px">${esc(x)}</th>`;
+  const table = g => { const R = by[g] || [];
+    return `<div style="display:flex;flex-direction:column;gap:10px;min-width:0">${g ? `<p class="bb" style="margin:0;font-size:${Math.min(44, rh*.8)}px;border-bottom:3px solid #0A3161;padding-bottom:6px">${esc(g)}</p>` : ''}
+    <table class="st"><thead><tr>${th('#', 6, 'left')}${th('Team', wide ? 34 : 38, 'left')}${th('Matches', 11)}${th('Maps', 11)}${th('RD', 9)}${th('Pts', 8)}${wide ? th('Form', 14) : ''}${th('', 5)}</tr></thead><tbody>
+    ${R.map(r => { const s = st(r.status), out = s && s.t === 'E';
+      return `<tr style="height:${rh}px;${out ? 'opacity:.55' : ''}"><td class="bb" style="font-size:${Math.round(fs*1.05)}px;box-shadow:inset 6px 0 0 ${s ? s.c : 'transparent'}">${esc(r.rank)}</td>
+      <th scope="row" style="text-align:left"><div style="display:flex;align-items:center;gap:${Math.round(rh*.25)}px;min-width:0">${badge(r.team, r.logo, Math.round(rh*.72))}<span class="bb" style="font-size:${Math.round(fs*1.08)}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.team)}</span></div></th>
+      <td class="bb" style="text-align:right;font-size:${fs}px">${esc(r.matches)}</td><td class="bb" style="text-align:right;font-size:${fs}px;color:#C8CBD2">${esc(r.maps)}</td>
+      <td class="bb" style="text-align:right;font-size:${fs}px;color:${(num(r.rd)||0) > 0 ? '#2FBF71' : (num(r.rd)||0) < 0 ? '#FF5A4E' : '#C8CBD2'}">${rd(r.rd)}</td>
+      <td class="bb" style="text-align:right;font-size:${Math.round(fs*1.1)}px">${esc(r.pts)}</td>${wide ? `<td style="text-align:right;white-space:nowrap">${form(r.form)}</td>` : ''}
+      <td style="text-align:right">${s ? `<span class="bb" style="display:inline-block;min-width:${Math.round(rh*.5)}px;text-align:center;font-size:${Math.round(fs*.7)}px;padding:3px 6px 1px;background:${s.c}">${s.t}</span>` : ''}</td></tr>`; }).join('')}
+    </tbody></table></div>`; };
+  return `<div class="g full"><div class="pad">${head('STANDINGS', `${D.show.league} · ${D.show.week}`)}
+  <div style="flex:1;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:24px 40px;align-content:center;min-height:0">${G.map(table).join('')}</div>
+  <div class="pn" data-part="bar" data-pn="Legend bar" style="display:flex;align-items:stretch"><div class="cB" style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">ROUND ROBIN</p></div>
+    <div style="flex:1;padding:12px 28px;display:flex;align-items:center;gap:28px">
+      <span style="display:flex;align-items:center;gap:10px"><span class="bb" style="font-size:24px;padding:3px 8px 1px;background:#006847">Q</span><span class="lb" style="font-size:16px;color:#C8CBD2">Qualified</span></span>
+      <span style="display:flex;align-items:center;gap:10px"><span class="bb" style="font-size:24px;padding:3px 8px 1px;background:#D52B1E">E</span><span class="lb" style="font-size:16px;color:#C8CBD2">Eliminated</span></span>
+      <span class="lb" style="font-size:16px;color:#C8CBD2">RD = round difference</span></div>${bug(52,24)}</div>
+  </div></div>`; };
+/* ---------- results board ---------- */
+const statusTag = (v, size) => { const k = String(v||'').trim(); if (!k) return ''; const live = /live/i.test(k);
+  return `<span class="lb" style="display:inline-flex;align-items:center;gap:8px;font-size:${size}px;color:#fff;padding:5px 10px 4px;background:${live ? '#D52B1E' : '#0A3161'}">${live ? '<i style="display:block;width:9px;height:9px;border-radius:50%;background:#fff"></i>' : ''}${esc(k)}</span>`; };
+const resultCard = (m, S) => { const w = winner(m.scoreA, m.scoreB);
+  const row = (t, sc, won) => `<div style="display:flex;align-items:center;gap:${S.gap}px">${badge(t, '', S.logo)}<p class="bb" style="margin:0;flex:1;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${w && !won ? '#8C909A' : '#fff'}">${esc(t)}</p><p class="bb" style="margin:0;font-size:${S.score}px;color:${w && !won ? '#8C909A' : '#fff'}">${esc(sc === '' ? '–' : sc)}</p></div>`;
+  return `<div class="pn" style="display:flex;flex-direction:column;gap:${S.gap}px;padding:${S.pad}px ${S.pad + 6}px;border-left:6px solid ${m.league && /cross/i.test(m.league) ? '#0A3161' : (/ten/i.test(m.league) ? '#006847' : '#D52B1E')}">
+    <div style="display:flex;align-items:center;gap:10px">${m.league ? `<span class="lb" style="font-size:${S.lbl}px">${esc(m.league)}</span>` : ''}<span style="flex:1"></span>${statusTag(m.status, S.lbl)}</div>
+    ${row(m.teamA, m.scoreA, w === 1)}${row(m.teamB, m.scoreB, w === 2)}
+    ${m.detail ? `<p class="lb" style="margin:0;font-size:${S.lbl}px">${esc(m.detail)}</p>` : ''}</div>`; };
+R.results = () => { const M = D.results.filter(m => String(m.teamA||m.teamB||'').trim()).slice(0, V_() ? 8 : 12), n = Math.max(M.length, 1), cols = V_() ? 1 : (n <= 4 ? 2 : 3), rows = Math.ceil(n / cols);
+  const S = V_() ? (n <= 4 ? {logo: 84, name: 60, score: 70, gap: 12, pad: 24, lbl: 18} : n <= 6 ? {logo: 60, name: 46, score: 54, gap: 8, pad: 16, lbl: 15} : {logo: 46, name: 36, score: 42, gap: 6, pad: 12, lbl: 14}) : rows <= 2 ? {logo: 72, name: 50, score: 60, gap: 12, pad: 20, lbl: 16} : rows === 3 ? {logo: 54, name: 40, score: 46, gap: 8, pad: 14, lbl: 14} : {logo: 42, name: 32, score: 38, gap: 6, pad: 12, lbl: 13};
+  return `<div class="g full"><div class="pad">${head('RESULTS', `${D.show.league} · ${D.show.week}`)}
+  <div style="flex:1;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:min-content;align-content:center;gap:18px 22px;min-height:0">${M.map(m => resultCard(m, S)).join('')}</div>
+  <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div></div></div>`; };
+
+/* ---------- stat leaders ---------- */
+const leaderRows = () => D.leaders.filter(r => String(r.player||'').trim()).slice(0, 5);
+R.leaders = () => { const L = leaderRows(), top = L[0] || {player: 'PLAYER', team: '', value: '0', photo: ''}, rest = L.slice(1), s = D.leadset;
+  const photo = v => pic(v.photo || playerPhoto(v.player), 0, 0, {radius: 0});
+  const heroPic = pic(top.photo || playerPhoto(top.player), 420, 420, {radius: 12}) || `<div class="badge" style="width:420px;height:420px;border-radius:12px"><span class="bb" style="font-size:200px;color:#C8CBD2;padding-top:20px">${esc(initials(top.player))}</span></div>`;
+  return `<div class="g full"><div class="pad">${head('STAT LEADERS', s.subtitle)}
+  <div style="flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;min-height:0">
+    <div class="pn" style="border-top:8px solid #D52B1E;padding:36px 40px;display:flex;align-items:center;gap:36px">
+      ${heroPic}
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><p class="lb" style="margin:0;font-size:20px">#1 · ${esc(s.stat)}</p>
+        <p class="bb" style="margin:0;font-size:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(top.player)}</p>
+        <p class="lb" style="margin:0;font-size:20px;color:#C8CBD2">${esc(top.team)}</p>
+        <p class="bb" style="margin:8px 0 0;font-size:150px;color:#fff">${esc(top.value)}</p></div></div>
+    <div style="display:flex;flex-direction:column;gap:14px;justify-content:center">
+      ${rest.map((r, i) => `<div class="pn" style="display:flex;align-items:center;gap:22px;padding:14px 26px;border-left:6px solid ${['#0A3161','#006847','#3A3A40','#3A3A40'][i]}">
+        <p class="bb" style="margin:0;width:44px;font-size:52px;color:#A8ADB8">${i + 2}</p>
+        ${pic(r.photo || playerPhoto(r.player), 96, 96, {radius: 8}) || `<div class="badge" style="width:96px;height:96px;border-radius:8px"><span class="bb" style="font-size:44px;color:#C8CBD2;padding-top:6px">${esc(initials(r.player))}</span></div>`}
+        <div style="flex:1;min-width:0"><p class="bb" style="margin:0;font-size:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.player)}</p><p class="lb" style="margin:2px 0 0;font-size:16px">${esc(r.team)}</p></div>
+        <p class="bb" style="margin:0;font-size:72px">${esc(r.value)}</p></div>`).join('')}
+    </div></div>
+  <div class="pn" data-part="bar" data-pn="Stat bar" style="display:flex;align-items:stretch"><div class="cR" style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">${esc(s.stat)}</p></div><span style="flex:1"></span>${bug(52,24)}</div>
+  </div></div>`; };
+
+/* ---------- schedule ---------- */
+const schedGroups = () => { const out = [], by = {}; for (const r of D.sched){ if (!String(r.teamA||r.teamB||'').trim()) continue; const d = String(r.day||'').trim(); if (!by[d]){ by[d] = []; out.push([d, by[d]]); } by[d].push(r); } return out; };
+const schedRow = (r, S) => `<div class="pn" style="display:grid;grid-template-columns:${S.time}px minmax(0,1fr) auto minmax(0,1fr) ${S.side}px;align-items:center;gap:${S.gap}px;padding:${S.pad}px 22px">
+  <p class="bb" style="margin:0;font-size:${S.t}px">${esc(r.time)}</p>
+  <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;min-width:0"><p class="bb" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamA)}</p>${badge(r.teamA, '', S.logo)}</div>
+  <div class="cB" style="transform:skewX(-16deg);padding:2px 12px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${Math.round(S.t * .75)}px">VS</p></div>
+  <div style="display:flex;align-items:center;gap:14px;min-width:0">${badge(r.teamB, '', S.logo)}<p class="bb" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamB)}</p></div>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0">${r.league ? `<span class="lb" style="font-size:${S.lbl}px;color:#fff">${esc(r.league)}</span>` : ''}${r.info ? `<span class="lb" style="font-size:${S.lbl}px">${esc(r.info)}</span>` : ''}</div></div>`;
+const schedRowV = (r, S) => `<div class="pn" style="display:flex;flex-direction:column;gap:${S.gap}px;padding:${S.pad}px 24px">
+  <div style="display:flex;align-items:center;gap:14px"><p class="bb" style="margin:0;font-size:${S.t}px">${esc(r.time)}</p><span style="flex:1"></span>${r.league ? `<span class="lb" style="font-size:${S.lbl}px;color:#fff">${esc(r.league)}</span>` : ''}${r.info ? `<span class="lb" style="font-size:${S.lbl}px">${esc(r.info)}</span>` : ''}</div>
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px">
+    <div style="display:flex;align-items:center;gap:14px;min-width:0">${badge(r.teamA, '', S.logo)}<p class="bb" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamA)}</p></div>
+    <div class="cB" style="transform:skewX(-16deg);padding:2px 12px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${Math.round(S.t * .75)}px">VS</p></div>
+    <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;min-width:0"><p class="bb" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamB)}</p>${badge(r.teamB, '', S.logo)}</div></div></div>`;
+R.schedule = () => { const G = schedGroups(), n = G.reduce((a, g) => a + g[1].length, 0) || 1, rowsTotal = n + G.length;
+  if (V_()){ const S = rowsTotal <= 5 ? {gap: 14, pad: 20, t: 46, name: 50, logo: 72, lbl: 17} : rowsTotal <= 8 ? {gap: 10, pad: 14, t: 38, name: 40, logo: 56, lbl: 15} : {gap: 6, pad: 10, t: 32, name: 34, logo: 44, lbl: 14};
+    return `<div class="g full"><div class="pad">${head(D.schedset.title || 'UP NEXT', D.schedset.subtitle)}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0">
+      ${G.slice(0, 4).map(([d, rows]) => `${d ? `<p class="bb" style="margin:8px 0 0;font-size:${S.t}px;border-bottom:3px solid #D52B1E;padding-bottom:4px;align-self:flex-start">${esc(d)}</p>` : ''}${rows.slice(0, 8).map(r => schedRowV(r, S)).join('')}`).join('')}</div>
+    <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div></div></div>`; }
+  const S = rowsTotal <= 6 ? {time: 170, side: 300, gap: 18, pad: 16, t: 44, name: 52, logo: 64, lbl: 16} : rowsTotal <= 9 ? {time: 150, side: 280, gap: 16, pad: 10, t: 38, name: 42, logo: 50, lbl: 15} : {time: 130, side: 260, gap: 12, pad: 6, t: 32, name: 34, logo: 40, lbl: 14};
+  return `<div class="g full"><div class="pad">${head(D.schedset.title || 'UP NEXT', D.schedset.subtitle)}
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0">
+    ${G.slice(0, 6).map(([d, rows]) => `${d ? `<p class="bb" style="margin:8px 0 0;font-size:${S.t}px;border-bottom:3px solid #D52B1E;padding-bottom:4px;align-self:flex-start">${esc(d)}</p>` : ''}${rows.slice(0, 10).map(r => schedRow(r, S)).join('')}`).join('')}
+  </div>
+  <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div></div></div>`; };
+
+R.blank = () => `<div class="g"></div>`;
+const LT = (inner) => `<div class="g"><div class="sh ltw" style="position:absolute;left:96px;bottom:110px;display:flex;align-items:stretch">${inner}</div></div>`;
+const host = i => D.hosts[i] || D.hosts[0] || {name:'HOST',handle:'',pick:'',score:''};
+R['lt-host'] = (i) => { const h = host(i); return LT(`<div style="background:#111;display:flex;align-items:center;padding:0 16px 0 24px">${tri(64)}</div>${pic(h.photo, 106, 106, {radius: 0})}
+  <div class="cB" style="padding:12px 36px 12px 24px"><p class="bb" style="margin:0;font-size:58px">${esc(h.name)}</p><p class="lb" style="margin:4px 0 0;font-size:17px;color:#C8CBD2">Host${h.handle?' · '+esc(h.handle):''}</p></div>${bug(48,22)}`); };
+R['lt-topic'] = () => `<div class="g"><div class="sh ltt" style="position:absolute;left:96px;right:96px;bottom:110px;display:flex;align-items:stretch;height:74px">
+  <div class="cR" style="padding:0 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px;letter-spacing:.03em">${esc(D.show.segment)}</p></div>
+  <div style="flex:1;background:#111;padding:0 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:44px">${esc(D.show.headline)}</p></div>${bug(48,22)}</div></div>`;
+R['lt-score'] = () => { const r = D.recap, w = winner(r.scoreA, r.scoreB); return LT(`<div style="background:#111;padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:46px;color:${w===2?'#8C909A':'#fff'}">${esc(r.teamA)}</p></div>
+  <div class="cB" style="padding:6px 26px;display:flex;align-items:center;gap:22px"><p class="bb" style="margin:0;font-size:60px">${esc(r.scoreA)}</p><p class="lb cR" style="margin:0;font-size:16px;color:#fff;padding:4px 10px">Final</p><p class="bb" style="margin:0;font-size:60px">${esc(r.scoreB)}</p></div>
+  <div style="background:#111;padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:46px;color:${w===1?'#8C909A':'#fff'}">${esc(r.teamB)}</p></div>
+  <div style="background:#1C1C1E;padding:10px 22px;display:flex;align-items:center"><p class="lb" style="margin:0;font-size:17px">${esc(D.show.league)}</p></div>`); };
+R['lt-stat'] = () => { const r = D.recap; return LT(`<div class="cG" style="padding:10px 26px;display:flex;flex-direction:column;justify-content:center"><p class="bb" style="margin:0;font-size:52px">${esc(r.potm)}</p><p class="lb" style="margin:2px 0 0;font-size:16px;color:#E3F2EC">${esc(r.potmTeam)}</p></div>
+  <div style="background:#111;padding:10px 30px;display:flex;align-items:center;gap:40px">${stat('K / D / A', r.kda, 44)}${stat('ADR', r.adr, 44)}${stat('Multi-kills', r.multi, 44)}${stat('KAST', r.kast, 44)}</div>`); };
+R['lt-pick'] = (i) => { const h = host(i); return LT(`<div class="cB" style="padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:50px">${esc(h.name)}</p></div>
+  <div style="background:#111;padding:10px 26px;display:flex;align-items:center;gap:16px"><p class="lb" style="margin:0;font-size:18px">Picks</p><p class="bb" style="margin:0;font-size:52px">${esc(h.pick)}</p></div>
+  <div class="cR" style="padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:50px">${esc(h.score)}</p></div>`); };
+R.ticker = () => `<div class="g"><div class="tk" data-ticker><div class="lg"><span class="bb" style="font-size:40px;padding-top:3px"></span></div><div class="tb"><span class="lb" style="color:#fff;font-size:17px"></span><span class="lgn" aria-hidden="true"></span></div><div class="cr"><div class="trk"></div></div>${bug(50,26)}</div></div>`;
+
+const VIEWS = [
+  ['Segments', [['recap','Match Recap'],['highlight','Match Recap NC overlay'],['highlight2','Match Recap NC overlay v2'],['standings','Ten Mans Standings'],['rr','Round Robin Standings'],['bracket','Event Bracket'],['gtw','Game to Watch'],['predictions','Predictions'],['predictions2','Predictions 2'],['results','Results Board'],['leaders','Stat Leaders'],['schedule','Schedule']]],
+  ['Lower thirds', [['lt-host','Host ID'],['lt-topic','Topic bar'],['lt-score','Score bar'],['lt-stat','Player stat line'],['lt-pick','Prediction tag']]],
+  ['Ticker', [['ticker','League ticker']]],
+];
+const NAMES = Object.fromEntries(VIEWS.flatMap(g => g[1]));
+const USES = {recap:['show','recap','teams','players'], highlight:['highlight'], highlight2:['highlight'], standings:['show','standings'], bracket:['show','bracket','teams'], gtw:['show','gtw','teams'], predictions:['pred','hosts'], predictions2:['pred2','picks','predictors','teams'], rr:['show','rrset','rr','teams'], results:['show','results','teams'], leaders:['leadset','leaders','players'], schedule:['schedset','sched','teams'],
+  'lt-host':['hosts'], 'lt-topic':['show'], 'lt-score':['recap','show'], 'lt-stat':['recap'], 'lt-pick':['hosts'], ticker:['ticker']};
+const OPAQUE = new Set(['recap','standings','bracket','gtw','predictions','predictions2','rr','results','leaders','schedule']);
+const INDEXED = new Set(['lt-host','lt-pick']);
+const COPYKEY = {recap:'recap', highlight:'highlight', highlight2:'highlight', standings:'standings', bracket:'bracket', gtw:'gtw', predictions:'pred', predictions2:'picks', rr:'rr', results:'results', leaders:'leaders', schedule:'sched', 'lt-score':'recap', 'lt-stat':'recap'};
+const copyName = (k, i) => { const v = DATA[k][i]; if (Array.isArray(v)) return `${SCHEMA.tables[k].tab} ${i + 1}`;
+  return `${i + 1} · ${v.teamA || 'Team A'} vs ${v.teamB || 'Team B'}`; };
+
+/* ---------- ticker motion ---------- */
+let tk = null;
+function startTicker(root){
+  if (tk) { cancelAnimationFrame(tk.raf); clearTimeout(tk.t); tk = null; }
+  const el = root.querySelector('[data-ticker]'); if (!el) return;
+  const groups = []; const by = {};
+  for (const r of D.ticker){ const k = String(r.league||'').trim(); if (!k) continue;
+    if (!by[k]) { by[k] = {league:k, tab:r.tab, header:r.header, color:colorOf(r.color), items:[]}; groups.push(by[k]); }
+    if (String(r.item||'').trim() || String(r.detail||'').trim()) by[k].items.push(r); }
+  if (!groups.length) return;
+  const lg = el.querySelector('.lg'), lgs = lg.querySelector('span'), tbs = el.querySelector('.tb span'), cr = el.querySelector('.cr'), trk = el.querySelector('.trk');
+  const st = tk = {i:0, x:0, w:0, phase:'crawl', last:0, raf:0, t:0};
+  const fmt = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  const TAGS = {live:'#D52B1E', final:'#0A3161', upset:'#006847', new:'#E8E9EC'};
+  const tagHtml = v => { const k = String(v||'').trim(); if (!k) return ''; const c = TAGS[k.toLowerCase()] || '#3A3A40', light = c === '#E8E9EC';
+    return `<span class="tag" style="background:${c};color:${light?'#111':'#fff'}">${k.toLowerCase()==='live'?'<i class="dot"></i>':''}${esc(k)}</span>`; };
+  const trendHtml = v => { const k = String(v||'').trim().toLowerCase(); if (!k) return '';
+    if (/^(up|\+|▲|u)/.test(k)) return '<svg class="tr" viewBox="0 0 16 16" aria-label="up"><path d="M8 3l6 9H2z" fill="#2FBF71"/></svg>';
+    if (/^(down|-|▼|d)/.test(k)) return '<svg class="tr" viewBox="0 0 16 16" aria-label="down"><path d="M8 13L2 4h12z" fill="#FF5A4E"/></svg>';
+    return '<svg class="tr" viewBox="0 0 16 16" aria-label="no change"><rect x="3" y="7" width="10" height="2.5" fill="#8C909A"/></svg>'; };
+  const itemHtml = r => `<span class="it">${tagHtml(r.tag)}${trendHtml(r.trend)}<span>${fmt(r.item)}</span>${String(r.detail||'').trim()?`<span class="dt">${fmt(r.detail)}</span>`:''}</span>`;
+  const dotsEl = el.querySelector('.lgn');
+  const show = g => { lg.style.backgroundColor = g.color; cr.style.borderColor = g.color; lgs.textContent = g.league; tbs.textContent = g.tab || '';
+    trk.innerHTML = (g.header ? `<span class="bb" style="font-size:36px;color:#fff;padding-top:3px">${esc(g.header)}</span><span style="display:inline-block;width:60px"></span>` : '')
+      + g.items.map(itemHtml).join(`<span class="sep">${tri(22)}</span>`);
+    if (dotsEl) dotsEl.innerHTML = groups.length > 1 ? groups.map((x, j) => `<i style="background:${j === groups.indexOf(g) ? '#fff' : '#4A4A52'}"></i>`).join('') : '';
+    st.w = trk.scrollWidth; st.x = cr.clientWidth; trk.style.transform = `translateX(${st.x}px)`; };
+  show(groups[0]);
+  const loop = t => { const dt = st.last ? Math.min(.05, (t - st.last) / 1000) : 0; st.last = t;
+    if (st.phase === 'crawl'){ st.x -= 150 * dt; trk.style.transform = `translateX(${st.x}px)`;
+      if (st.x < -st.w){ st.phase = 'swap'; el.classList.add('out');
+        st.t = setTimeout(() => { st.i = (st.i + 1) % groups.length; el.classList.remove('out'); el.classList.add('pre'); show(groups[st.i]); void el.offsetWidth; el.classList.remove('pre');
+          st.t = setTimeout(() => { st.phase = 'crawl'; }, 500); }, 460); } }
+    if (tk === st) st.raf = requestAnimationFrame(loop); };
+  st.raf = requestAnimationFrame(loop);
+}
+
+/* ---------- vertical (9:16) layouts for Shorts, TikTok and Reels ---------- */
+const RV = {};
+const vBug = () => `<div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div>`;
+RV.recap = () => { const r = D.recap, s = {league: r.league || D.show.league, week: r.week || D.show.week}, w = winner(r.scoreA, r.scoreB), nMaps = Math.max(1, Math.min(3, Math.round(num(r.maps) ?? 3)));
+  const potmPic = pic(r.potmPhoto || playerPhoto(r.potm), 170, 170, {radius: 8});
+  const team = side => { const A = side === 'A', won = w === (A ? 1 : 2), lost = w && !won;
+    return `<div style="display:flex;align-items:center;gap:26px">${badge(r['team'+side], r['logo'+side], 150)}
+      <div style="flex:1;min-width:0">${won ? '<p class="lb cR" style="margin:0 0 6px;font-size:18px;color:#fff;padding:3px 10px;display:inline-block">Winner</p>' : ''}<p class="bb" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${lost ? '#8C909A' : '#fff'}">${esc(r['team'+side])}</p><p style="margin:0;font-size:24px;font-weight:500;color:#A8ADB8">Record ${esc(r['rec'+side])}</p></div>
+      <p class="bb" style="margin:0;font-size:150px;color:${lost ? '#7C808A' : '#fff'}">${esc(r['score'+side])}</p></div>`; };
+  return `<div class="g full"><div class="pad">${head('MATCH RECAP', `${s.league} · ${s.week}`)}
+  <div class="pn" style="display:flex;flex-direction:column;gap:22px;padding:34px 40px">${team('A')}
+    <div style="display:flex;align-items:center;gap:18px"><span style="flex:1;height:3px;background:#2A2A30"></span><div class="cB" style="transform:skewX(-16deg);padding:4px 22px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:34px;letter-spacing:.12em">FINAL</p></div><span style="flex:1;height:3px;background:#2A2A30"></span></div>
+    ${team('B')}</div>
+  <div data-part="maps" data-pn="Map scores" style="display:flex;flex-direction:column;gap:12px">${[[1,'#D52B1E'],[2,'#0A3161'],[3,'#006847']].slice(0, nMaps).map(([i, c]) => `<div class="pn" style="border-left:6px solid ${c};padding:12px 26px;display:flex;justify-content:space-between;align-items:center"><p class="bb" style="margin:0;font-size:40px">${esc(r['map'+i])}</p><p class="bb" style="margin:0;font-size:46px">${esc(r['map'+i+'Score'])}</p></div>`).join('')}</div>
+  <div class="pn" data-part="potm" data-pn="Player of the Match bar" style="flex:1;display:flex;flex-direction:column;min-height:0">
+    <div class="cR" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">PLAYER OF THE MATCH</p></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px 30px">
+      <div style="display:flex;align-items:center;gap:26px">${potmPic}<div style="min-width:0"><p class="bb" style="margin:0;font-size:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.potm)}</p><p class="lb" style="margin:6px 0 0;font-size:20px">${esc(r.potmTeam)}</p></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 30px">${stat('K / D / A', r.kda)}${stat('ADR', r.adr)}${stat('Multi-kills', r.multi)}${stat('KAST', r.kast)}</div></div></div>
+  ${vBug()}</div></div>`; };
+RV.gtw = () => { const t = D.gtw;
+  const side = (s, A) => `<div class="pn" style="flex:1;border-${A ? 'top' : 'bottom'}:8px solid ${A ? '#D52B1E' : '#006847'};padding:30px 40px;display:flex;align-items:center;gap:30px;min-height:0">
+    ${badge(t['team'+s], t['logo'+s], 200)}<div style="min-width:0;display:flex;flex-direction:column;gap:12px"><p class="bb" style="margin:0;font-size:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t['team'+s])}</p>
+    <p style="margin:0;font-size:26px;font-weight:500;color:#A8ADB8">Record ${esc(t['rec'+s])} · ${esc(t['seed'+s])}</p>
+    <p style="margin:0;font-size:24px;font-weight:600;background:#26262A;padding:10px 16px"><span class="lb" style="font-size:16px;margin-right:10px">Key stat</span>${esc(t['stat'+s])}</p></div></div>`;
+  return `<div class="g full"><div class="pad">${head('GAME TO WATCH', `${t.league || D.show.league} · ${t.week || D.show.week}`)}
+  <div style="flex:1;position:relative;display:flex;flex-direction:column;gap:24px;min-height:0">${side('A', true)}${side('B', false)}
+    <div class="cB sh" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-16deg);padding:12px 40px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:100px">VS</p></div></div>
+  <div class="pn" data-part="bar" data-pn="Watch live bar" style="display:flex;flex-direction:column"><div class="cR" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">WATCH LIVE</p></div>
+    <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb" style="margin:0;font-size:44px">${esc(t.when)} · ${esc(t.where)}</p>${bug(46,20)}</div></div>
+  </div></div>`; };
+RV.predictions = () => { const p = D.pred, H = D.hosts.slice(0, 4), cols = ['#D52B1E','#0A3161','#006847','#A8ADB8'], n = Math.max(H.length, 1), ph = n <= 2 ? 170 : 130;
+  return `<div class="g full"><div class="pad">${headV('PREDICTIONS', '')}
+  <div style="display:flex;align-items:center;gap:20px"><p class="bb" style="margin:0;font-size:60px">${esc(p.teamA)}</p><div class="cB" style="transform:skewX(-16deg);padding:2px 14px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:38px">VS</p></div><p class="bb" style="margin:0;font-size:60px">${esc(p.teamB)}</p></div>
+  <div style="flex:1;display:grid;grid-template-rows:repeat(${n},minmax(0,1fr));gap:18px;min-height:0">
+    ${H.map((h, i) => `<div class="pn" style="border-left:8px solid ${cols[i]};padding:20px 30px;display:flex;align-items:center;gap:28px;min-height:0">
+      ${pic(h.photo, ph, ph, {radius: 'round'}) || `<div class="badge" style="width:${ph}px;height:${ph}px;border-radius:50%;flex:none"><span class="bb" style="font-size:${ph * .45}px;color:#C8CBD2;padding-top:8px">${esc(initials(h.name))}</span></div>`}
+      <div style="flex:1;min-width:0"><p class="bb" style="margin:0;font-size:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.name)}</p><p class="lb" style="margin:4px 0 0;font-size:17px">Picks</p><p class="bb" style="margin:0;font-size:${n <= 2 ? 90 : 70}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.pick)}</p></div>
+      <p class="bb" style="margin:0;font-size:52px;padding:4px 20px;background:${cols[i] === '#A8ADB8' ? '#26262A' : cols[i]}">${esc(h.score)}</p></div>`).join('')}</div>
+  <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;flex-direction:column"><div class="cB" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">CONSENSUS</p></div>
+    <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb" style="margin:0;font-size:46px">${esc(p.consensus)}</p>${bug(46,20)}</div></div>
+  </div></div>`; };
+RV.bracket = () => { const S = Object.fromEntries(D.bracket.map(r => [String(r.slot).trim().toUpperCase(), r]));
+  const g = k => S[k] || {seed:'', team:'TBD', score:''};
+  const match = (k, fs = 34) => { const a = g(k+'-A'), b = g(k+'-B'), w = winner(a.score, b.score);
+    const row = (t, won) => `<div class="row"><p class="lb" style="margin:0;width:28px;font-size:15px;letter-spacing:.06em">${esc(t.seed)}</p><p class="bb" style="margin:0;flex:1;font-size:${fs}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.team)}</p><p class="bb" style="margin:0;font-size:${fs + 2}px;color:${w&&!won?'#8C909A':'#fff'}">${esc(t.score===''?'–':t.score)}</p></div>`;
+    return `<div class="mc">${row(a, w===1)}${row(b, w===2)}</div>`; };
+  const sec = (title, color, body) => `<div style="display:flex;flex-direction:column;gap:12px"><p class="lb" style="margin:0;font-size:18px;border-bottom:3px solid ${color};padding-bottom:8px">${title}</p>${body}</div>`;
+  const ch = g('CHAMP');
+  return `<div class="g full"><div class="pad">${head('EVENT BRACKET', D.show.event + ' · Playoffs')}
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:30px;min-height:0">
+    ${sec('Quarterfinals', '#D52B1E', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${['QF1','QF2','QF3','QF4'].map(k => match(k)).join('')}</div>`)}
+    ${sec('Semifinals', '#0A3161', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">${['SF1','SF2'].map(k => match(k)).join('')}</div>`)}
+    ${sec('Grand final', '#006847', match('F', 44) + (D.show.finalInfo ? `<p class="lb" style="margin:0;font-size:18px">${esc(D.show.finalInfo)}</p>` : ''))}
+    <div class="cB" style="padding:28px 30px;display:flex;align-items:center;gap:28px">${badge(ch.team, ch.logo, 150)}<div style="min-width:0"><p class="lb" style="margin:0;font-size:18px;color:#C8CBD2">Champion</p><p class="bb" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(ch.team)}</p></div></div>
+  </div>${vBug()}</div></div>`; };
+RV.leaders = () => { const L = leaderRows(), top = L[0] || {player: 'PLAYER', team: '', value: '0', photo: ''}, rest = L.slice(1), s = D.leadset;
+  const heroPic = pic(top.photo || playerPhoto(top.player), 300, 300, {radius: 12}) || `<div class="badge" style="width:300px;height:300px;border-radius:12px;flex:none"><span class="bb" style="font-size:140px;color:#C8CBD2;padding-top:14px">${esc(initials(top.player))}</span></div>`;
+  return `<div class="g full"><div class="pad">${head('STAT LEADERS', s.subtitle)}
+  <div class="cR" style="padding:10px 26px;align-self:flex-start"><p class="bb" style="margin:0;font-size:44px;letter-spacing:.04em">${esc(s.stat)}</p></div>
+  <div class="pn" style="border-top:8px solid #D52B1E;padding:30px 34px;display:flex;align-items:center;gap:30px">${heroPic}
+    <div style="min-width:0;display:flex;flex-direction:column;gap:6px"><p class="lb" style="margin:0;font-size:20px">#1</p><p class="bb" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(top.player)}</p><p class="lb" style="margin:0;font-size:19px;color:#C8CBD2">${esc(top.team)}</p><p class="bb" style="margin:6px 0 0;font-size:130px">${esc(top.value)}</p></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0">
+    ${rest.map((r, i) => `<div class="pn" style="display:flex;align-items:center;gap:22px;padding:14px 26px;border-left:6px solid ${['#0A3161','#006847','#3A3A40','#3A3A40'][i]}">
+      <p class="bb" style="margin:0;width:40px;font-size:50px;color:#A8ADB8">${i + 2}</p>
+      ${pic(r.photo || playerPhoto(r.player), 100, 100, {radius: 8}) || `<div class="badge" style="width:100px;height:100px;border-radius:8px;flex:none"><span class="bb" style="font-size:46px;color:#C8CBD2;padding-top:6px">${esc(initials(r.player))}</span></div>`}
+      <div style="flex:1;min-width:0"><p class="bb" style="margin:0;font-size:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.player)}</p><p class="lb" style="margin:2px 0 0;font-size:16px">${esc(r.team)}</p></div>
+      <p class="bb" style="margin:0;font-size:70px">${esc(r.value)}</p></div>`).join('')}</div>
+  ${vBug()}</div></div>`; };
+for (const k of Object.keys(RV)){ const h = R[k]; R[k] = (...a) => V_() ? RV[k](...a) : h(...a); }
+
+/* ---------- drawing into a box ---------- */
+const OVERLAYS = ['lt-host','lt-topic','lt-score','lt-stat','lt-pick','ticker'];
+const parseXY = v => { const m = String(v || ''), x = /x\s*(-?[\d.]+)/i.exec(m), y = /y\s*(-?[\d.]+)/i.exec(m); return {x: x ? +x[1] : 0, y: y ? +y[1] : 0, hide: /hide/i.test(m)}; };
+const fmtXY = p => [p.hide ? 'hide' : '', (p.x || p.y) ? `x ${Math.round(p.x)} | y ${Math.round(p.y)}` : ''].filter(Boolean).join(' | ');
+let URLPOS = {};
+const posOf = id => parseXY(DATA.layout?.[id + '_' + FMT] || URLPOS[id + '_' + FMT]);
+const posParam = () => Object.entries(DATA.layout || {}).filter(([, v]) => String(v || '').trim()).map(([k, v]) => { const p = parseXY(v); return `${k}:${Math.round(p.x)}:${Math.round(p.y)}${p.hide ? ':h' : ''}`; }).join(',');
+function compose(box, view, i, n = 0, ov = []){
+  D = resolve(n);
+  const own = OVERLAYS.includes(view);
+  box.innerHTML = own ? R.blank() : R[view](i);
+  const g = box.firstElementChild; g.classList.toggle('v', V_()); let k = 0;
+  for (const el of g.querySelectorAll('[data-part]')){ const key = view + '.' + el.dataset.part, p = posOf(key), bt = getComputedStyle(el).transform;
+    el.dataset.key = key; el.dataset.bt = bt === 'none' ? '' : bt;
+    if (p.hide) el.style.display = 'none'; else if (p.x || p.y) el.style.transform = `translate(${p.x}px,${p.y}px) ${el.dataset.bt}`; }
+  const list = own ? [{id: view, i}, ...ov.filter(o => o.id !== view)] : ov.filter(o => o.id !== view);
+  for (const o of list){ if (!R[o.id]) continue;
+    const tmp = document.createElement('div'); tmp.innerHTML = R[o.id](o.i || 0); const og = tmp.firstElementChild;
+    const p = posOf(o.id), dy = o.id === 'ticker' ? 0 : -k * 150; if (o.id !== 'ticker') k++;
+    og.dataset.ov = o.id; og.dataset.k = dy; og.style.transform = `translate(${p.x}px,${p.y + dy}px)`;
+    og.style.zIndex = 5; og.classList.toggle('v', V_()); g.appendChild(og); }
+  return g;
+}
+const ovParse = s => String(s || '').split(',').map(x => x.trim()).filter(Boolean).map(x => { const [id, i] = x.split('.'); return {id, i: +(i || 0)}; }).filter(o => OVERLAYS.includes(o.id));
+const ovString = ov => ov.map(o => INDEXED.has(o.id) ? `${o.id}.${o.i}` : o.id).join(',');
+function draw(box, view, i, fit, n = 0, ov = []){
+  const g = compose(box, view, i, n, ov);
+  const [w, h] = dims(), scale = () => { const s = Math.min(fit.clientWidth / w, fit.clientHeight / h); g.style.transform = `scale(${s})`; };
+  scale();
+  if (box.querySelector('[data-ticker]')) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => startTicker(box));
+  return {g, scale};
+}
+
+/* ---------- live link between the OBS dock and the program source ---------- */
+const LIVEKEY = 'na-report-live-v1';
+const CH = (() => { try { return new BroadcastChannel('na-report-live'); } catch(e){ return null; } })();
+const readLive = () => { try { return JSON.parse(localStorage.getItem(LIVEKEY)) || null; } catch(e){ return null; } };
+function sendLive(st){ st.at = Date.now(); try { localStorage.setItem(LIVEKEY, JSON.stringify(st)); } catch(e){} try { CH && CH.postMessage(st); } catch(e){} }
+const P = new URLSearchParams(location.search);
+if (P.get('fmt') === 'v') FMT = 'v';
+for (const s of String(P.get('pos') || '').split(',')){ const [k, x, y, h] = s.split(':'); if (k && !isNaN(+x) && !isNaN(+y)) URLPOS[k] = fmtXY({x: +x, y: +y, hide: h === 'h'}); }
+const SEGMENTS = VIEWS[0][1].map(v => v[0]);
+
+if (P.has('program')){
+  /* ---------- program: the one OBS browser source that shows whatever the dock takes ---------- */
+  document.body.classList.add('program');
+  const prog = $('prog'); let live = readLive() || {view:'', n:0, ov:[]}, lastKey = '', cur = null;
+  if (live.data) DATA = merge(live.data);
+  function show(force){
+    const view = live.view && R[live.view] ? live.view : '', ov = (live.ov || []).filter(o => R[o.id]);
+    const key = JSON.stringify([view, live.n, live.i, ov, DATA]);
+    if (!force && key === lastKey) return; lastKey = key;
+    const old = prog.querySelectorAll('.layer');
+    const layer = document.createElement('div'); layer.className = 'layer'; layer.style.opacity = 0; prog.appendChild(layer);
+    if (view || ov.length) cur = draw(layer, view || 'blank', live.i || 0, prog, live.n || 0, ov);
+    requestAnimationFrame(() => { layer.style.opacity = 1; old.forEach(o => { o.style.opacity = 0; setTimeout(() => o.remove(), 400); }); });
+  }
+  const apply = st => { if (!st) return; live = st; if (st.data) DATA = merge(st.data); show(); };
+  if (CH) CH.onmessage = e => apply(e.data);
+  addEventListener('storage', e => { if (e.key === LIVEKEY) { try { apply(JSON.parse(e.newValue)); } catch(err){} } });
+  addEventListener('resize', () => cur && cur.scale());
+  const sid = P.get('sheet');
+  if (sid){ const pull = async () => { if (live.data && Date.now() - (live.at || 0) < 60000) return; try { DATA = await fromSheet(sid); show(); } catch(e){} }; pull(); setInterval(pull, 10000); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => show(true));
+} else if (P.has('dock')){
+  /* ---------- dock: a narrow panel inside OBS that takes graphics live ---------- */
+  document.body.classList.add('dock');
+  const dock = $('dock'); let st = readLive() || {view:'', n:0, i:0, ov:[]}; st.ov = st.ov || [];
+  const sid = P.get('sheet') || idFrom((load() || {}).sheet) || (load() || {}).sheet || DEFAULT_SHEET;
+  let status = 'Loading the Sheet…';
+  const push = () => { st.data = DATA; sendLive(st); paint(); };
+  function paint(){
+    const nameOf = id => NAMES[id] + (COPYKEY[id] && DATA[COPYKEY[id]].length > 1 ? ' ' + ((st.n || 0) + 1) : '');
+    dock.innerHTML = `<div class="brandrow" aria-label="NA Report"><span class="na">NA</span><span class="rep"><span>REPORT</span></span></div>
+      <div class="onair" role="status">On screen: <b>${st.view ? esc(nameOf(st.view)) : 'no graphic'}</b>${st.ov.length ? ' + ' + st.ov.map(o => esc(NAMES[o.id])).join(', ') : ''}</div>
+      <h3>Graphics</h3>
+      ${SEGMENTS.map(id => { const k = COPYKEY[id], many = k && DATA[k].length > 1, on = st.view === id;
+        return `<div class="take"><button data-take="${id}" aria-pressed="${on}">${esc(NAMES[id])}</button>${many ? `<select data-copy="${id}" aria-label="Copy of ${esc(NAMES[id])}">${DATA[k].map((x, i) => `<option value="${i}" ${on && i === (st.n||0) ? 'selected' : ''}>${esc(copyName(k, i))}</option>`).join('')}</select>` : ''}</div>`; }).join('')}
+      <button data-take="">Clear graphic</button>
+      <h3>Lower thirds and ticker</h3>
+      ${OVERLAYS.map(id => { const o = st.ov.find(x => x.id === id);
+        return `<div class="take"><button data-ovt="${id}" aria-pressed="${!!o}">${esc(NAMES[id])}</button>${INDEXED.has(id) ? `<select data-ovh="${id}" aria-label="Host for ${esc(NAMES[id])}">${DATA.hosts.map((h, i) => `<option value="${i}" ${o && o.i === i ? 'selected' : ''}>${esc(h.name || 'Host ' + (i+1))}</option>`).join('')}</select>` : ''}</div>`; }).join('')}
+      <button data-ovclear>Clear lower thirds</button>
+      <div class="bar"><button id="dreload">Reload Sheet now</button></div>
+      <p class="status" role="status">${esc(status)}</p>`;
+  }
+  dock.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.take !== undefined){ const id = b.dataset.take; if (id && st.view === id && !COPYKEY[id]) { st.view = ''; } else { st.view = id; const sel = dock.querySelector(`[data-copy="${id}"]`); st.n = sel ? +sel.value : 0; } push(); }
+    else if (b.dataset.ovt){ const id = b.dataset.ovt, at = st.ov.findIndex(o => o.id === id);
+      if (at >= 0) st.ov.splice(at, 1); else { const sel = dock.querySelector(`[data-ovh="${id}"]`); st.ov.push({id, i: sel ? +sel.value : 0}); } push(); }
+    else if (b.hasAttribute('data-ovclear')){ st.ov = []; push(); }
+    else if (b.id === 'dreload') pull(); });
+  dock.addEventListener('change', e => { const s = e.target;
+    if (s.dataset.copy){ if (st.view === s.dataset.copy){ st.n = +s.value; push(); } }
+    else if (s.dataset.ovh){ const o = st.ov.find(x => x.id === s.dataset.ovh); if (o){ o.i = +s.value; push(); } } });
+  async function pull(){ try { const N = await fromSheet(sid); if (JSON.stringify(N) !== JSON.stringify(DATA)){ DATA = N; push(); } status = 'Sheet read at ' + new Date().toLocaleTimeString() + '. Rechecks every 10 s.'; }
+    catch(err){ status = 'Could not read the Sheet: ' + err.message; } paint(); }
+  if (st.data) DATA = merge(st.data);
+  paint(); pull(); setInterval(pull, 10000);
+} else if (P.get('view') && R[P.get('view')]){
+  document.body.classList.add('obs');
+  const view = P.get('view'), idx = +(P.get('i') || 0), cn = Math.max(0, +(P.get('n') || 1) - 1), obs = $('obs');
+  if (P.get('d')) { try { DATA = merge(JSON.parse(decodeURIComponent(escape(atob(P.get('d').replace(/-/g,'+').replace(/_/g,'/')))))); } catch(e){} }
+  const ovl = ovParse(P.get('ov'));
+  let cur = draw(obs, view, idx, obs, cn, ovl);
+  addEventListener('resize', () => cur.scale());
+  const sid = P.get('sheet');
+  if (sid){
+    const every = Math.max(5, +(P.get('refresh') || 10)) * 1000;
+    let lastJson = '';
+    obs.style.visibility = 'hidden';
+    const reveal = setTimeout(() => { obs.style.visibility = ''; }, 5000);
+    const pull = async () => { try { const N = await fromSheet(sid); const j = JSON.stringify(N); if (j !== lastJson){ lastJson = j; DATA = N; cur = draw(obs, view, idx, obs, cn, ovl); } } catch(e){} clearTimeout(reveal); obs.style.visibility = ''; };
+    pull(); setInterval(pull, every);
+  }
+} else {
+  /* ---------- control app ---------- */
+  const PAGES = ['check', 'setup'];
+  let view = (location.hash.slice(1) in NAMES) ? location.hash.slice(1) : 'recap', idx = 0, copy = 0, cur = null, page = PAGES.includes(location.hash.slice(1)) ? location.hash.slice(1) : null;
+  function showPage(p){ page = p; $('gview').hidden = !!p; $('checkp').hidden = p !== 'check'; $('setup').hidden = p !== 'setup';
+    for (const b of document.querySelectorAll('#side [data-page]')) b.setAttribute('aria-current', b.dataset.page === p);
+    for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !p && b.dataset.v === view);
+    if (!p && cur) cur.scale(); window.scrollTo({top: 0}); }
+  const ck = () => COPYKEY[view];
+  const cIdx = () => ck() ? Math.min(copy, DATA[ck()].length - 1) : 0;
+  const slot = (k, c) => MULTI.has(k) ? DATA[k][Math.min(c, DATA[k].length - 1)] : DATA[k];
+  const OV = (saved.ov && typeof saved.ov === 'object') ? saved.ov : {};
+  const ovFor = () => (OV[view] || []).filter(o => o.id !== view);
+  const persist = () => { saved = {data: DATA, sheet: sheetId, ov: OV}; store(saved); };
+  const setStatus = (t, cls='') => { const s = $('status'); s.textContent = t; s.className = 'status ' + cls; };
+
+  $('nav').innerHTML = VIEWS.map(([h, items]) => `<h3>${h}</h3>` + items.map(([id, n]) => `<button data-v="${id}">${n}</button>`).join('')).join('');
+  $('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { view = b.dataset.v; location.hash = view; showPage(null); refresh(); } });
+  $('side').addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (b) { location.hash = b.dataset.page; showPage(b.dataset.page); } });
+  addEventListener('hashchange', () => { const h = location.hash.slice(1);
+    if (PAGES.includes(h)) { if (page !== h) showPage(h); }
+    else if (h in NAMES && (h !== view || page)){ view = h; showPage(null); refresh(); } });
+
+  function obsUrl(){
+    const base = location.href.split(/[?#]/)[0];
+    const q = new URLSearchParams({view});
+    if (INDEXED.has(view)) q.set('i', idx);
+    if (ck()) q.set('n', cIdx() + 1);
+    if (ovFor().length) q.set('ov', ovString(ovFor()));
+    if (V_()) q.set('fmt', 'v');
+    if (posParam()) q.set('pos', posParam());
+    if (sheetId) { q.set('sheet', sheetId); q.set('refresh', '10'); }
+    else q.set('d', btoa(unescape(encodeURIComponent(JSON.stringify(DATA)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));
+    return base + '?' + q.toString();
+  }
+
+  function editors(){
+    const parts = [], c = cIdx();
+    const copyBar = (k) => MULTI.has(k) ? `<span class="lbl">Copy ${Math.min(c, DATA[k].length - 1) + 1} of ${DATA[k].length}</span><button data-dup="${k}">Duplicate</button><button data-rm="${k}" ${DATA[k].length < 2 ? 'disabled' : ''}>Remove</button>` : '';
+    const cardHead = (k, title, where) => `<div class="bar"><h2>${esc(title)}</h2><span class="hint">${esc(where)}</span><span class="grow"></span>${copyBar(k)}</div>`;
+    for (const k of USES[view]){
+      const where = MULTI.has(k) ? (SCHEMA.fields[k] ? `Sheet tab “${SCHEMA.fields[k].tab}” · a Value column per copy` : `Sheet tabs “${SCHEMA.tables[k].tab}”, “${SCHEMA.tables[k].tab} 2”…`) : `Sheet tab “${(SCHEMA.fields[k] || SCHEMA.tables[k]).tab}”`;
+      if (SCHEMA.fields[k]){ const f = SCHEMA.fields[k], o = slot(k, c);
+        parts.push(`<section class="card">${cardHead(k, f.tab, where)}<div class="form">${f.rows.map(([key, label]) =>
+          IMGF[k]?.[key] ? `<label>${esc(label)}<span class="imgrow"><input data-k="${k}" data-c="${c}" data-f="${key}" value="${esc(o[key])}"><button type="button" data-photo="${k}" data-c="${c}" data-f="${key}">Photo…</button></span></label>`
+          : `<label>${esc(label)}<input data-k="${k}" data-c="${c}" data-f="${key}" value="${esc(o[key])}"></label>`).join('')}</div></section>`);
+      } else { const t = SCHEMA.tables[k], rows = slot(k, c);
+        parts.push(`<section class="card">${cardHead(k, t.tab, where)}<div class="tbl"><table><thead><tr>${t.cols.map(col => `<th>${esc(col[1])}</th>`).join('')}<th><span hidden>Remove</span></th></tr></thead><tbody>
+          ${rows.map((r, ri) => `<tr>${t.cols.map(col => `<td>${IMGF[k]?.[col[0]] ? '<span class="imgrow">' : ''}<input aria-label="${esc(col[1])} row ${ri+1}" data-k="${k}" data-c="${c}" data-r="${ri}" data-f="${col[0]}" value="${esc(r[col[0]])}">${IMGF[k]?.[col[0]] ? `<button type="button" data-photo="${k}" data-c="${c}" data-r="${ri}" data-f="${col[0]}" aria-label="Edit photo row ${ri+1}">Photo…</button></span>` : ''}</td>`).join('')}<td class="x"><button data-del="${k}" data-c="${c}" data-r="${ri}" aria-label="Remove row ${ri+1}">×</button></td></tr>`).join('')}
+          </tbody></table></div><div class="bar"><button data-add="${k}" data-c="${c}">Add row</button></div></section>`);
+      }
+    }
+    $('editors').innerHTML = parts.join('');
+  }
+
+  function refresh(rebuildForms = true){
+    $('vtitle').textContent = NAMES[view];
+    for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !page && b.dataset.v === view);
+    const indexed = INDEXED.has(view);
+    $('copypick').hidden = !ck();
+    if (ck()){ copy = cIdx(); $('copysel').innerHTML = DATA[ck()].map((x, i) => `<option value="${i}">${esc(copyName(ck(), i))}</option>`).join(''); $('copysel').value = copy; }
+    $('hostpick').hidden = !indexed;
+    if (indexed){ $('hostsel').innerHTML = DATA.hosts.map((h, i) => `<option value="${i}">${esc(h.name || 'Host ' + (i+1))}</option>`).join(''); idx = Math.min(idx, Math.max(DATA.hosts.length - 1, 0)); $('hostsel').value = idx; }
+    $('stagebox').classList.toggle('checker', !OPAQUE.has(view)); $('stagebox').classList.toggle('vert', V_());
+    for (const b of document.querySelectorAll('[data-fmt]')) b.setAttribute('aria-pressed', b.dataset.fmt === FMT);
+    cur = draw($('stage'), view, idx, $('stagebox'), cIdx(), ovFor());
+    $('ovs').innerHTML = OVERLAYS.filter(id => id !== view).map(id => { const on = ovFor().find(o => o.id === id);
+      return `<span class="chip" data-on="${!!on}"><button type="button" data-ov="${id}" aria-pressed="${!!on}">${on ? '✓ ' : '+ '}${esc(NAMES[id])}</button>${on && INDEXED.has(id) ? `<select data-ovi="${id}" aria-label="Host for ${esc(NAMES[id])}">${DATA.hosts.map((h, i) => `<option value="${i}" ${i === on.i ? 'selected' : ''}>${esc(h.name || 'Host ' + (i+1))}</option>`).join('')}</select>` : ''}</span>`; }).join('')
+      + `<span class="grow"></span><span class="hint">Drag anything outlined on hover to move it. Shift = no snap.</span><button type="button" id="posreset">Reset this screen</button><button type="button" id="poscopy">Copy positions for Sheet</button>`;
+    const pts = [...new Map([...cur.g.querySelectorAll(':scope > * [data-part], :scope > [data-part], [data-part]')].map(el => [el.dataset.key, el])).values()];
+    $('partrow').hidden = !pts.length;
+    $('parts').innerHTML = pts.map(el => { const on = el.style.display !== 'none'; return `<span class="chip" data-on="${on}"><button type="button" data-pt="${el.dataset.key}" aria-pressed="${on}">${on ? '✓ ' : '+ '}${esc(el.dataset.pn)}</button></span>`; }).join('')
+      + `<span class="grow"></span><span class="hint">Click to hide or show. Drag on the preview to move.</span>`;
+    $('obslink').value = obsUrl();
+    if (rebuildForms) editors();
+  }
+
+  let deb = 0;
+  $('editors').addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return;
+    const k = t.dataset.k, box = slot(k, +(t.dataset.c || 0)); if (t.dataset.r !== undefined) box[+t.dataset.r][t.dataset.f] = t.value; else box[t.dataset.f] = t.value;
+    persist(); clearTimeout(deb); deb = setTimeout(() => { refresh(false); if (ck()) $('copysel').options[cIdx()].textContent = copyName(ck(), cIdx()); }, 150); });
+  $('editors').addEventListener('click', e => { const a = e.target.closest('[data-add],[data-del],[data-dup],[data-rm]'); if (!a) return;
+    const c = +(a.dataset.c || 0);
+    if (a.dataset.add){ const t = SCHEMA.tables[a.dataset.add]; slot(a.dataset.add, c).push(Object.fromEntries(t.cols.map(col => [col[0], '']))); }
+    else if (a.dataset.del) slot(a.dataset.del, c).splice(+a.dataset.r, 1);
+    else if (a.dataset.dup){ const k = a.dataset.dup, i = cIdx(); DATA[k].splice(i + 1, 0, JSON.parse(JSON.stringify(DATA[k][i]))); copy = i + 1; setStatus(`Made copy ${copy + 1}. Remember to add it to the Sheet too.`); }
+    else if (a.dataset.rm){ const k = a.dataset.rm, i = cIdx(); if (DATA[k].length > 1){ DATA[k].splice(i, 1); copy = Math.max(0, i - 1); } }
+    persist(); refresh(); });
+  $('copysel').addEventListener('change', e => { copy = +e.target.value; refresh(); });
+  $('ovs').addEventListener('click', e => { const b = e.target.closest('[data-ov]'); if (!b) return; const id = b.dataset.ov, list = OV[view] = ovFor();
+    const at = list.findIndex(o => o.id === id); if (at >= 0) list.splice(at, 1); else list.push({id, i: 0}); persist(); refresh(false); });
+  $('ovs').addEventListener('change', e => { const s = e.target.closest('[data-ovi]'); if (!s) return; const o = ovFor().find(x => x.id === s.dataset.ovi); if (o){ o.i = +s.value; persist(); refresh(false); } });
+  $('hostsel').addEventListener('change', e => { idx = +e.target.value; refresh(false); });
+  addEventListener('resize', () => cur && cur.scale());
+
+  /* ---------- drag lower thirds and built-in parts on the preview ---------- */
+  let ltDrag = null;
+  $('stage').addEventListener('pointerdown', e => { if (e.button !== 0) return;
+    const og = e.target.closest('[data-ov]'), el = og || e.target.closest('[data-part]'); if (!el) return;
+    e.preventDefault(); const key = og ? og.dataset.ov : el.dataset.key, p = posOf(key), s = cur.g.getBoundingClientRect().width / dims()[0];
+    const tf = og ? (x, y) => `translate(${x}px,${y + (+og.dataset.k || 0)}px)` : (x, y) => `translate(${x}px,${y}px) ${el.dataset.bt || ''}`;
+    ltDrag = {el, key, name: og ? NAMES[key] : el.dataset.pn, tf, sx: e.clientX, sy: e.clientY, x0: p.x, y0: p.y, s, p: {...p}}; el.classList.add('dragging'); $('stage').setPointerCapture(e.pointerId); });
+  $('stage').addEventListener('pointermove', e => { if (!ltDrag) return; const [W, H] = dims();
+    let x = ltDrag.x0 + (e.clientX - ltDrag.sx) / ltDrag.s, y = ltDrag.y0 + (e.clientY - ltDrag.sy) / ltDrag.s;
+    if (!e.shiftKey){ x = Math.round(x / 10) * 10; y = Math.round(y / 10) * 10; }
+    x = Math.max(-W, Math.min(W, x)); y = Math.max(-H, Math.min(H, y)); ltDrag.p = {...ltDrag.p, x, y};
+    ltDrag.el.style.transform = ltDrag.tf(x, y); });
+  const endLtDrag = () => { if (!ltDrag) return; const d = ltDrag; ltDrag = null; d.el.classList.remove('dragging');
+    if (d.p.x === d.x0 && d.p.y === d.y0) return;
+    DATA.layout[d.key + '_' + FMT] = fmtXY(d.p); localPos(); persist(); refresh(false);
+    setStatus(`${d.name} moved${d.key.includes('.') ? '' : '. It sits there on every screen'}${V_() ? ' in vertical' : ''}. OBS links you copy from now on include it. To make it stick in links you already set up, press Copy positions for Sheet and paste into the Layout tab, cell B2.`, 'ok'); };
+  $('stage').addEventListener('pointerup', endLtDrag); $('stage').addEventListener('pointercancel', endLtDrag);
+  $('parts').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; const k = b.dataset.pt + '_' + FMT, p = parseXY(DATA.layout[k]);
+    p.hide = !p.hide; DATA.layout[k] = fmtXY(p); localPos(); persist(); refresh(false); });
+  const LPOS = 'na-report-pos-v1';
+  const localPos = () => { try { localStorage.setItem(LPOS, JSON.stringify(DATA.layout)); } catch(e){} };
+  const keepPos = N => { let L = {}; try { L = JSON.parse(localStorage.getItem(LPOS)) || {}; } catch(e){}
+    for (const k in N.layout) if (!String(N.layout[k] || '').trim() && L[k]) N.layout[k] = L[k]; return N; };
+  $('ovs').addEventListener('click', async e => {
+    if (e.target.closest('#posreset')){ const ids = [...new Set([view, ...ovFor().map(o => o.id)])].filter(id => OVERLAYS.includes(id));
+      ids.forEach(id => { DATA.layout[id + '_' + FMT] = ''; });
+      for (const k in DATA.layout) if (k.startsWith(view + '.') && k.endsWith('_' + FMT)) DATA.layout[k] = ''; localPos(); persist(); refresh(false); setStatus('Everything on this screen is back in its normal spot and showing. If the Layout tab has entries for them, clear those cells too.', 'ok'); }
+    if (e.target.closest('#poscopy')){ const txt = SCHEMA.fields.layout.rows.map(r => DATA.layout[r[0]] || '').join('\n');
+      try { await navigator.clipboard.writeText(txt); setStatus('Positions copied. In the Sheet, click cell B2 on the Layout tab and paste.', 'ok'); }
+      catch(err){ $('obslink').hidden = false; $('obslink').value = txt.replace(/\n/g, ' / '); setStatus('Could not copy. Type the positions into the Layout tab by hand.', 'err'); } } });
+
+  $('sheet').value = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '';
+  const syncOpen = () => { $('openSheet').href = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : 'https://sheets.google.com'; };
+  syncOpen();
+  $('sheet').addEventListener('change', () => { sheetId = idFrom($('sheet').value); persist(); syncOpen(); refresh(false); });
+  async function pull(quiet){
+    sheetId = idFrom($('sheet').value); syncOpen();
+    if (!sheetId){ setStatus('Paste the Google Sheet link first.', 'err'); return; }
+    if (!quiet) setStatus('Loading from the Sheet…');
+    try { DATA = keepPos(await fromSheet(sheetId)); localPos(); persist(); refresh(); setStatus('Loaded from the Sheet at ' + new Date().toLocaleTimeString() + '.', 'ok'); }
+    catch(e){ setStatus('Could not read the Sheet: ' + e.message + '. Check it is shared as "Anyone with the link can view".', 'err'); }
+  }
+  $('load').addEventListener('click', () => pull(false));
+  let timer = 0;
+  $('auto').addEventListener('change', e => { clearInterval(timer); if (e.target.checked){ pull(true); timer = setInterval(() => pull(true), 15000); } });
+
+  $('save').addEventListener('click', () => { const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(DATA, null, 2)], {type:'application/json'}));
+    a.download = `NA Report episode ${new Date().toLocaleDateString().replace(/\//g,'-')}.json`; document.body.appendChild(a); a.click(); a.remove(); });
+  $('openfile').addEventListener('click', () => $('file').click());
+  $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
+    try { DATA = merge(JSON.parse(await f.text())); persist(); refresh(); setStatus('Loaded ' + f.name + '.', 'ok'); } catch(err){ setStatus('That file is not an NA Report episode file.', 'err'); }
+    e.target.value = ''; });
+  $('reset').addEventListener('click', () => { DATA = blank(); persist(); refresh(); setStatus('Reset to the blank template.'); });
+
+  const linkFor = mode => { const q = new URLSearchParams({[mode]: '1'}); if (sheetId) q.set('sheet', sheetId); if (V_()) q.set('fmt', 'v'); if (posParam()) q.set('pos', posParam()); return location.href.split(/[?#]/)[0] + '?' + q.toString(); };
+  const copyText = async (txt, okMsg) => { try { await navigator.clipboard.writeText(txt); $('ctlS').textContent = okMsg; $('ctlS').className = 'status ok'; }
+    catch(e){ $('ctlLink').hidden = false; $('ctlLink').value = txt; $('ctlLink').select(); $('ctlS').textContent = 'Copy the link from the box.'; } };
+  try { if (localStorage.getItem('na-report-fmt') === 'v') FMT = 'v'; } catch(e){}
+  for (const b of document.querySelectorAll('[data-fmt]')) b.addEventListener('click', () => { FMT = b.dataset.fmt; try { localStorage.setItem('na-report-fmt', FMT); } catch(e){} refresh(false); });
+  $('cpprog').addEventListener('click', () => copyText(linkFor('program'), 'Program link copied.'));
+  $('cpdock').addEventListener('click', () => copyText(linkFor('dock'), 'Dock link copied.'));
+  $('copyobs').addEventListener('click', async () => { $('obslink').value = obsUrl(); $('obslink').select();
+    try { await navigator.clipboard.writeText($('obslink').value); setStatus('OBS link copied.', 'ok'); } catch(e){ $('obslink').hidden = false; $('obslink').select(); setStatus('Copy the link from the box under the preview.', ''); } });
+
+  /* ---------- PNG export (one, or all as a zip) ---------- */
+  const ovOf = v => (OV[v] || []).filter(o => o.id !== v);
+  const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${COPYKEY[v] && DATA[COPYKEY[v]].length > 1 ? ' ' + (n + 1) : ''}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
+  async function renderPng(v, i, n, ov){
+    const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`;
+    document.body.appendChild(host); compose(host, v, i, n, ov);
+    if (host.querySelector('[data-ticker]')){ startTicker(host); await new Promise(r => setTimeout(r, 60)); cancelAnimationFrame(tk?.raf); tk = null;
+      const trk = host.querySelector('.trk'); if (trk) trk.style.transform = 'translateX(40px)'; }
+    // files in the images folder can't be read back by the browser: use the copy uploaded here, or leave that frame empty
+    const missing = [];
+    for (const im of host.querySelectorAll('img')){ const s = im.getAttribute('src') || '';
+      if (s.startsWith('images/')){ missing.push(decodeURIComponent(s.slice(7))); im.remove(); } }
+    try { if (document.fonts) await document.fonts.ready;
+      const url = await htmlToImage.toPng(host.firstElementChild, {width:W, height:H, pixelRatio:1, cacheBust:true, imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACw=', backgroundColor: OPAQUE.has(v) ? '#111111' : undefined});
+      return {url, missing}; }
+    finally { host.remove(); }
+  }
+  const saveUrl = (url, name) => { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+  $('png').addEventListener('click', async () => {
+    if (!window.htmlToImage){ setStatus('PNG export needs an internet connection the first time the kit opens.', 'err'); return; }
+    setStatus('Rendering PNG…');
+    try { const {url, missing} = await renderPng(view, idx, cIdx(), ovFor()); saveUrl(url, fileName(view, cIdx(), idx));
+      setStatus(missing.length ? `PNG saved, without ${[...new Set(missing)].join(', ')}. To include a photo in PNGs, open Photo… and upload it once in this browser.` : 'PNG saved.', missing.length ? '' : 'ok'); }
+    catch(e){ setStatus('PNG export failed: ' + (e.message || e) + '. A logo URL that blocks downloads can cause this.', 'err'); }
+    refresh(false);
+  });
+  $('pngall').addEventListener('click', async () => {
+    if (!window.htmlToImage || !window.JSZip){ setStatus('Download all needs an internet connection.', 'err'); return; }
+    const jobs = [];
+    for (const [, items] of VIEWS) for (const [v] of items){
+      const copies = COPYKEY[v] ? DATA[COPYKEY[v]].length : 1, hosts = INDEXED.has(v) ? Math.max(DATA.hosts.length, 1) : 1;
+      for (let n = 0; n < copies; n++) for (let i = 0; i < hosts; i++) jobs.push([v, i, n]); }
+    const zip = new JSZip(), missing = new Set(); let done = 0, failed = 0;
+    for (const [v, i, n] of jobs){ setStatus(`Rendering ${++done} of ${jobs.length}: ${NAMES[v]}…`);
+      try { const r = await renderPng(v, i, n, ovOf(v)); r.missing.forEach(m => missing.add(m)); zip.file(fileName(v, n, i), r.url.split(',')[1], {base64: true}); }
+      catch(e){ failed++; } }
+    const blob = await zip.generateAsync({type: 'blob'});
+    saveUrl(URL.createObjectURL(blob), `NA Report graphics${V_() ? ' vertical' : ''} ${new Date().toLocaleDateString().replace(/\//g, '-')}.zip`);
+    setStatus(`Saved ${jobs.length - failed} PNGs in one zip.${failed ? ` ${failed} failed.` : ''}${missing.size ? ` Left out photos only in the images folder: ${[...missing].join(', ')}.` : ''}`, failed ? 'err' : 'ok');
+    refresh(false);
+  });
+
+  /* ---------- check before recording ---------- */
+  const SAMPLE = /^(team [a-h1-8]|team \d+|player( \d+)?|host \d|predictor \d|squad \d|map \d)$/i;
+  async function checkAll(){
+    const out = [], add = (level, v, n, msg) => out.push({level, v, n, msg});
+    const ppl = new Set([...DATA.hosts, ...DATA.predictors, ...DATA.players].map(x => String(x.name||'').trim().toLowerCase()).filter(Boolean));
+    for (const [, items] of VIEWS) for (const [v] of items){
+      const copies = COPYKEY[v] ? DATA[COPYKEY[v]].length : 1;
+      for (let n = 0; n < copies; n++){
+        const Dn = resolve(n);
+        for (const k of USES[v]){ if (['show','teams','players','predictors'].includes(k) && v !== 'lt-topic') continue;
+          const val = Dn[k];
+          if (SCHEMA.fields[k]){ for (const [key, label] of SCHEMA.fields[k].rows){ const x = String(val[key] ?? '').trim();
+              if (SAMPLE.test(x)) add('warn', v, n, `${label} still says “${x}”.`);
+              if (/^tbd$/i.test(x)) add('info', v, n, `${label} is TBD.`);
+              if (/^team [ab]$/i.test(label) && !x) add('err', v, n, `${label} is empty.`); } }
+          else if (Array.isArray(val)){ const cols = SCHEMA.tables[k].cols; let samples = 0, tbd = 0;
+            for (const r of val) for (const [c] of cols){ const x = String(r[c] ?? '').trim(); if (SAMPLE.test(x)) samples++; if (/^tbd$/i.test(x)) tbd++; }
+            if (samples) add('warn', v, n, `${SCHEMA.tables[k].tab}: ${samples} cell${samples > 1 ? 's' : ''} still have sample names.`);
+            if (tbd) add('info', v, n, `${SCHEMA.tables[k].tab}: ${tbd} TBD.`); } }
+        if (v === 'predictions2') for (const m of Dn.picks){ if (!String(m.teamA||m.teamB||'').trim()) continue;
+          const a = num(m.pollA), b = num(m.pollB); if (a !== null && b !== null && Math.abs(a + b - 100) > 1) add('warn', v, n, `${m.teamA} vs ${m.teamB}: poll adds up to ${a + b}%.`);
+          for (const nm of String(m.picksA + ',' + m.picksB).split(/[,;\n]/).map(s => s.trim()).filter(Boolean)) if (!ppl.has(nm.toLowerCase())) add('info', v, n, `“${nm}” isn't on the Predictors, Hosts or Players tab, so they show as initials.`); }
+        // text that is cut off or runs off the screen
+        const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`; document.body.appendChild(host);
+        compose(host, v, 0, n, ovOf(v)); const g = host.firstElementChild, box = g.getBoundingClientRect(); const seen = new Set();
+        for (const el of g.querySelectorAll('p, span, th, td')){ if (!el.textContent.trim() || el.closest('.trk')) continue; const r = el.getBoundingClientRect(), txt = el.textContent.trim().slice(0, 40);
+          if (seen.has(txt)) continue;
+          if (el.scrollWidth > el.clientWidth + 2 && getComputedStyle(el).overflow !== 'visible'){ add('warn', v, n, `Too long to fit, gets cut off: “${txt}”.`); seen.add(txt); }
+          else if (r.right > box.right + 2 || r.bottom > box.bottom + 2){ add('warn', v, n, `Runs off the edge of the screen: “${txt}”.`); seen.add(txt); } }
+        host.remove(); } }
+    D = resolve(cIdx());
+    return out;
+  }
+  $('check').addEventListener('click', async () => { $('checkout').innerHTML = '<li>Checking…</li>'; await (document.fonts ? document.fonts.ready : null);
+    const res = await checkAll(), order = {err: 0, warn: 1, info: 2}; res.sort((a, b) => order[a.level] - order[b.level]);
+    const tag = {err: ['Fix', '#D52B1E'], warn: ['Check', '#B7791F'], info: ['Note', '#3A3A40']};
+    $('checkout').innerHTML = res.length ? res.map((r, j) => `<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #222226">
+      <span style="flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:${tag[r.level][1]};color:#fff">${tag[r.level][0]}</span>
+      <span style="flex:1"><b>${esc(NAMES[r.v])}${COPYKEY[r.v] && DATA[COPYKEY[r.v]].length > 1 ? ' ' + (r.n + 1) : ''}</b> · ${esc(r.msg)}</span><button data-goto="${j}">Show</button></li>`).join('')
+      : '<li style="color:#5BD08A">Everything looks ready to record.</li>';
+    $('checkout').onclick = e => { const b = e.target.closest('[data-goto]'); if (!b) return; const r = res[+b.dataset.goto]; view = r.v; copy = r.n; location.hash = view; showPage(null); refresh(); window.scrollTo({top: 0, behavior: 'smooth'}); };
+  });
+
+  /* ---------- new episode: clear scores and picks, keep teams, hosts and settings ---------- */
+  let armed = 0;
+  $('newep').addEventListener('click', () => {
+    if (Date.now() - armed > 4000){ armed = Date.now(); $('newep').textContent = 'Click again to clear'; setTimeout(() => { $('newep').textContent = 'New episode'; }, 4000); return; }
+    armed = 0; $('newep').textContent = 'New episode';
+    const def = (k, key) => SCHEMA.fields[k].rows.find(r => r[0] === key)?.[2] ?? '';
+    const reset = (k, keys) => DATA[k].forEach(o => keys.forEach(key => { o[key] = def(k, key); }));
+    reset('recap', ['scoreA','scoreB','map1Score','map2Score','map3Score','potm','potmTeam','potmPhoto','kda','adr','multi','kast']);
+    reset('highlight', ['scoreA','scoreB','round','callout']);
+    reset('pred', ['consensus']);
+    DATA.hosts.forEach(h => { h.pick = ''; h.score = ''; });
+    DATA.picks.forEach(list => list.forEach(m => { m.pollA = ''; m.pollB = ''; m.picksA = ''; m.picksB = ''; }));
+    DATA.bracket.forEach(list => list.forEach(r => { r.score = ''; }));
+    DATA.results.forEach(list => list.forEach(r => { r.scoreA = ''; r.scoreB = ''; r.status = ''; }));
+    persist(); refresh(); setStatus('Cleared scores, stats, picks and polls in the kit. Use NA Report › New episode in the Sheet to clear them there too.', 'ok');
+  });
+
+  /* ---------- photo editor ---------- */
+  let PT = null, drag = null;
+  const pmGet = () => { const b = slot(PT.k, PT.c); return PT.r !== undefined ? b[PT.r][PT.f] : b[PT.f]; };
+  const pmSet = v => { const b = slot(PT.k, PT.c); if (PT.r !== undefined) b[PT.r][PT.f] = v; else b[PT.f] = v; persist();
+    const sel = `input[data-k="${PT.k}"][data-c="${PT.c}"][data-f="${PT.f}"]` + (PT.r !== undefined ? `[data-r="${PT.r}"]` : ':not([data-r])');
+    const inp = document.querySelector(sel); if (inp) inp.value = v; refresh(false); };
+  function pmPaint(){ const o = parseImg(pmGet()), shape = PT.shape, img = $('pmImg'), st = $('pmStage');
+    st.style.borderRadius = shape === 'round' ? '50%' : (shape === 'logo' ? '16px' : '6px');
+    img.style.objectFit = shape === 'logo' ? 'contain' : 'cover';
+    $('pmEmpty').hidden = !!o.src; img.hidden = !o.src;
+    if (o.src){ const s = imgSrc(o.src); if (img.getAttribute('src') !== s) img.src = s; img.style.transform = `translate(${o.x}%,${o.y}%) scale(${o.z})`; }
+    $('pmZoom').value = o.z; if (document.activeElement !== $('pmSrc')) $('pmSrc').value = o.src;
+    $('pmHint').textContent = !o.src ? '' : (/^(https?:)/i.test(o.src) ? 'Using a link. OBS loads it straight from the web.'
+      : `For OBS, the file ${o.src} must be in the "images" folder next to this kit file.`); }
+  const pmEdit = f => { const o = parseImg(pmGet()); f(o); pmSet(fmtImg(o)); pmPaint(); };
+  $('editors').addEventListener('click', e => { const b = e.target.closest('[data-photo]'); if (!b) return; e.preventDefault();
+    PT = {k: b.dataset.photo, c: +b.dataset.c, r: b.dataset.r !== undefined ? +b.dataset.r : undefined, f: b.dataset.f, shape: IMGF[b.dataset.photo][b.dataset.f]};
+    $('pm').hidden = false; pmPaint(); $('pmDone').focus(); });
+  const pmClose = () => { $('pm').hidden = true; PT = null; refresh(); };
+  $('pmDone').addEventListener('click', pmClose);
+  $('pm').addEventListener('keydown', e => { if (e.key === 'Escape') pmClose(); });
+  $('pm').addEventListener('click', e => { if (e.target === $('pm')) pmClose(); });
+  $('pmZoom').addEventListener('input', e => pmEdit(o => { o.z = +e.target.value; }));
+  $('pmStage').addEventListener('wheel', e => { e.preventDefault(); pmEdit(o => { o.z = Math.min(4, Math.max(.3, o.z * (e.deltaY < 0 ? 1.06 : 1 / 1.06))); }); }, {passive: false});
+  $('pmStage').addEventListener('pointerdown', e => { const o = parseImg(pmGet()); if (!o.src) return; drag = {x: e.clientX, y: e.clientY, ox: o.x, oy: o.y}; $('pmStage').setPointerCapture(e.pointerId); });
+  $('pmStage').addEventListener('pointermove', e => { if (!drag) return; const w = $('pmStage').clientWidth;
+    pmEdit(o => { o.x = drag.ox + (e.clientX - drag.x) / w * 100; o.y = drag.oy + (e.clientY - drag.y) / w * 100; }); });
+  $('pmStage').addEventListener('pointerup', () => { drag = null; });
+  $('pmReset').addEventListener('click', () => pmEdit(o => { o.z = 1; o.x = 0; o.y = 0; }));
+  $('pmClear').addEventListener('click', () => { pmSet(''); pmPaint(); });
+  $('pmSrc').addEventListener('change', e => pmEdit(o => { o.src = e.target.value.trim(); }));
+  $('pmCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(pmGet() || ''); $('pmHint').textContent = 'Copied. Paste it into the matching cell in the Sheet.'; } catch(e){ $('pmSrc').select(); } });
+  $('pmUpload').addEventListener('click', () => $('pmFile').click());
+  $('pmFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const name = f.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
+    const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+    const small = await new Promise(res => { const im = new Image(); im.onload = () => { const m = 1000, s = Math.min(1, m / Math.max(im.width, im.height));
+      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      res(cv.toDataURL(/png|webp|gif/.test(f.type) ? 'image/png' : 'image/jpeg', .9)); }; im.onerror = () => res(url); im.src = url; });
+    await putCache(name, small);
+    pmEdit(o => { o.src = name; o.z = 1; o.x = 0; o.y = 0; }); });
+
+  loadCache().then(() => { refresh(); showPage(page); });
+  if (sheetId && !saved.data) pull(true);
+}
+}
+</script>
+</body>
+</html>
