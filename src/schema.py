@@ -13,17 +13,19 @@ FIELDS = {
         ("headline", "Topic Bar Headline", "TEAM A STAYS PERFECT"),
     ]),
     "recap": ("Recap", [
-        ("league", "League (blank = Show tab)", ""), ("week", "Week / Stage (blank = Show tab)", ""),
+        ("match", "Match (pick from the Matches tab)", ""),
+        ("league", "League (blank = Start tab)", ""), ("week", "Week / Stage (blank = Start tab)", ""),
         ("teamA", "Team A", "TEAM A"), ("recA", "Team A Record", "0-0"), ("logoA", "Team A Logo URL", ""),
         ("teamB", "Team B", "TEAM B"), ("recB", "Team B Record", "0-0"), ("logoB", "Team B Logo URL", ""),
         ("scoreA", "Score A", "0"), ("scoreB", "Score B", "0"),
         ("maps", "Maps Shown (1-3)", "3"), ("map1", "Map 1", "MAP 1"), ("map1Score", "Map 1 Score", "0-0"),
         ("map2", "Map 2", "MAP 2"), ("map2Score", "Map 2 Score", "0-0"),
         ("map3", "Map 3", "MAP 3"), ("map3Score", "Map 3 Score", "0-0"),
-        ("potm", "Player of the Match", "PLAYER"), ("potmTeam", "POTM Team", "TEAM A"), ("potmPhoto", "POTM Photo", ""),
+        ("potm", "Player of the Match", "PLAYER"), ("potmTeam", "POTM Team (blank = from the Players tab)", ""), ("potmPhoto", "POTM Photo", ""),
         ("kda", "POTM K/D/A", "0 / 0 / 0"), ("adr", "POTM ADR", "0"), ("multi", "POTM Multi-Kills", "0"), ("kast", "POTM KAST%", "0%"),
     ]),
     "highlight": ("Highlight", [
+        ("match", "Match (pick from the Matches tab)", ""),
         ("teamA", "Team A", "TEAM A"), ("teamB", "Team B", "TEAM B"),
         ("scoreA", "Score A", "0"), ("scoreB", "Score B", "0"),
         ("map", "Map", "MAP"), ("round", "Round", "ROUND 1"),
@@ -31,7 +33,8 @@ FIELDS = {
         ("platform", "Platform", "TWITCH"), ("platformLogo", "Platform Logo", ""), ("streamUser", "Stream User", "STREAMER"),
     ]),
     "gtw": ("Game to Watch", [
-        ("league", "League (blank = Show tab)", ""), ("week", "Week / Stage (blank = Show tab)", ""),
+        ("match", "Match (pick from the Matches tab)", ""),
+        ("league", "League (blank = Start tab)", ""), ("week", "Week / Stage (blank = Start tab)", ""),
         ("teamA", "Team A", "TEAM A"), ("recA", "Team A Record", "0-0"), ("seedA", "Team A Seed / Rank", "#1 SEED"),
         ("statA", "Team A Key Stat", "WON LAST 5 MAPS"), ("logoA", "Team A Logo URL", ""),
         ("teamB", "Team B", "TEAM B"), ("recB", "Team B Record", "0-0"), ("seedB", "Team B Seed / Rank", "#2 SEED"),
@@ -85,7 +88,7 @@ FIELDS = {
         ("schedule.bar_v", "Schedule - Logo bar (Vertical)", ""),
     ]),
     "rrset": ("Round Robin", [
-        ("teams", "Number of Teams (2-10)", "6"),
+        ("teams", "Number of Teams (2-10, blank = count them)", ""),
     ]),
     "brset": ("Bracket Info", [
         ("fmt", "Format (SINGLE, DOUBLE or SWISS)", "SINGLE"),
@@ -110,8 +113,9 @@ FIELDS = {
         ("pollNote", "Poll Note", "VOTE IN THE POLL ON X · @NAREPORT"),
     ]),
     "pred": ("Predictions", [
+        ("match", "Match (pick from the Matches tab)", ""),
         ("teamA", "Team A", "TEAM A"), ("teamB", "Team B", "TEAM B"),
-        ("consensus", "Consensus", "2 OF 3 PICK TEAM A"),
+        ("consensus", "Consensus (blank = worked out from the Hosts tab)", ""),
     ]),
 }
 
@@ -134,12 +138,12 @@ TABLES = {
         [("name", "Host"), ("handle", "Handle"), ("pick", "Pick"), ("score", "Predicted Score"), ("photo", "Photo")],
         [["HOST 1", "@HOST1", "TEAM A", "2-1"], ["HOST 2", "@HOST2", "TEAM B", "2-0"], ["HOST 3", "@HOST3", "TEAM A", "2-1"]]),
     "picks": ("Pick Board",
-        [("teamA", "Team A"), ("logoA", "Team A Logo"), ("teamB", "Team B"), ("logoB", "Team B Logo"),
+        [("match", "Match"), ("teamA", "Team A"), ("logoA", "Team A Logo"), ("teamB", "Team B"), ("logoB", "Team B Logo"),
          ("pollA", "Poll A %"), ("pollB", "Poll B %"), ("picksA", "Picks A"), ("picksB", "Picks B"), ("info", "Info")],
-        [["TEAM A", "", "TEAM B", "", "62", "38", "PREDICTOR 1, PREDICTOR 2", "PREDICTOR 3", "SAT 7 PM CT"],
-         ["TEAM C", "", "TEAM D", "", "45", "55", "PREDICTOR 3", "PREDICTOR 1, PREDICTOR 2", "SAT 8 PM CT"],
-         ["TEAM E", "", "TEAM F", "", "71", "29", "PREDICTOR 1, PREDICTOR 2, PREDICTOR 3", "", "SUN 7 PM CT"],
-         ["TEAM G", "", "TEAM H", "", "50", "50", "PREDICTOR 2", "PREDICTOR 1, PREDICTOR 3", "SUN 8 PM CT"]]),
+        [["", "TEAM A", "", "TEAM B", "", "62", "38", "PREDICTOR 1, PREDICTOR 2", "PREDICTOR 3", "SAT 7 PM CT"],
+         ["", "TEAM C", "", "TEAM D", "", "45", "55", "PREDICTOR 3", "PREDICTOR 1, PREDICTOR 2", "SAT 8 PM CT"],
+         ["", "TEAM E", "", "TEAM F", "", "71", "29", "PREDICTOR 1, PREDICTOR 2, PREDICTOR 3", "", "SUN 7 PM CT"],
+         ["", "TEAM G", "", "TEAM H", "", "50", "50", "PREDICTOR 2", "PREDICTOR 1, PREDICTOR 3", "SUN 8 PM CT"]]),
     "rr": ("RR Standings",
         [("group", "Group"), ("rank", "Rank"), ("team", "Team"), ("logo", "Logo"), ("matches", "Matches W-L"),
          ("maps", "Maps W-L"), ("rd", "Round Diff"), ("pts", "Points"), ("form", "Form"), ("status", "Status")],
@@ -167,8 +171,8 @@ TABLES = {
          ["SATURDAY", "8 PM CT", "TEAM C", "TEAM D", "ESEA", "BO3"],
          ["SUNDAY", "7 PM CT", "TEAM E", "TEAM F", "CROSSFIRE", "GRAND FINAL · BO5"]]),
     "teams": ("Teams",
-        [("name", "Team"), ("logo", "Logo")],
-        [["TEAM A", ""], ["TEAM B", ""]]),
+        [("name", "Team"), ("logo", "Logo"), ("rec", "Record")],
+        [["TEAM A", "", ""], ["TEAM B", "", ""]]),
     "players": ("Players",
         [("name", "Player"), ("photo", "Photo"), ("team", "Team")],
         [["PLAYER", "", "TEAM A"]]),
@@ -183,10 +187,46 @@ TABLES = {
          ["TEN MANS", "LEADERS", "TEN MANS LEADERBOARD", "green", "QUEUE OPENS 8 PM CT", "", "LIVE", ""]]),
 }
 
+# Matches tab: each match typed once. Results, Schedule, Recap, Highlight, Game to Watch, Predictions and Pick Board read it.
+MATCHES = ("Matches", [("match", "Match"), ("teamA", "Team A"), ("scoreA", "Score A"), ("scoreB", "Score B"), ("teamB", "Team B"), ("status", "Status"),
+    ("day", "Day"), ("time", "Time"), ("league", "League"), ("map1", "Map 1"), ("map1Score", "Map 1 Score"), ("map2", "Map 2"), ("map2Score", "Map 2 Score"),
+    ("map3", "Map 3"), ("map3Score", "Map 3 Score"), ("info", "Info")])
+
+# Settings that live on the Start tab instead of on their own tabs: (key, text in front of the label)
+FOLD = [("show", ""), ("brset", "Bracket: "), ("rrset", "Round Robin: "), ("leadset", "Stat Leaders: "), ("schedset", "Schedule: "), ("pred2", "Predictions 2: ")]
+OLD_TABLES = ("results", "sched")   # replaced by the Matches tab
+
+# Start tab: one row per graphic, with a tick box. (graphic name in the kit, type, tabs it needs, settings it needs)
+START = [
+    ("Match Recap", "Graphic", ["matches", "recap"], ["show"]),
+    ("Match Recap NC overlay", "Graphic", ["matches", "highlight"], []),
+    ("Match Recap NC overlay v2", "Graphic", ["highlight"], []),
+    ("Ten Mans Standings", "Graphic", ["standings"], ["show"]),
+    ("Round Robin Standings", "Graphic", ["rr"], ["show", "rrset"]),
+    ("Event Bracket", "Graphic", ["bracket"], ["show", "brset"]),
+    ("Game to Watch", "Graphic", ["matches", "gtw"], ["show"]),
+    ("Predictions", "Graphic", ["matches", "pred", "hosts"], []),
+    ("Predictions 2", "Graphic", ["matches", "picks", "predictors"], ["pred2"]),
+    ("Results Board", "Graphic", ["matches"], ["show"]),
+    ("Stat Leaders", "Graphic", ["leaders"], ["leadset"]),
+    ("Schedule", "Graphic", ["matches"], ["schedset"]),
+    ("Host ID", "Lower third", ["hosts"], []),
+    ("Topic bar", "Lower third", [], ["show"]),
+    ("Score bar", "Lower third", ["matches", "recap"], ["show"]),
+    ("Player stat line", "Lower third", ["recap"], []),
+    ("Prediction tag", "Lower third", ["hosts"], []),
+    ("League ticker", "Ticker", ["ticker"], []),
+]
+START_COLS = [("use", "Use"), ("graphic", "Graphic"), ("kind", "Type"), ("tabs", "Tabs to fill in"), ("links", "Links (automatic)")]
+def tab_name(k): return MATCHES[0] if k == "matches" else (FIELDS.get(k) or TABLES[k])[0]
+def start_rows(): return [["TRUE", n, t, ", ".join(tab_name(k) for k in ks) or "Just the settings on this tab", ""] for n, t, ks, _ in START]
+
 def schema_json():
     return json.dumps({
         "fields": {k: {"tab": t, "rows": [[a, b, c] for a, b, c in rows]} for k, (t, rows) in FIELDS.items()},
-        "tables": {k: {"tab": t, "cols": [[a, b] for a, b in cols], "rows": rows} for k, (t, cols, rows) in TABLES.items()},
+        "tables": {"start": {"tab": "Start", "cols": [[a, b] for a, b in START_COLS], "rows": start_rows()}, **{k: {"tab": t, "cols": [[a, b] for a, b in cols], "rows": rows} for k, (t, cols, rows) in TABLES.items()}},
+        "matches": {"tab": MATCHES[0], "cols": [[a, b] for a, b in MATCHES[1]]},
+        "fold": [[k, p] for k, p in FOLD],
     }, ensure_ascii=False)
 
 if __name__ == "__main__":

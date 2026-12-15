@@ -26,7 +26,7 @@ show info here   graphics           graphics
 
 Change something in the Sheet and the graphics in OBS update by themselves within about 10 seconds.
 
-**Always make your changes in the Sheet.** You can type in the boxes in the kit to try something out, but that never saves to the Sheet, and it gets replaced the next time the kit loads from the Sheet.
+**Always make your changes in the Sheet.** The kit only shows the info. To change something, press **Edit in Sheet** next to it, and the kit reloads when you come back to it.
 
 ---
 
@@ -42,7 +42,7 @@ Ask Matt to add you to:
 ### B. Connect the kit to the Sheet
 
 1. Open the kit link.
-2. Go to **Sheet, files and OBS** in the left sidebar.
+2. Go to **Settings** at the bottom of the left sidebar.
 3. Under **Google Sheet**, check that the Sheet link is in the box.
 4. Press **Load from Sheet** at the top of the sidebar. You should see a "Loaded from the Sheet" message.
 
@@ -52,8 +52,8 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 
 **The easy way (recommended): one Program source plus a control panel**
 
-1. In the kit, open any graphic and make sure the preview is set to **16:9 TV**.
-2. Open **Sheet, files and OBS**, then press **Copy program link**.
+1. In the kit, open **Settings** and make sure **Screen shape** is set to **16:9 TV**.
+2. Under **OBS setup**, press **Copy program link**.
 3. In OBS, add a **Browser** source. Untick **Local file**, paste the link into **URL**, and set Width to 1920 and Height to 1080. Put it at the top of every scene that needs graphics.
 4. Back in the kit, press **Copy dock link**.
 5. In OBS, go to **Docks › Custom Browser Docks**, give it a name like "NA Report", paste the link and press **Apply**.
@@ -61,23 +61,28 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 
 **The other way: one source per graphic**
 
-1. In the kit, open a graphic and press **Copy OBS link**.
+1. In the kit, open a graphic, then go to **Settings › Open layout tools** and press **Copy OBS link**.
 2. In OBS, add a **Browser** source, untick **Local file**, paste the link into **URL**, and set Width to 1920 and Height to 1080.
 3. Repeat for each graphic you want as its own source.
 
-**Vertical (Shorts, TikTok, Reels):** switch the kit preview to **9:16 Vertical** *before* copying links. In OBS, use a 1080 × 1920 canvas and set sources to Width 1080, Height 1920.
+**Vertical (Shorts, TikTok, Reels):** set **Settings › Screen shape** to **9:16 Vertical** *before* copying links. In OBS, use a 1080 × 1920 canvas and set sources to Width 1080, Height 1920.
 
 ---
 
 ## 3. Every episode
 
-1. **Clear the last episode.** In the Sheet, use the **NA Report** menu › **New episode (clear scores and picks)**. This clears match scores, Player of the Match stats, polls and picks. Team names and logos stay.
-2. **Fill in the Sheet.** Start with the **Show** tab (league, week, event), then the tab for each segment you're using. Standings, Round Robin, Stat Leaders, Schedule and Ticker are *not* cleared in step 1, so update those by hand.
-3. **Load it in the kit.** Press **Load from Sheet**, or tick **Auto-refresh every 15 s** to keep the kit up to date while you work. Auto-refresh turns itself off when you close or reload the page.
-4. **Look it over.** Click through the graphics in the sidebar to see each one.
-5. **Run the checker.** Press **Check episode** in the sidebar, then **Run check**. It flags leftover sample text, missing teams, polls that don't add up to 100, names that run off the edge, and so on. Fix anything it lists.
-6. **Record.** Use the OBS dock or your sources.
-7. **Optional: save PNGs.** Press **Download all PNGs** to get every graphic as an image in one zip. That's handy for social posts and thumbnails. If logos or photos are missing from the PNGs, see [section 7](#7-if-something-goes-wrong).
+**In the Sheet**
+
+1. **Clear the last episode.** Use the **NA Report** menu › **New episode**. It removes finished matches and clears scores, stats, polls and picks. Upcoming matches, teams and settings stay.
+2. **Start tab.** Tick the graphics this episode uses, and check the settings next to them (league, week, titles). Tabs you don't need hide by themselves. Nothing is deleted.
+3. **Matches tab.** One row per match. Type the teams, and the score once it's over.
+4. **Fill in the other tabs you can see.** Where a tab has a **Match** cell, pick the match from the dropdown and its teams, scores and maps fill in. Standings, Round Robin, Stat Leaders and Ticker are *not* cleared in step 1, so update those by hand.
+
+**In the kit**
+
+1. **Preview.** Press **Load from Sheet**, then click through the graphics. Tick **Auto-refresh every 15 s** to keep it up to date while you work.
+2. **Check.** Press **Run check** and fix anything it lists, like leftover sample text or polls that don't add up to 100.
+3. **Go live.** Record with the NA Report panel in OBS. If you're editing a video instead, press **Download all PNGs** to get every ticked graphic in one zip. If logos or photos are missing from the PNGs, see [section 7](#7-if-something-goes-wrong).
 
 ---
 
@@ -87,35 +92,59 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 
 | Tab | Used for |
 |---|---|
-| **How To** | Quick help, right in the Sheet. Its setup steps are for an older version of the kit, so follow this guide for setup. |
-| **Show** | League, week, event name and topic bar headline. Shared by many of the graphics. |
-| **Recap** | Match Recap, plus the Score bar and Player stat line |
+| **Start** | Tick this episode's graphics. Also holds the settings: league, week, titles and bracket format. |
+| **Matches** | Every match, typed once. Fills in Results and Schedule by itself. |
+| **How To** | Quick help, right in the Sheet |
+| **Recap** | Match Recap, plus the Score bar and Player stat line. Pick the match, then type the Player of the Match stats. |
 | **Highlight** | Match Recap NC (no commentary) overlays |
 | **Game to Watch** | Game to Watch |
 | **Predictions** / **Hosts** | Predictions (Hosts holds each host's pick and photo) |
-| **Predictions 2** / **Pick Board** / **Predictors** | The pick'em board with poll percentages |
+| **Pick Board** / **Predictors** | Predictions 2, the pick'em board with poll percentages |
 | **Standings** | Ten Mans Standings |
-| **Round Robin** / **RR Standings** | Round Robin Standings |
-| **Bracket Info** / **Bracket** | Event Bracket: single elim, double elim or Swiss, up to 64 teams |
-| **Results** | Results Board |
-| **Stat Leaders Info** / **Stat Leaders** | Stat Leaders |
-| **Schedule Info** / **Schedule** | Schedule / Up Next |
+| **RR Standings** | Round Robin Standings |
+| **Bracket** | Event Bracket: single elim, double elim or Swiss, up to 64 teams |
+| **Stat Leaders** | Stat Leaders |
 | **Ticker** | The scrolling league ticker |
-| **Teams** | Every team's logo, typed once and used everywhere |
+| **Teams** | Every team's logo and record, typed once and used everywhere |
 | **Players** | Every player's photo and team, typed once and used everywhere |
 | **Layout** | Where moved or hidden pieces sit (see [section 6](#6-lower-thirds-moving-and-hiding)) |
 
+Older Sheets also have **Show**, **Round Robin**, **Bracket Info**, **Stat Leaders Info**, **Schedule Info**, **Predictions 2**, **Results** and **Schedule** tabs. They're hidden now because Start and Matches replaced them.
+
+### The Matches tab
+
+- **No score yet:** the match shows on **Schedule**. **Once it has a score,** it moves to **Results**.
+- Leave **Status** blank for a finished match, or pick **FINAL OT** or **LIVE**.
+- The first column numbers the matches by itself. Don't type in it.
+- More than 12 results or 10 upcoming matches get a second screen. Switch with the **Copy** picker.
+- Once a match is picked on a tab, the cells it fills in are hidden there. Change them on the **Matches** tab.
+
+### What the kit works out for you
+
+Leave these blank, or type your own to override them:
+
+- **Predictions:** the consensus, from the picks on the **Hosts** tab.
+- **Recap:** the Player of the Match's team, from the **Players** tab.
+- **Ten Mans:** Rank, from the order of the rows.
+- **Round Robin:** the number of teams.
+
 ### Two kinds of tabs
 
-- **Field / Value tabs** (like Recap and Show): column A is the label and column B is what you type.
+- **Field / Value tabs** (like Recap and Highlight): column A is the label and column B is what you type.
 - **List tabs** (like Standings and Results): each row is one item, under the column headers.
+
+### Dropdowns
+
+- Team, player and status cells have a dropdown, so names always match. Team names come from the **Teams** tab and player names from the **Players** tab.
+- **Name not in the list?** Add it to the **Teams** or **Players** tab.
+- You can still type anything. A cell that isn't on the list gets a small red corner, which is fine for **TBD** and **BYE**.
 
 ### Making copies (like 4 Match Recaps)
 
-- **Field / Value tabs:** add a **Value 2** column next to Value, then Value 3 and so on. Each column is one copy.
-- **List tabs:** right-click the tab › **Duplicate**, then rename the new tab with a number, like **Bracket 2**. Number them in order without skipping any.
+- **Field / Value tabs:** add a **Value 2** column next to Value, then Value 3 and so on. Each column is one copy. Pick a different match in each.
+- **List tabs:** right-click the tab › **Duplicate**, then rename the new tab with a number, like **Bracket 2**. Number them in order without skipping any. Its settings go in a **Value 2** column on the **Start** tab.
 - In the kit, use the **Copy** picker at the top of a graphic to switch between copies. The OBS dock has a picker too.
-- These tabs can't have copies: **Show**, **Layout**, **Hosts**, **Predictors**, **Teams**, **Players** and **Ticker**.
+- These tabs can't have copies: **Start**, **Matches**, **Layout**, **Hosts**, **Predictors**, **Teams**, **Players** and **Ticker**.
 
 ### Rules so nothing breaks
 
@@ -123,11 +152,11 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 - **Don't delete** tabs. Leave unused ones as they are.
 - Most blank cells are fine; the graphic just leaves that spot empty.
 - Made a mistake? Use **File › Version history** in the Sheet to go back.
-- If tabs ever look wrong or are missing, use the **NA Report** menu › **Set up tabs**. It adds what's missing and doesn't delete your show info.
+- If tabs ever look wrong or are missing, use the **NA Report** menu › **Set up tabs**. It adds what's missing and doesn't delete your show info. It also offers to add team and player names you've already typed to the **Teams** and **Players** tabs.
 
 ### Brackets (single elim, double elim and Swiss)
 
-1. On the **Bracket Info** tab, set the **Format** (SINGLE, DOUBLE or SWISS) and the **Number of Teams** (up to 64).
+1. On the **Start** tab, set **Bracket: Format** (SINGLE, DOUBLE or SWISS) and **Bracket: Number of Teams** (up to 64).
 2. Use the **NA Report** menu › **Set up bracket**. It lists every match on the **Bracket** tab and warns you before it removes any rows with team names.
 3. Type the teams into the round one rows. If you don't have a full 8, 16, 32 or 64 teams, type **BYE** in the empty spots.
 4. Type each score **once the match is over**. The team with the higher score moves on by itself. If you type a team name into a later round, your name is used instead.
@@ -138,7 +167,7 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 
 ### Predictor picks with a Google Form (optional)
 
-1. Fill in the **Pick Board** tab with the matches and the **Predictors** tab with names.
+1. Pick the matches on the **Pick Board** tab and type names on the **Predictors** tab.
 2. Use the **NA Report** menu › **Create predictor form**, then send the link it gives you to your predictors.
 3. When the picks are in, use the **NA Report** menu › **Pull form picks into Pick Board**.
 
@@ -183,7 +212,9 @@ The name in the Sheet must match the file **exactly**, including capital letters
 
 ## 6. Lower thirds, moving and hiding
 
-- **Adding lower thirds to a screen:** if you use the OBS dock, turn them on and off there. If you use one source per graphic, click the chips in **Lower thirds on this screen** under the kit preview (Host ID, Topic bar, Score bar, Player stat line, Prediction tag, League ticker), then press **Copy OBS link** again and replace the old link in OBS.
+To move or hide things, open **Settings › Open layout tools** in the kit. Press **Done** when you're finished.
+
+- **Adding lower thirds to a screen:** if you use the OBS dock, turn them on and off there. If you use one source per graphic, open the layout tools and click the chips in **Lower thirds on this screen** (Host ID, Topic bar, Score bar, Player stat line, Prediction tag, League ticker), then press **Copy OBS link** again and replace the old link in OBS.
 - **Moving one:** drag it on the preview. It snaps to a grid; hold **Shift** for no snap. A lower third sits in the same spot on every screen.
 - **Built-in parts:** pieces like the Player of the Match bar or the score bug can be dragged too. Click their name under **Built-in parts of this graphic** to hide or show them.
 - **TV and vertical are separate:** moving or hiding something in 16:9 doesn't change it in 9:16.
@@ -203,6 +234,8 @@ The name in the Sheet must match the file **exactly**, including capital letters
 | A logo shows initials | The logo cell is empty, or the team name doesn't match the **Teams** tab. |
 | Logos or photos are missing from saved PNGs | PNGs can't include pictures that are only in the GitHub **images** folder. In the kit, press **Photo…** › **Upload image** and pick the same file, with the same name. You only need to do this once per image in each browser. Then save the PNGs again. |
 | Something shows sample text like "TEAM A" | That cell still has the sample text. **Check episode** finds these. |
-| A tab seems to be missing | Use the **NA Report** menu › **Set up tabs**. |
+| A tab seems to be missing | It's probably hidden. Tick its graphic on the **Start** tab (or look on **Start** and **Matches**, which replaced some older tabs), or use the **NA Report** menu › **Show all tabs**. If it's still missing, use **Set up tabs**. |
+| "Isn't on the Matches tab" in Check | The match was removed or renamed. Pick it again from the **Match** dropdown. |
+| A graphic is missing from the kit or dock | Tick it on the **Start** tab, or look under **More**. |
 | Moved or hidden pieces are back to normal in OBS | Press **Copy positions for Sheet** and paste into **Layout** › **B2**. |
 | OBS shows the wrong size | The browser source should be 1920 × 1080, or 1080 × 1920 for vertical. |
