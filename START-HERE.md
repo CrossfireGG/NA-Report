@@ -26,7 +26,7 @@ show info here   graphics           graphics
 
 Change something in the Sheet and the graphics in OBS update by themselves within about 10 seconds.
 
-**Always make your changes in the Sheet.** The kit only shows the info. To change something, press **Edit in Sheet** next to it, and the kit reloads when you come back to it.
+**Always make your changes in the Sheet.** The kit only shows the info. To change something, press **Edit in Sheet** next to it, and the kit picks up the change by itself.
 
 ---
 
@@ -44,7 +44,7 @@ Ask Matt to add you to:
 1. Open the kit link.
 2. Go to **Settings** at the bottom of the left sidebar.
 3. Under **Google Sheet**, check that the Sheet link is in the box.
-4. Press **Load from Sheet** at the top of the sidebar. You should see a "Loaded from the Sheet" message.
+4. The sidebar should say "Up to date with the Sheet". If it doesn't, press **Reload now**.
 
 The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it, the graphics can't read the Sheet.
 
@@ -80,8 +80,8 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 
 **In the kit**
 
-1. **Preview.** Press **Load from Sheet**, then click through the graphics. Tick **Auto-refresh every 15 s** to keep it up to date while you work.
-2. **Check.** Press **Run check** and fix anything it lists, like leftover sample text or polls that don't add up to 100.
+1. **Preview.** Click through the graphics. The kit keeps up with the Sheet by itself, about every 15 seconds. A yellow number next to a graphic means something there needs a look.
+2. **Check.** Fix anything it lists, like leftover sample text or polls that don't add up to 100.
 3. **Go live.** Record with the NA Report panel in OBS. If you're editing a video instead, press **Download all PNGs** to get every ticked graphic in one zip. If logos or photos are missing from the PNGs, see [section 7](#7-if-something-goes-wrong).
 
 ---
@@ -96,10 +96,10 @@ The Sheet's sharing must stay on **Anyone with the link › Viewer**. Without it
 | **Matches** | Every match, typed once. Fills in Results and Schedule by itself. |
 | **How To** | Quick help, right in the Sheet |
 | **Recap** | Match Recap, plus the Score bar and Player stat line. Pick the match, then type the Player of the Match stats. |
-| **Highlight** | Match Recap NC (no commentary) overlays |
+| **Highlight** | Gameplay overlay and Streamer credit (shown over no-commentary clips) |
 | **Game to Watch** | Game to Watch |
-| **Predictions** / **Hosts** | Predictions (Hosts holds each host's pick and photo) |
-| **Pick Board** / **Predictors** | Predictions 2, the pick'em board with poll percentages |
+| **Predictions** / **Hosts** | Host Picks (Hosts holds each host's pick and photo) |
+| **Pick Board** / **Predictors** | Pick'em Board, with poll percentages |
 | **Standings** | Ten Mans Standings |
 | **RR Standings** | Round Robin Standings |
 | **Bracket** | Event Bracket: single elim, double elim or Swiss, up to 64 teams |
@@ -123,10 +123,17 @@ Older Sheets also have **Show**, **Round Robin**, **Bracket Info**, **Stat Leade
 
 Leave these blank, or type your own to override them:
 
-- **Predictions:** the consensus, from the picks on the **Hosts** tab.
+- **Host Picks:** the consensus, from the picks on the **Hosts** tab.
 - **Recap:** the Player of the Match's team, from the **Players** tab.
 - **Ten Mans:** Rank, from the order of the rows.
 - **Round Robin:** the number of teams.
+
+### Tab colors
+
+- **Red:** start here, every episode.
+- **Green:** fill in if you can see it.
+- **Blue:** names, logos and photos. Set up once, then add new ones.
+- **Grey:** leave alone.
 
 ### Two kinds of tabs
 
@@ -148,7 +155,7 @@ Leave these blank, or type your own to override them:
 
 ### Rules so nothing breaks
 
-- **Don't rename** the original tabs, the column headers, or the labels in column A. The kit finds things by those names.
+- **Don't rename** the original tabs, the column headers, or the labels in column A. The kit finds things by those names. The Sheet warns you if you try; press **Cancel**.
 - **Don't delete** tabs. Leave unused ones as they are.
 - Most blank cells are fine; the graphic just leaves that spot empty.
 - Made a mistake? Use **File › Version history** in the Sheet to go back.
@@ -180,7 +187,7 @@ Leave these blank, or type your own to override them:
 1. Name the file clearly, using **lowercase with no spaces**: `sentinels.png`, `tenz.jpg`.
 2. Go to the [images folder](https://github.com/CrossfireGG/NA-Report/tree/main/images), then click **Add file › Upload files**. Drag the images in and press **Commit changes**.
 3. In the Sheet, type **just the file name** in the logo or photo cell, like `sentinels.png`.
-4. Give it a minute or two (the site updates after each upload), then refresh the kit page and press **Load from Sheet**.
+4. Give it a minute or two (the site updates after each upload), then refresh the kit page.
 
 The name in the Sheet must match the file **exactly**, including capital letters and `.png` / `.jpg`.
 
@@ -228,7 +235,7 @@ To move or hide things, open **Settings › Open layout tools** in the kit. Pres
 | Problem | Fix |
 |---|---|
 | "Could not read the Sheet" | Check that the Sheet is shared as **Anyone with the link › Viewer**. Turn off ad or tracker blockers for the kit page, and try Chrome. |
-| Graphics didn't update in the kit | Press **Load from Sheet**, or tick **Auto-refresh every 15 s**. |
+| Graphics didn't update in the kit | Make sure **Keep up with the Sheet** is ticked, or press **Reload now**. |
 | Graphics didn't update in OBS | Wait about 10 seconds. If nothing changes, press **Reload Sheet now** in the dock, or right-click the source › **Refresh**. |
 | A logo or photo is blank or broken | The file name doesn't exactly match the file in the **images** folder, or the link isn't public. |
 | A logo shows initials | The logo cell is empty, or the team name doesn't match the **Teams** tab. |

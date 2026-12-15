@@ -1,6 +1,6 @@
 import json, sys
 import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from schema import FIELDS, TABLES, START, START_COLS, MATCHES, FOLD, OLD_TABLES, start_rows, tab_name
+from schema import FIELDS, TABLES, START, START_COLS, MATCHES, FOLD, OLD_TABLES, OLD_NAMES, OLD_PREFIX, start_rows, tab_name
 
 fold = [k for k, _ in FOLD]
 schema = {
@@ -9,6 +9,7 @@ schema = {
     "matches": [h for _, h in MATCHES[1]],
     # settings on the Start tab; "tab" is the old tab they used to live on
     "settings": [{"tab": FIELDS[k][0], "pre": p, "rows": [[label, default] for _, label, default in FIELDS[k][1]]} for k, p in FOLD],
+    "renamed": {"graphics": {o: n for n, o in OLD_NAMES.items()}, "prefix": {o: n for n, o in OLD_PREFIX.items()}},
     "start": {"cols": [h for _, h in START_COLS], "rows": [[r[1], r[2], r[3], [tab_name(k) for k in ks], [dict(FOLD)[f] for f in fs]] for r, (_, _, ks, fs) in zip(start_rows(), START)]},
 }
 
@@ -19,7 +20,14 @@ EVERY EPISODE
 2. Start tab: tick the graphics this episode uses, and check the settings next to them. Tabs you don't need hide by themselves.
 3. Matches tab: one row per match. Type the teams, and the score once it's over.
 4. Fill in the other tabs you can see. Where a tab has a Match cell, pick the match from the dropdown.
-5. Open the kit and follow its three steps: Preview, Check, Go live.
+5. Open the kit and follow its three steps: Preview, Check, Go live. It keeps up with the Sheet by itself.
+
+TAB COLORS
+• Red: start here, every episode.
+• Green: fill in if you can see it.
+• Blue: names, logos and photos. Set up once, then add new ones.
+• Grey: leave alone.
+Labels and headers are protected. If the Sheet warns you about editing one, press Cancel. The kit finds things by those names.
 
 MATCHES
 • Each match is typed once. Results, Schedule, Recap, Highlight, Game to Watch, Predictions and Pick Board all use it.
@@ -34,7 +42,7 @@ TEAMS AND PLAYERS
 • Pick names from the dropdowns so they always match. Not in the list? Add it to the Teams or Players tab. You can still type any name; the cell just gets a small red corner. TBD and BYE are fine.
 
 THE KIT WORKS THESE OUT (leave them blank)
-• Predictions: the consensus, from the picks on the Hosts tab.
+• Host Picks: the consensus, from the picks on the Hosts tab.
 • Recap: the Player of the Match's team, from the Players tab. The number of maps, from the Matches tab.
 • Ten Mans: Rank, from the order of the rows. Round Robin: Number of Teams.
 Anything you type yourself is used instead.
@@ -57,7 +65,7 @@ MORE THAN ONE OF A GRAPHIC
 • Recap, Highlight, Game to Watch, Predictions: type Value 2 in the top cell next to Value, then Value 3 and so on. Pick a different match in each column.
 • Bracket, Standings, Pick Board, RR Standings, Stat Leaders: right-click the tab > Duplicate and rename it with a number, like "Bracket 2". Its settings go in a Value 2 column on the Start tab.
 
-PREDICTIONS 2 (PICK'EM BOARD)
+PICK'EM BOARD
 • Pick Board tab: pick the match, one per row, up to 8. Poll A % and Poll B % come from the poll on X.
 • Picks A and Picks B: who picked that team, separated by commas. Or let a form do it: NA Report menu > Create predictor form, send the link, then Pull form picks into Pick Board.
 
@@ -187,6 +195,7 @@ function startTab_(ss, added) {
   const C = SCHEMA.start.cols;
   if (!sh) { sh = ss.insertSheet('Start', 0); added.push('Start'); }
   sh.getRange(1, 1, 1, C.length).setValues([C]);
+  renameOld_(sh);
   const have = startRows_(ss).map(r => r.name), miss = SCHEMA.start.rows.filter(r => have.indexOf(r[0].toLowerCase()) < 0);
   SCHEMA.start.rows.forEach(r => { const i = have.indexOf(r[0].toLowerCase()); if (i >= 0) sh.getRange(i + 2, 4).setValue(r[2]); });
   if (miss.length) {
@@ -215,6 +224,34 @@ function startTab_(ss, added) {
   sh.getRange(1, 5, sh.getLastRow(), 1).setFontColor('#999999').setWrapStrategy(SpreadsheetApp.WrapStrategy.CLIP);
   sh.getRange(1, 1).setNote('Tick the graphics this episode uses. The tabs you do not need hide by themselves, and the kit lists only the ticked graphics. Nothing is deleted.');
   ss.setActiveSheet(sh); ss.moveActiveSheet(1);
+}
+
+/* graphics and settings that got a clearer name: change them on an existing Start tab, keeping ticks and values */
+function renameOld_(sh) {
+  const R = SCHEMA.renamed, fix = (c, f) => { if (c) col_(sh, c).forEach((v, i) => { const to = f(String(v).trim()); if (to && to !== v) sh.getRange(i + 2, c).setValue(to); }); };
+  fix(headerIndex_(sh)('Graphic'), v => R.graphics[v]);
+  fix(headerIndex_(sh)('Setting'), v => { const p = Object.keys(R.prefix).find(x => v.indexOf(x) === 0); return p ? R.prefix[p] + v.slice(p.length) : ''; });
+}
+
+/* ---------- tab colors, and a warning before anyone changes a label the kit needs ---------- */
+function colorTabs_(ss) {
+  const blue = ['Teams', 'Players', 'Predictors'], grey = OLD_TABS.concat(['Layout', 'How To']), green = SCHEMA.fields.map(f => f.tab).concat(SCHEMA.tables.map(t => t.tab));
+  ss.getSheets().forEach(sh => { const n = sh.getName(), base = n.replace(/ \d+$/, '');
+    const c = n === 'Start' || n === 'Matches' ? '#d52b1e' : grey.indexOf(n) >= 0 ? '#9e9e9e' : blue.indexOf(n) >= 0 ? '#1a73e8' : green.indexOf(n) >= 0 || green.indexOf(base) >= 0 ? '#188038' : '';
+    if (c) sh.setTabColor(c); });
+}
+const GUARD_ = 'NA Report: the kit needs these names';
+function protectLabels_(ss) {
+  ss.getProtections(SpreadsheetApp.ProtectionType.RANGE).filter(p => p.getDescription() === GUARD_).forEach(p => p.remove());
+  const guard = r => r.protect().setDescription(GUARD_).setWarningOnly(true);
+  ss.getSheets().forEach(sh => { const n = sh.getName(), base = n.replace(/ \d+$/, ''); if (OLD_TABS.indexOf(n) >= 0 || !sh.getLastRow()) return;
+    const rows = sh.getLastRow(), field = SCHEMA.fields.some(f => f.tab === n);
+    if (n === 'Start') { const c = headerIndex_(sh)('Setting'); guard(sh.getRange(1, 1, 1, c + 1)); guard(sh.getRange(2, 2, rows - 1, c - 1)); }
+    else if (field) guard(sh.getRange(1, 1, rows, 1));
+    else if (n === 'Matches' || SCHEMA.tables.some(t => t.tab === n || t.tab === base)) {
+      guard(sh.getRange(1, 1, 1, sh.getLastColumn()));
+      const slot = base === 'Bracket' && headerIndex_(sh)('Slot'); if (slot && rows > 1) guard(sh.getRange(2, slot, rows - 1, 1)); }
+  });
 }
 
 /* ---------- Matches tab ---------- */
@@ -440,6 +477,8 @@ function setupTabs() {
   startTab_(ss, added);
   dropdowns_(ss);
   pickerTabs_(ss).forEach(hideFilled_);
+  colorTabs_(ss);
+  protectLabels_(ss);
   writeLinks_(ss);
   applyStart_(ss);
 
@@ -490,7 +529,8 @@ function setupBracket() {
     if (p.last > need) p.sh.getRange(need + 1, 1, p.last - need, p.w).clearContent();
   });
   plans.forEach(p => dropdowns_(ss, p.sh));
-  ui.alert('Bracket ready. Type the teams in round one, then press Load from Sheet in the kit.');
+  protectLabels_(ss);
+  ui.alert('Bracket ready. Type the teams in round one, and the kit picks them up by itself.');
 }
 
 /* ---------- new episode ---------- */
@@ -546,7 +586,7 @@ function createPredictorForm() {
   const M = matches_(ss), N = names_(ss);
   if (!M.length) { ui.alert('Pick matches on the Pick Board tab first.'); return; }
   if (!N.length) { ui.alert('Add names to the Predictors or Hosts tab first.'); return; }
-  const st = ss.getSheetByName('Start'), sc = st ? headerIndex_(st)('Setting') : 0, sr = sc ? grid_(st).find(r => short_(r[sc - 1]) === 'predictions 2: subtitle') : null, sub = sr && !bare_(sr[sc]) ? ' — ' + sr[sc] : '';
+  const st = ss.getSheetByName('Start'), sc = st ? headerIndex_(st)('Setting') : 0, sr = sc ? grid_(st).find(r => short_(r[sc - 1]) === "pick'em board: subtitle") : null, sub = sr && !bare_(sr[sc]) ? ' — ' + sr[sc] : '';
   const form = FormApp.create('NA Report picks' + sub);
   form.setDescription('Pick a winner for each match. One answer per person; your latest answer counts.');
   form.addListItem().setTitle('Your name').setChoiceValues(N).setRequired(true);

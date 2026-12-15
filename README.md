@@ -2,33 +2,38 @@
 
 Show graphics for NA Report. Everything is driven by the Google Sheet.
 
+**Running the show? Read [START-HERE.md](START-HERE.md).** It covers setup, every episode, the Sheet, images and fixes.
+
+- **Kit:** <https://crossfiregg.github.io/NA-Report/>
+
 ## What's in here
 
 | Path | What it is |
 |---|---|
+| `START-HERE.md` | The guide for whoever runs the show. |
 | `index.html` | The graphics kit. Open it in a browser, or use it as the hosted page. |
 | `images/` | Team logos, player photos and other images. Type a file name from here into a photo or logo cell in the Sheet. |
 | `sheet/NA Report Sheet Tools.gs` | The Sheet script. Paste it into Extensions › Apps Script, save, then run NA Report › Set up tabs. |
-| `sheet/NA Report Graphics Data.xlsx` | A blank starting Sheet, if you ever need a fresh one. |
+| `sheet/NA Report Graphics Data.xlsx` | An older blank Sheet. For a fresh one, start with an empty Google Sheet, add the script and run Set up tabs. |
 | `src/` | Source files used to rebuild `index.html` and the Sheet script. You don't need these to run the show. |
 
 ## Host it with GitHub Pages
 
-1. Upload everything in this folder to the repo, keeping the folders as they are.
-2. In the repo, go to **Settings › Pages**.
-3. Under **Branch**, pick `main` and `/ (root)`, then press **Save**.
-4. After a minute or two the kit is live at `https://<your-username>.github.io/<repo-name>/`.
+1. In the repo, go to **Settings › Pages**.
+2. Under **Source**, pick **Deploy from a branch**.
+3. Pick `main` and `/ (root)`, then press **Save**.
+4. After a few minutes the kit is live at `https://<your-username>.github.io/<repo-name>/`.
 
-The first time you open the hosted page, paste the Sheet link into the Data source box on the Setup page and press Load.
+The kit already knows the NA Report Sheet. To use a different one, paste its link under **Settings › Google Sheet** in the kit.
 
 ## OBS
 
-Open the kit, pick a graphic and press **Copy OBS link**. In OBS, add a **Browser** source, untick **Local file** and paste the link into **URL**.
+1. Open the hosted kit and go to **Settings › OBS setup**.
+2. Press **Copy program link** and add it in OBS as a **Browser** source: untick **Local file**, paste it into **URL**, 1920 × 1080.
+3. Press **Copy dock link** and add it under **Docks › Custom Browser Docks**.
+4. Click graphics in the dock to put them on screen.
 
-- 16:9: set the source to 1920 × 1080.
-- Vertical: set the source to 1080 × 1920.
-
-Copy the links from the hosted page, so OBS uses the hosted kit.
+For vertical, set **Settings › Screen shape** to **9:16 Vertical** before copying the links, and use 1080 × 1920. Always copy links from the hosted page.
 
 ## Adding images
 
@@ -38,6 +43,6 @@ Upload images into the `images` folder in the repo. In the Sheet, type just the 
 
 ```
 cd src
-python3 build.py      # writes ../index.html
-python3 make_gs.py    # writes ../sheet/NA Report Sheet Tools.gs
+python build.py      # writes ../index.html
+python make_gs.py    # writes ../sheet/NA Report Sheet Tools.gs
 ```

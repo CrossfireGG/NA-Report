@@ -193,20 +193,23 @@ MATCHES = ("Matches", [("match", "Match"), ("teamA", "Team A"), ("scoreA", "Scor
     ("map3", "Map 3"), ("map3Score", "Map 3 Score"), ("info", "Info")])
 
 # Settings that live on the Start tab instead of on their own tabs: (key, text in front of the label)
-FOLD = [("show", ""), ("brset", "Bracket: "), ("rrset", "Round Robin: "), ("leadset", "Stat Leaders: "), ("schedset", "Schedule: "), ("pred2", "Predictions 2: ")]
+FOLD = [("show", ""), ("brset", "Bracket: "), ("rrset", "Round Robin: "), ("leadset", "Stat Leaders: "), ("schedset", "Schedule: "), ("pred2", "Pick'em Board: ")]
+# names used before: the kit still reads them, and Set up tabs changes them in the Sheet
+OLD_NAMES = {"Gameplay overlay": "Match Recap NC overlay", "Streamer credit": "Match Recap NC overlay v2", "Host Picks": "Predictions", "Pick'em Board": "Predictions 2"}
+OLD_PREFIX = {"Pick'em Board: ": "Predictions 2: "}
 OLD_TABLES = ("results", "sched")   # replaced by the Matches tab
 
 # Start tab: one row per graphic, with a tick box. (graphic name in the kit, type, tabs it needs, settings it needs)
 START = [
     ("Match Recap", "Graphic", ["matches", "recap"], ["show"]),
-    ("Match Recap NC overlay", "Graphic", ["matches", "highlight"], []),
-    ("Match Recap NC overlay v2", "Graphic", ["highlight"], []),
+    ("Gameplay overlay", "Graphic", ["matches", "highlight"], []),
+    ("Streamer credit", "Graphic", ["highlight"], []),
     ("Ten Mans Standings", "Graphic", ["standings"], ["show"]),
     ("Round Robin Standings", "Graphic", ["rr"], ["show", "rrset"]),
     ("Event Bracket", "Graphic", ["bracket"], ["show", "brset"]),
     ("Game to Watch", "Graphic", ["matches", "gtw"], ["show"]),
-    ("Predictions", "Graphic", ["matches", "pred", "hosts"], []),
-    ("Predictions 2", "Graphic", ["matches", "picks", "predictors"], ["pred2"]),
+    ("Host Picks", "Graphic", ["matches", "pred", "hosts"], []),
+    ("Pick'em Board", "Graphic", ["matches", "picks", "predictors"], ["pred2"]),
     ("Results Board", "Graphic", ["matches"], ["show"]),
     ("Stat Leaders", "Graphic", ["leaders"], ["leadset"]),
     ("Schedule", "Graphic", ["matches"], ["schedset"]),
@@ -226,7 +229,8 @@ def schema_json():
         "fields": {k: {"tab": t, "rows": [[a, b, c] for a, b, c in rows]} for k, (t, rows) in FIELDS.items()},
         "tables": {"start": {"tab": "Start", "cols": [[a, b] for a, b in START_COLS], "rows": start_rows()}, **{k: {"tab": t, "cols": [[a, b] for a, b in cols], "rows": rows} for k, (t, cols, rows) in TABLES.items()}},
         "matches": {"tab": MATCHES[0], "cols": [[a, b] for a, b in MATCHES[1]]},
-        "fold": [[k, p] for k, p in FOLD],
+        "fold": [[k, p, OLD_PREFIX.get(p, p)] for k, p in FOLD],
+        "oldNames": OLD_NAMES,
     }, ensure_ascii=False)
 
 if __name__ == "__main__":

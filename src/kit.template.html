@@ -25,6 +25,8 @@ input,select{background:#151518;border:1px solid #34343A;border-radius:7px;paddi
 button.wide{width:100%}
 .steps3{display:flex;flex-direction:column;gap:6px}.steps3 button{display:flex;align-items:center;gap:10px;text-align:left;font-weight:600;min-height:44px}.steps3 b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#34343A;color:#fff;font-size:13px}
 .steps3 button[aria-current=true]{background:#D52B1E;border-color:#D52B1E;color:#fff}.steps3 button[aria-current=true] b{background:#fff;color:#B5231A}#side .grow{flex:1}
+.mark{margin-left:auto;background:#F2B33D;color:#1A1300;font-size:12px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;flex:none}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.nav button:has(.mark){display:flex;align-items:center;gap:8px}
 .tick{display:flex;align-items:center;gap:8px;font-size:13px;color:#C8CBD2}.tick input{width:auto;min-height:auto}
 .brandrow{display:flex;align-items:center;gap:10px;padding:0 4px}
 .brandrow .na{font:400 40px/1 'Bebas Neue',Impact,sans-serif;color:#fff;padding-top:3px}
@@ -174,9 +176,9 @@ body.obs #app{display:none}
       <button data-page="live"><b>3</b> Go live</button>
     </div>
     <div class="sidebox">
-      <button class="wide" id="load">Load from Sheet</button>
-      <label class="tick"><input type="checkbox" id="auto"> Auto-refresh every 15 s</label>
       <p class="status" id="status" role="status">Not loaded from the Sheet yet.</p>
+      <button class="wide" id="load">Reload now</button>
+      <label class="tick"><input type="checkbox" id="auto" checked> Keep up with the Sheet</label>
     </div>
     <nav class="nav" id="nav" aria-label="Graphics"></nav>
     <span class="grow"></span>
@@ -209,14 +211,14 @@ body.obs #app{display:none}
       </div>
       <input id="obslink" readonly aria-label="OBS browser source link for this graphic" hidden>
       <h2 class="sect">Info for this graphic</h2>
-      <p class="hint" id="infohint" hidden>This comes from the Sheet. To change something, press Edit in Sheet. It reloads here when you come back to this page.</p>
+      <p class="hint" id="infohint" hidden>This comes from the Sheet. To change something, press Edit in Sheet. It updates here by itself.</p>
       <div class="cards" id="editors"></div>
     </section>
 
     <!-- check page -->
     <section id="checkp" hidden>
-      <div class="toolbar"><h1 class="vtitle">Check episode</h1><span class="grow"></span><button class="pri" id="check">Run check</button></div>
-      <p class="hint">Looks through every graphic and copy for empty team names, leftover sample text, TBDs, polls that don't add up, and text too long to fit. Press Show to jump to it.</p>
+      <div class="toolbar"><h1 class="vtitle">Check episode</h1><span class="grow"></span><button id="check">Check again</button></div>
+      <p class="hint">Looks through every graphic and copy for empty team names, leftover sample text, TBDs, polls that don't add up, and text too long to fit. It checks by itself whenever something changes. Press Show to jump to a problem.</p>
       <ul id="checkout" class="checklist"></ul>
     </section>
 
@@ -288,7 +290,7 @@ body.obs #app{display:none}
           <ol class="steps" style="margin-top:12px">
             <li><b>Vertical (Shorts, TikTok, Reels):</b> set the screen shape to <b>9:16 Vertical</b> first. PNGs and the OBS links then come out vertical. In OBS, use a 1080 × 1920 canvas and set the browser source to 1080 × 1920.</li>
             <li>One source per graphic: pick a graphic, open the layout tools, press Copy OBS link, then in OBS add Source › Browser, untick Local file, paste into URL, 1920 × 1080, tick “Refresh browser when scene becomes active”.</li>
-            <li>Full-screen graphics go on their own scene. Lower thirds, the NC overlay and the ticker are see-through: put them above your camera or gameplay.</li>
+            <li>Full-screen graphics go on their own scene. Lower thirds, the gameplay overlay and the ticker are see-through: put them above your camera or gameplay.</li>
             <li>OBS links re-read the Sheet every 10 seconds, so a fix in the Sheet shows up on its own.</li>
             <li>Editing in Premiere or CapCut? Use Download PNG, or Download all PNGs on the Go live page. Lower thirds and overlays save with a transparent background.</li>
           </ol>
@@ -452,7 +454,7 @@ function fromMatches(out, list, oldExtra){
 function foldedFields(rows, out){
   const head = (rows[0] || []).map(h => String(h).trim().toLowerCase()), at = head.indexOf('setting'); if (at < 0) return [];
   const short = v => String(v ?? '').trim().toLowerCase().split(' (')[0], body = rows.slice(1), got = [];
-  for (const [k, pre] of SCHEMA.fold){ const f = SCHEMA.fields[k].rows, mine = f.map(r => body.find(b => short(b[at]) === short(pre + r[1]))); if (!mine.some(Boolean)) continue;
+  for (const [k, pre, old] of SCHEMA.fold){ const f = SCHEMA.fields[k].rows, mine = f.map(r => body.find(b => short(b[at]) === short(pre + r[1]) || short(b[at]) === short(old + r[1]))); if (!mine.some(Boolean)) continue;
     const cols = []; for (let j = at + 1; j < Math.max(...mine.map(b => b ? b.length : 0)); j++) if (j === at + 1 || mine.some(b => b && !bare(b[j]))) cols.push(j);
     const L = cols.map(j => Object.fromEntries(f.map((r, i) => [r[0], mine[i] ? String(mine[i][j] ?? '').trim() : r[2]])));
     out[k] = MULTI.has(k) ? L : L[0]; got.push(k); }
@@ -758,7 +760,7 @@ R['lt-pick'] = (i) => { const h = host(i); return LT(`<div class="cB" style="pad
 R.ticker = () => `<div class="g"><div class="tk" data-ticker><div class="lg"><span class="bb" style="font-size:40px;padding-top:3px"></span></div><div class="tb"><span class="lb" style="color:#fff;font-size:17px"></span><span class="lgn" aria-hidden="true"></span></div><div class="cr"><div class="trk"></div></div>${bug(50,26)}</div></div>`;
 
 const VIEWS = [
-  ['Segments', [['recap','Match Recap'],['highlight','Match Recap NC overlay'],['highlight2','Match Recap NC overlay v2'],['standings','Ten Mans Standings'],['rr','Round Robin Standings'],['bracket','Event Bracket'],['gtw','Game to Watch'],['predictions','Predictions'],['predictions2','Predictions 2'],['results','Results Board'],['leaders','Stat Leaders'],['schedule','Schedule']]],
+  ['Segments', [['recap','Match Recap'],['highlight','Gameplay overlay'],['highlight2','Streamer credit'],['standings','Ten Mans Standings'],['rr','Round Robin Standings'],['bracket','Event Bracket'],['gtw','Game to Watch'],['predictions','Host Picks'],['predictions2','Pick\'em Board'],['results','Results Board'],['leaders','Stat Leaders'],['schedule','Schedule']]],
   ['Lower thirds', [['lt-host','Host ID'],['lt-topic','Topic bar'],['lt-score','Score bar'],['lt-stat','Player stat line'],['lt-pick','Prediction tag']]],
   ['Ticker', [['ticker','League ticker']]],
 ];
@@ -769,7 +771,7 @@ const OPAQUE = new Set(['recap','standings','bracket','gtw','predictions','predi
 const INDEXED = new Set(['lt-host','lt-pick']);
 const isOn = v => /^(true|yes|y|x|1)$/i.test(String(v ?? '').trim());
 /* ticked on the Start tab. Nothing ticked, or not listed there = shown */
-const used = id => { const L = DATA.start || [], r = L.find(x => String(x.graphic || '').trim().toLowerCase() === NAMES[id].toLowerCase()); return !r || isOn(r.use) || !L.some(x => isOn(x.use)); };
+const used = id => { const L = DATA.start || [], r = L.find(x => same(x.graphic, NAMES[id])) || L.find(x => same(x.graphic, SCHEMA.oldNames[NAMES[id]])); return !r || isOn(r.use) || !L.some(x => isOn(x.use)); };
 const COPYKEY = {recap:'recap', highlight:'highlight', highlight2:'highlight', standings:'standings', bracket:'bracket', gtw:'gtw', predictions:'pred', predictions2:'picks', rr:'rr', results:'results', leaders:'leaders', schedule:'sched', 'lt-score':'recap', 'lt-stat':'recap'};
 const copyList = id => { const k = COPYKEY[id]; if (!k) return [0]; const L = DATA[k].map((_, i) => i);
   return id === 'bracket' ? L.flatMap(i => brPages(i).map((p, pi) => brShows(p) ? i + 100 * pi : -1).filter(x => x >= 0)) : L; };
@@ -1015,7 +1017,7 @@ if (P.has('program')){
   const OV = (saved.ov && typeof saved.ov === 'object') ? saved.ov : {};
   const ovFor = () => (OV[view] || []).filter(o => o.id !== view);
   const persist = () => { saved = {data: DATA, sheet: sheetId, ov: OV}; store(saved); };
-  const setStatus = (t, cls='') => { const s = $('status'); s.textContent = t; s.className = 'status ' + cls; };
+  const setStatus = (t, cls='') => { saidAt = Date.now(); const s = $('status'); s.textContent = t; s.className = 'status ' + cls; };
 
   const navBtn = ([id, n]) => `<button data-v="${id}">${n}</button>`;
   function paintNav(){ const open = $('nav').querySelector('details')?.open, rest = VIEWS.flatMap(g => g[1]).filter(([id]) => !used(id));
@@ -1024,7 +1026,7 @@ if (P.has('program')){
   $('nav').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { view = b.dataset.v; location.hash = view; showPage(null); refresh(); } });
   document.addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; const p = b.dataset.page; location.hash = p || view; showPage(p || null); });
   function liveNote(){ const s = $('liveS'), c = lastCheck; s.className = 'status' + (c ? (c.fix ? ' err' : ' ok') : '');
-    s.textContent = !c ? 'Not checked yet. Run step 2, Check, before you record.' : c.fix ? `Last check: ${c.fix} thing${c.fix > 1 ? 's' : ''} to look at. See step 2, Check.` : 'Last check: ready to record.'; }
+    s.textContent = !c ? 'Checking…' : c.fix ? `${c.fix} thing${c.fix > 1 ? 's' : ''} to look at. See step 2, Check.` : 'Everything looks ready to record.'; }
   const setTools = on => { tools = on; showPage(null); refresh(false); };
   $('toolsopen').addEventListener('click', () => { location.hash = view; setTools(true); });
   $('toolsdone').addEventListener('click', () => setTools(false));
@@ -1106,6 +1108,7 @@ if (P.has('program')){
       + `<span class="grow"></span><span class="hint">Click to hide or show. Drag on the preview to move.</span>`;
     $('obslink').value = obsUrl();
     if (rebuildForms) editors();
+    marks(); checkSoon();
   }
 
   let deb = 0;
@@ -1161,28 +1164,38 @@ if (P.has('program')){
   const syncOpen = () => { $('openSheet').href = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : 'https://sheets.google.com'; };
   syncOpen();
   $('sheet').addEventListener('change', () => { sheetId = idFrom($('sheet').value); persist(); syncOpen(); refresh(); });
+  let pulling = false, saidAt = 0, busy = false;
+  const holdOn = () => busy || PT || ltDrag || document.hidden;   // don't swap the info under someone's hands
   async function pull(quiet){
     sheetId = idFrom($('sheet').value); syncOpen();
     if (!sheetId){ setStatus('Paste the Google Sheet link first.', 'err'); return; }
+    if (pulling) return; pulling = true;
     if (!quiet) setStatus('Loading from the Sheet…');
-    try { const N = keepPos(await fromSheet(sheetId)); if (JSON.stringify(N) !== JSON.stringify(DATA)) lastCheck = null; DATA = N; localPos(); persist(); refresh(); setStatus('Loaded from the Sheet at ' + new Date().toLocaleTimeString() + '.', 'ok'); }
+    try { const id = sheetId, N = keepPos(await fromSheet(id));
+      if (id !== sheetId || (quiet && (!$('auto').checked || holdOn()))) return;   // something changed while it was loading
+      if (!quiet || JSON.stringify(N) !== JSON.stringify(DATA)){ DATA = N; localPos(); persist(); refresh(); }
+      if (!quiet || !/saved|copied|moved|Rendering/i.test($('status').textContent) || Date.now() - saidAt > 12000) setStatus('Up to date with the Sheet at ' + new Date().toLocaleTimeString() + '.', 'ok'); }
     catch(e){ setStatus('Could not read the Sheet: ' + e.message + '. Check it is shared as "Anyone with the link can view".', 'err'); }
+    finally { pulling = false; }
   }
   $('load').addEventListener('click', () => pull(false));
   let wentToSheet = false;   // back from the Sheet: show what was just typed
   document.addEventListener('click', e => { if (e.target.closest('[data-edit], #openSheet')) wentToSheet = true; });
   addEventListener('focus', () => { if (wentToSheet){ wentToSheet = false; pull(false); } });
-  let timer = 0;
-  $('auto').addEventListener('change', e => { clearInterval(timer); if (e.target.checked){ pull(true); timer = setInterval(() => pull(true), 15000); } });
+  const autoPull = () => { if ($('auto').checked && sheetId && !holdOn()) pull(true); };
+  const setAuto = on => { $('auto').checked = on; try { localStorage.setItem('na-report-auto', on ? '1' : '0'); } catch(e){} };
+  try { if (localStorage.getItem('na-report-auto') === '0') $('auto').checked = false; } catch(e){}
+  $('auto').addEventListener('change', e => { setAuto(e.target.checked); autoPull(); });
+  setInterval(autoPull, 15000); document.addEventListener('visibilitychange', autoPull);
 
   $('save').addEventListener('click', () => { const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(DATA, null, 2)], {type:'application/json'}));
     a.download = `NA Report episode ${new Date().toLocaleDateString().replace(/\//g,'-')}.json`; document.body.appendChild(a); a.click(); a.remove(); });
   $('openfile').addEventListener('click', () => $('file').click());
   $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return;
-    try { DATA = merge(JSON.parse(await f.text())); persist(); refresh(); setStatus('Loaded ' + f.name + '.', 'ok'); } catch(err){ setStatus('That file is not an NA Report episode file.', 'err'); }
+    try { DATA = merge(JSON.parse(await f.text())); setAuto(false); persist(); refresh(); setStatus('Loaded ' + f.name + '. Keep up with the Sheet is off, so the Sheet does not replace it.', 'ok'); } catch(err){ setStatus('That file is not an NA Report episode file.', 'err'); }
     e.target.value = ''; });
-  $('reset').addEventListener('click', () => { DATA = blank(); persist(); refresh(); setStatus('Reset to the blank template.'); });
+  $('reset').addEventListener('click', () => { setAuto(false); DATA = blank(); persist(); refresh(); setStatus('Reset to the blank template. Keep up with the Sheet is off.'); });
 
   const linkFor = mode => { const q = new URLSearchParams({[mode]: '1'}); if (sheetId) q.set('sheet', sheetId); if (V_()) q.set('fmt', 'v'); if (posParam()) q.set('pos', posParam()); return location.href.split(/[?#]/)[0] + '?' + q.toString(); };
   const copyText = async (txt, okMsg) => { try { await navigator.clipboard.writeText(txt); $('ctlS').textContent = okMsg; $('ctlS').className = 'status ok'; }
@@ -1226,13 +1239,14 @@ if (P.has('program')){
     for (const [, items] of VIEWS) for (const [v] of items){ if (!used(v)) continue;
       const copies = copyList(v), hosts = INDEXED.has(v) ? Math.max(DATA.hosts.length, 1) : 1;
       for (const n of copies) for (let i = 0; i < hosts; i++) jobs.push([v, i, n]); }
+    busy = true;
     const zip = new JSZip(), missing = new Set(); let done = 0, failed = 0;
     for (const [v, i, n] of jobs){ setStatus(`Rendering ${++done} of ${jobs.length}: ${NAMES[v]}…`);
       try { const r = await renderPng(v, i, n, ovOf(v)); r.missing.forEach(m => missing.add(m)); zip.file(fileName(v, n, i), r.url.split(',')[1], {base64: true}); }
       catch(e){ failed++; } }
     const blob = await zip.generateAsync({type: 'blob'});
     saveUrl(URL.createObjectURL(blob), `NA Report graphics${V_() ? ' vertical' : ''} ${new Date().toLocaleDateString().replace(/\//g, '-')}.zip`);
-    setStatus(`Saved ${jobs.length - failed} PNGs in one zip.${failed ? ` ${failed} failed.` : ''}${missing.size ? ` Left out photos only in the images folder: ${[...missing].join(', ')}.` : ''}`, failed ? 'err' : 'ok');
+    setStatus(`Saved ${jobs.length - failed} PNGs in one zip.${failed ? ` ${failed} failed.` : ''}${missing.size ? ` Left out photos only in the images folder: ${[...missing].join(', ')}.` : ''}`, failed ? 'err' : 'ok'); busy = false;
     refresh(false);
   });
 
@@ -1273,16 +1287,24 @@ if (P.has('program')){
     D = resolve(cIdx());
     return out;
   }
-  $('check').addEventListener('click', async () => { $('checkout').innerHTML = '<li>Checking…</li>'; await (document.fonts ? document.fonts.ready : null);
+  async function runCheck(){ await (document.fonts ? document.fonts.ready : null); if (busy || ltDrag) { checkedKey = ''; return; }
     const res = await checkAll(), order = {err: 0, warn: 1, info: 2}; res.sort((a, b) => order[a.level] - order[b.level]);
-    lastCheck = {fix: res.filter(r => r.level !== 'info').length};
+    const fixes = res.filter(r => r.level !== 'info'); lastCheck = {fix: fixes.length, by: {}}; fixes.forEach(r => { lastCheck.by[r.v] = (lastCheck.by[r.v] || 0) + 1; }); marks(); liveNote();
     const tag = {err: ['Fix', '#D52B1E'], warn: ['Check', '#B7791F'], info: ['Note', '#3A3A40']};
     $('checkout').innerHTML = res.length ? res.map((r, j) => `<li style="display:flex;gap:10px;align-items:center;padding:6px 0;border-top:1px solid #222226">
       <span style="flex:0 0 auto;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:${tag[r.level][1]};color:#fff">${tag[r.level][0]}</span>
       <span style="flex:1"><b>${esc(NAMES[r.v])}${esc(copyTag(r.v, r.n))}</b> · ${esc(r.msg)}</span><button data-goto="${j}">Show</button></li>`).join('')
       : '<li style="color:#5BD08A">Everything looks ready to record.</li>';
     $('checkout').onclick = e => { const b = e.target.closest('[data-goto]'); if (!b) return; const r = res[+b.dataset.goto]; view = r.v; copy = r.n; location.hash = view; showPage(null); refresh(); window.scrollTo({top: 0, behavior: 'smooth'}); };
-  });
+  }
+  $('check').addEventListener('click', async () => { $('checkout').innerHTML = '<li>Checking…</li>'; await new Promise(r => setTimeout(r, 30)); await runCheck(); });
+  /* runs by itself a moment after anything changes */
+  let checkedKey = '', checkT = 0;
+  function checkSoon(){ const key = JSON.stringify([DATA, FMT, OV]); if (key === checkedKey) return; checkedKey = key; clearTimeout(checkT); checkT = setTimeout(() => runCheck().catch(() => {}), 500); }
+  /* a small count next to each graphic that needs a look */
+  function marks(){ const by = lastCheck?.by || {}, put = (b, n) => { b.querySelector('.mark')?.remove(); if (n) b.insertAdjacentHTML('beforeend', `<span class="mark" title="${n} thing${n > 1 ? 's' : ''} to look at">${n}<span class="vh"> to look at</span></span>`); };
+    for (const b of document.querySelectorAll('#nav [data-v]')) put(b, by[b.dataset.v]);
+    put(document.querySelector('.steps3 [data-page=check]'), lastCheck?.fix); }
 
   /* ---------- new episode: clear scores and picks, keep teams, hosts and settings ---------- */
   let armed = 0;
@@ -1344,7 +1366,7 @@ if (P.has('program')){
     pmEdit(o => { o.src = name; o.z = 1; o.x = 0; o.y = 0; }); });
 
   loadCache().then(() => { refresh(); showPage(page); });
-  if (sheetId && !saved.data) pull(true);
+  if (sheetId && $('auto').checked) pull(false);
 }
 }
 </script>
