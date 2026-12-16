@@ -52,7 +52,12 @@ button.wide{width:100%}
 .seg{display:inline-flex;border:1px solid #3A3A40;border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0;margin:0}.seg button[aria-pressed=true]{background:#0A3161;color:#fff}
 #stagebox.checker{background:#2a2a2e conic-gradient(#323238 25%,#2a2a2e 0 50%,#323238 0 75%,#2a2a2e 0) 0 0/32px 32px}
 #stage{position:absolute;left:0;top:0;touch-action:none}
-#stage [data-ov]{pointer-events:none}#stage [data-ov] > *,#stage [data-part]{pointer-events:auto}#stage.adj [data-ov] > *,#stage.adj [data-part]{cursor:move}#stage [data-ov].dragging > *,#stage [data-part].dragging{outline:3px dashed #fff;outline-offset:6px}#stage.adj [data-ov] > *:hover,#stage.adj [data-part]:hover{outline:2px dashed rgba(255,255,255,.55);outline-offset:6px}
+#stage [data-ov]{pointer-events:none}#stage [data-ov] > *,#stage [data-part]{pointer-events:auto}#stage.adj [data-ov] > *,#stage.adj [data-part]{cursor:move}
+#selbox{position:absolute;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+#selbox .pc{position:absolute;outline:1px dashed rgba(255,255,255,.6);outline-offset:-1px}#selbox .pc.on{outline:2px solid #FFD23F;outline-offset:-2px;z-index:1}
+#selbox .pc span{position:absolute;left:0;bottom:100%;background:#FFD23F;color:#111;font-size:12px;font-weight:600;line-height:1;padding:4px 7px;white-space:nowrap}#selbox .pc span.in{bottom:auto;top:2px;left:2px}
+#selbox .band{position:absolute;border:1px solid #FFD23F;background:rgba(255,210,63,.14)}
+#toolbar2 button:disabled{opacity:.4;cursor:default}
 .ovs .grow{flex:1}.ovs .hint{font-size:13px;color:#8C909A}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;align-items:start}
 .cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}.cards.two .wide{grid-column:1/-1}
@@ -194,12 +199,15 @@ body.obs #app{display:none}
         <label class="pickrow" id="hostpick" hidden><span class="lbl">Host</span><select id="hostsel"></select></label>
         <span class="grow"></span>
         <span class="lbl" id="vertnote" hidden>9:16 Vertical</span>
-        <button id="tkvid" hidden title="Saves every league, once through, as an MP4">Download ticker video</button><button class="pri" id="png">Download PNG</button><button id="imgdir" hidden title="Lets PNGs include pictures from the images folder on this computer">Images folder for PNGs…</button><input type="file" id="imgdirIn" webkitdirectory multiple hidden>
+        <button id="movebtn" aria-pressed="false">Move things</button><button id="tkvid" hidden title="Saves every league, once through, as an MP4">Download ticker video</button><button class="pri" id="png">Download PNG</button><button id="imgdir" hidden title="Lets PNGs include pictures from the images folder on this computer">Images folder for PNGs…</button><input type="file" id="imgdirIn" webkitdirectory multiple hidden>
       </div>
-      <div id="stagebox"><div id="stage"></div></div>
+      <div id="stagebox"><div id="stage"></div><div id="selbox" hidden></div></div>
       <div class="ovrow" id="toolbar2" hidden>
-        <span class="lbl">Layout tools</span><span class="hint">Drag anything outlined on the preview to move it. Shift = no snap.</span><span class="grow"></span>
+        <span class="lbl" id="selnote" role="status">Nothing selected</span>
+        <div class="seg" role="group" aria-label="Line up"><button type="button" data-al="l" title="Line up left edges">Left</button><button type="button" data-al="c" title="Line up centers">Center</button><button type="button" data-al="r" title="Line up right edges">Right</button><button type="button" data-al="t" title="Line up top edges">Top</button><button type="button" data-al="b" title="Line up bottom edges">Bottom</button></div>
+        <button id="mvundo" title="Ctrl + Z">Undo</button><button id="mvredo" title="Ctrl + Y">Redo</button><span class="grow"></span>
         <button id="copyobs">Copy OBS link</button><button class="pri" id="toolsdone">Done</button>
+        <span class="hint" style="flex-basis:100%">Click a piece to select it. Shift + click or drag a box to select several. Drag to move, or use the arrow keys (Shift = bigger steps). Hold Shift while dragging for no snap. One piece lines up with the screen, several line up with each other.</span>
       </div>
       <div class="ovrow" id="ovrow" hidden>
         <span class="lbl" id="ovT">Lower thirds on this screen</span>
@@ -1014,7 +1022,7 @@ if (P.has('program')){
     if (p === 'live') liveNote();
     for (const b of document.querySelectorAll('#side [data-page]')) b.setAttribute('aria-current', b.dataset.page === (p || ''));
     for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !p && b.dataset.v === view);
-    if (!p && cur) cur.scale(); window.scrollTo({top: 0}); }
+    if (!p && cur) { cur.scale(); paintSel(); } window.scrollTo({top: 0}); }
   const ck = () => COPYKEY[view];
   const cIdx = () => { if (!ck()) return 0; const L = copyList(view); if (L.includes(copy)) return copy; const c = Math.min(copy % 100, DATA[ck()].length - 1); return L.find(x => x % 100 === c) ?? 0; };
   const cData = () => cIdx() % 100;   // which copy of the data, whatever screen is open
@@ -1032,8 +1040,9 @@ if (P.has('program')){
   document.addEventListener('click', e => { const b = e.target.closest('[data-page]'); if (!b) return; const p = b.dataset.page; location.hash = p || view; showPage(p || null); });
   function liveNote(){ const s = $('liveS'), c = lastCheck; s.className = 'status' + (c ? (c.fix ? ' err' : ' ok') : '');
     s.textContent = !c ? 'Checking…' : c.fix ? `${c.fix} thing${c.fix > 1 ? 's' : ''} to look at. See step 2, Check.` : 'Everything looks ready to record.'; }
-  const setTools = on => { tools = on; showPage(null); refresh(false); };
+  const setTools = on => { tools = on; SEL.clear(); showPage(null); refresh(false); };
   $('toolsopen').addEventListener('click', () => { location.hash = view; setTools(true); });
+  $('movebtn').addEventListener('click', () => setTools(!tools));
   $('toolsdone').addEventListener('click', () => setTools(false));
   addEventListener('hashchange', () => { const h = location.hash.slice(1);
     if (PAGES.includes(h)) { if (page !== h) showPage(h); }
@@ -1096,7 +1105,7 @@ if (P.has('program')){
     $('vtitle').textContent = NAMES[view]; paintNav(); $('newep').hidden = readOnly();
     for (const b of document.querySelectorAll('#nav button')) b.setAttribute('aria-current', !page && b.dataset.v === view);
     const indexed = INDEXED.has(view);
-    $('toolbar2').hidden = $('ovrow').hidden = !tools; $('vertnote').hidden = !V_(); $('stage').classList.toggle('adj', tools);
+    $('toolbar2').hidden = $('ovrow').hidden = !tools; $('vertnote').hidden = !V_(); $('stage').classList.toggle('adj', tools); $('movebtn').setAttribute('aria-pressed', tools); $('movebtn').textContent = tools ? 'Done moving' : 'Move things';
     $('copypick').hidden = !ck();
     if (ck()){ copy = cIdx(); fillCopies(); $('copysel').value = copy; }
     $('hostpick').hidden = !indexed; $('tkvid').hidden = view !== 'ticker';
@@ -1113,6 +1122,7 @@ if (P.has('program')){
       + `<span class="grow"></span><span class="hint">Click to hide or show. Drag on the preview to move.</span>`;
     $('obslink').value = obsUrl();
     if (rebuildForms) editors();
+    if (selFor !== view + FMT){ selFor = view + FMT; SEL.clear(); } paintSel();
     marks(); checkSoon();
   }
 
@@ -1134,29 +1144,78 @@ if (P.has('program')){
   $('hostsel').addEventListener('change', e => { idx = +e.target.value; refresh(false); });
   addEventListener('resize', () => cur && cur.scale());
 
-  /* ---------- drag lower thirds and built-in parts on the preview ---------- */
-  let ltDrag = null;
-  $('stage').addEventListener('pointerdown', e => { if (e.button !== 0 || !tools) return;
-    const og = e.target.closest('[data-ov]'), el = og || e.target.closest('[data-part]'); if (!el) return;
-    e.preventDefault(); const key = og ? og.dataset.ov : el.dataset.key, p = posOf(key), s = cur.g.getBoundingClientRect().width / dims()[0];
-    const tf = og ? (x, y) => `translate(${x}px,${y + (+og.dataset.k || 0)}px)` : (x, y) => `translate(${x}px,${y}px) ${el.dataset.bt || ''}`;
-    ltDrag = {el, key, name: og ? NAMES[key] : el.dataset.pn, tf, sx: e.clientX, sy: e.clientY, x0: p.x, y0: p.y, s, p: {...p}}; el.classList.add('dragging'); $('stage').setPointerCapture(e.pointerId); });
-  $('stage').addEventListener('pointermove', e => { if (!ltDrag) return; const [W, H] = dims();
-    let x = ltDrag.x0 + (e.clientX - ltDrag.sx) / ltDrag.s, y = ltDrag.y0 + (e.clientY - ltDrag.sy) / ltDrag.s;
-    if (!e.shiftKey){ x = Math.round(x / 10) * 10; y = Math.round(y / 10) * 10; }
-    x = Math.max(-W, Math.min(W, x)); y = Math.max(-H, Math.min(H, y)); ltDrag.p = {...ltDrag.p, x, y};
-    ltDrag.el.style.transform = ltDrag.tf(x, y); });
-  const endLtDrag = () => { if (!ltDrag) return; const d = ltDrag; ltDrag = null; d.el.classList.remove('dragging');
-    if (d.p.x === d.x0 && d.p.y === d.y0) return;
-    DATA.layout[d.key + '_' + FMT] = fmtXY(d.p); localPos(); persist(); refresh(false);
-    setStatus(`${d.name} moved${d.key.includes('.') ? '' : '. It sits there on every screen'}${V_() ? ' in vertical' : ''}. OBS links you copy from now on include it. To make it stick in links you already set up, press Copy positions for Sheet and paste into the Layout tab, cell B2.`, 'ok'); };
-  $('stage').addEventListener('pointerup', endLtDrag); $('stage').addEventListener('pointercancel', endLtDrag);
-  $('parts').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; const k = b.dataset.pt + '_' + FMT, p = parseXY(DATA.layout[k]);
-    p.hide = !p.hide; DATA.layout[k] = fmtXY(p); localPos(); persist(); refresh(false); });
-  const LPOS = 'na-report-pos-v1';
+  /* ---------- move things: select, drag, nudge and line up pieces on the preview ---------- */
+  let ltDrag = null, selFor = '', nudgeT = 0, nudgeAt = 0;
+  const SEL = new Set(), past = [], future = [];
+  const pieces = () => { if (!cur) return []; const out = [];
+    for (const og of cur.g.querySelectorAll(':scope > [data-ov]')) out.push({key: og.dataset.ov, name: NAMES[og.dataset.ov], el: og, box: og.firstElementChild, f: 1, tf: (x, y) => `translate(${x}px,${y + (+og.dataset.k || 0)}px)`});
+    for (const el of cur.g.querySelectorAll('[data-part]')){ if (el.style.display === 'none') continue; const pad = el.closest('.pad'), t = pad && getComputedStyle(pad).transform;
+      out.push({key: el.dataset.key, name: el.dataset.pn, el, box: el, f: t && t !== 'none' ? new DOMMatrix(t).a : 1, tf: (x, y) => `translate(${x}px,${y}px) ${el.dataset.bt || ''}`}); }
+    return out.filter(p => p.box && p.box.getBoundingClientRect().width); };
+  const gScale = () => cur.g.getBoundingClientRect().width / dims()[0];
+  const rectOf = p => { const a = p.box.getBoundingClientRect(), g = cur.g.getBoundingClientRect(), s = gScale(); return {l: (a.left - g.left) / s, t: (a.top - g.top) / s, r: (a.right - g.left) / s, b: (a.bottom - g.top) / s}; };
+  function paintSel(){ const b = $('selbox'); b.hidden = !tools; if (!tools || !cur) return; const all = pieces(), keys = new Set(all.map(p => p.key)); for (const k of [...SEL]) if (!keys.has(k)) SEL.delete(k);
+    const o = $('selbox').getBoundingClientRect();
+    b.innerHTML = all.map(p => { const r = p.box.getBoundingClientRect(), on = SEL.has(p.key), t = r.top - o.top; return `<div class="pc${on ? ' on' : ''}" data-pc="${p.key}" style="left:${r.left - o.left}px;top:${t}px;width:${r.width}px;height:${r.height}px">${on ? `<span class="${t < 24 ? 'in' : ''}">${esc(p.name)}</span>` : ''}</div>`; }).join('');
+    const n = SEL.size; for (const x of document.querySelectorAll('[data-al]')) x.disabled = !n; $('mvundo').disabled = !past.length; $('mvredo').disabled = !future.length;
+    $('selnote').textContent = !n ? 'Nothing selected' : n === 1 ? `${all.find(p => SEL.has(p.key)).name} selected` : `${n} pieces selected`; }
+  /* every move goes through here, so it can be undone and is kept when the Sheet reloads */
+  const LPOS = 'na-report-pos-v1', LMOV = 'na-report-moves-v1'; let rawLay = null;
+  const readLS = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch(e){ return {}; } };
   const localPos = () => { try { localStorage.setItem(LPOS, JSON.stringify(DATA.layout)); } catch(e){} };
-  const keepPos = N => { let L = {}; try { L = JSON.parse(localStorage.getItem(LPOS)) || {}; } catch(e){}
-    for (const k in N.layout) if (!String(N.layout[k] || '').trim() && L[k]) N.layout[k] = L[k]; return N; };
+  function putPos(vals){ const M = readLS(LMOV);
+    for (const k in vals){ const was = String((rawLay ? rawLay[k] : M[k] ? M[k].was : DATA.layout[k]) || ''); DATA.layout[k] = vals[k]; if (vals[k] === was) delete M[k]; else M[k] = {v: vals[k], was}; }
+    try { localStorage.setItem(LMOV, JSON.stringify(M)); } catch(e){} localPos(); persist(); }
+  function change(vals, join){ const before = {}; for (const k in vals){ const a = DATA.layout[k] || ''; if (a !== vals[k]) before[k] = a; }
+    if (!Object.keys(before).length) return false;
+    const top = past[past.length - 1]; if (join && top) { for (const k in before) if (!(k in top)) top[k] = before[k]; } else { past.push(before); if (past.length > 100) past.shift(); }
+    future.length = 0; putPos(vals); return true; }
+  const step = (from, to, word) => { const v = from.pop(); if (!v) return; clearTimeout(nudgeT); nudgeAt = 0; to.push(Object.fromEntries(Object.keys(v).map(k => [k, DATA.layout[k] || '']))); putPos(v); refresh(false); setStatus(word, 'ok'); };
+  const undo = () => step(past, future, 'Last move undone.'), redo = () => step(future, past, 'Move put back.');
+  /* kept moves win until that cell on the Layout tab changes */
+  const keepPos = N => { const L = readLS(LPOS), M = readLS(LMOV); rawLay = {...N.layout};
+    for (const k in N.layout){ const v = String(N.layout[k] || ''); if (M[k] && M[k].was === v) N.layout[k] = M[k].v; else if (!v.trim() && L[k]) N.layout[k] = L[k]; } return N; };
+  const lim = (v, m) => Math.max(-m, Math.min(m, v));
+  const spot = (p, x, y) => fmtXY({...posOf(p.key), x: lim(x, dims()[0]), y: lim(y, dims()[1])});
+  const movedNote = list => setStatus(`${list.length === 1 ? list[0].name : list.length + ' pieces'} moved. ${list.some(p => !p.key.includes('.')) ? 'Lower thirds sit in the same spot on every screen. ' : ''}For OBS, press Copy positions for Sheet and paste into the Layout tab, cell B2.`, 'ok');
+
+  $('stagebox').addEventListener('pointerdown', e => { if (e.button !== 0 || !tools || !cur || ltDrag) return; e.preventDefault(); document.activeElement?.blur?.(); clearTimeout(nudgeT);
+    const og = e.target.closest('#stage [data-ov]'), el = og || e.target.closest('#stage [data-part]'), key = og ? og.dataset.ov : el?.dataset.key;
+    if (!key){ ltDrag = {band: true, sx: e.clientX, sy: e.clientY, keep: e.shiftKey ? [...SEL] : []}; if (!e.shiftKey) SEL.clear(); }
+    else { const had = SEL.has(key); if (!had){ if (!e.shiftKey) SEL.clear(); SEL.add(key); }
+      ltDrag = {key, had, shift: e.shiftKey, sx: e.clientX, sy: e.clientY, s: gScale(), items: pieces().filter(p => SEL.has(p.key)).map(p => { const q = posOf(p.key); return {...p, x0: q.x, y0: q.y, x: q.x, y: q.y}; })}; }
+    $('stagebox').setPointerCapture(e.pointerId); paintSel(); });
+  $('stagebox').addEventListener('pointermove', e => { const d = ltDrag; if (!d) return; const mx = e.clientX - d.sx, my = e.clientY - d.sy;
+    if (!d.go && Math.hypot(mx, my) < 4) return; d.go = true;
+    if (d.band){ const o = $('selbox').getBoundingClientRect(), l = Math.min(d.sx, e.clientX), t = Math.min(d.sy, e.clientY), r = Math.max(d.sx, e.clientX), b = Math.max(d.sy, e.clientY);
+      SEL.clear(); d.keep.forEach(k => SEL.add(k)); for (const p of pieces()){ const q = p.box.getBoundingClientRect(); if (q.right > l && q.left < r && q.bottom > t && q.top < b) SEL.add(p.key); }
+      paintSel(); $('selbox').insertAdjacentHTML('beforeend', `<div class="band" style="left:${l - o.left}px;top:${t - o.top}px;width:${r - l}px;height:${b - t}px"></div>`); return; }
+    const a = d.items.find(p => p.key === d.key); let dx = mx / d.s, dy = my / d.s;   // the piece under the pointer snaps, the rest keep their distance
+    if (!e.shiftKey){ dx = (Math.round((a.x0 + dx / a.f) / 10) * 10 - a.x0) * a.f; dy = (Math.round((a.y0 + dy / a.f) / 10) * 10 - a.y0) * a.f; }
+    for (const p of d.items){ p.x = p.x0 + dx / p.f; p.y = p.y0 + dy / p.f; p.el.style.transform = p.tf(p.x, p.y); } paintSel(); });
+  const endLtDrag = () => { const d = ltDrag; if (!d) return; ltDrag = null;
+    if (!d.go && d.key && d.had){ if (d.shift) SEL.delete(d.key); else { SEL.clear(); SEL.add(d.key); } }
+    if (d.go && d.items && change(Object.fromEntries(d.items.map(p => [p.key + '_' + FMT, spot(p, p.x, p.y)])))){ refresh(false); movedNote(d.items); } else paintSel(); };
+  $('stagebox').addEventListener('pointerup', endLtDrag); $('stagebox').addEventListener('pointercancel', endLtDrag);
+  document.addEventListener('keydown', e => { if (!tools || page || PT || ltDrag || e.target.closest?.('input:not([type=checkbox]),select,textarea')) return; const k = e.key.toLowerCase(), cmd = e.ctrlKey || e.metaKey;
+    if (cmd && k === 'z'){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+    if (cmd && k === 'y'){ e.preventDefault(); redo(); return; }
+    if (cmd && k === 'a'){ e.preventDefault(); pieces().forEach(p => SEL.add(p.key)); paintSel(); return; }
+    if (k === 'escape'){ SEL.clear(); paintSel(); return; }
+    const a = {arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1]}[k]; if (!a || cmd || e.altKey || !SEL.size) return; e.preventDefault();
+    const n = e.shiftKey ? 10 : 1, list = pieces().filter(p => SEL.has(p.key)), vals = {};
+    for (const p of list){ const q = posOf(p.key), x = q.x + a[0] * n, y = q.y + a[1] * n; vals[p.key + '_' + FMT] = spot(p, x, y); p.el.style.transform = p.tf(lim(x, dims()[0]), lim(y, dims()[1])); }
+    const now = Date.now(); change(vals, now - nudgeAt < 800); nudgeAt = now; paintSel(); clearTimeout(nudgeT); nudgeT = setTimeout(() => { refresh(false); movedNote(list); }, 400); });
+  $('toolbar2').addEventListener('click', e => { if (e.target.closest('#mvundo')) return undo(); if (e.target.closest('#mvredo')) return redo();
+    const al = e.target.closest('[data-al]')?.dataset.al; if (!al) return; const list = pieces().filter(p => SEL.has(p.key)).map(p => ({...p, r: rectOf(p)})); if (!list.length) return;
+    const [W, H] = dims(), one = list.length === 1, r0 = list[0].r, mx = Math.max(0, Math.min(56, (W - r0.r + r0.l) / 2)), my = Math.max(0, Math.min(56, (H - r0.b + r0.t) / 2));
+    const to = one ? {l: mx, r: W - mx, t: my, b: H - my} : {l: Math.min(...list.map(p => p.r.l)), r: Math.max(...list.map(p => p.r.r)), t: Math.min(...list.map(p => p.r.t)), b: Math.max(...list.map(p => p.r.b))};
+    const ok = change(Object.fromEntries(list.map(p => { const q = posOf(p.key), r = p.r, dx = al === 'l' ? to.l - r.l : al === 'r' ? to.r - r.r : al === 'c' ? (to.l + to.r - r.l - r.r) / 2 : 0, dy = al === 't' ? to.t - r.t : al === 'b' ? to.b - r.b : 0;
+      return [p.key + '_' + FMT, spot(p, q.x + dx / p.f, q.y + dy / p.f)]; })));
+    if (ok){ refresh(false); movedNote(list); } });
+  addEventListener('resize', () => requestAnimationFrame(paintSel)); document.fonts?.ready.then(() => paintSel());
+  $('parts').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; const k = b.dataset.pt + '_' + FMT, p = parseXY(DATA.layout[k]);
+    p.hide = !p.hide; change({[k]: fmtXY(p)}); refresh(false); });
   /* pictures picked in the kit stay when the Sheet reloads, until that cell in the Sheet changes. Remembered by team or person, not by row. */
   const LPIC = 'na-report-pics-v1';
   const loadPics = () => { try { return JSON.parse(localStorage.getItem(LPIC)) || {}; } catch(e){ return {}; } };
@@ -1169,8 +1228,8 @@ if (P.has('program')){
     return N; };
   $('ovs').addEventListener('click', async e => {
     if (e.target.closest('#posreset')){ const ids = [...new Set([view, ...ovFor().map(o => o.id)])].filter(id => OVERLAYS.includes(id));
-      ids.forEach(id => { DATA.layout[id + '_' + FMT] = ''; });
-      for (const k in DATA.layout) if (k.startsWith(view + '.') && k.endsWith('_' + FMT)) DATA.layout[k] = ''; localPos(); persist(); refresh(false); setStatus('Everything on this screen is back in its normal spot and showing. If the Layout tab has entries for them, clear those cells too.', 'ok'); }
+      const vals = {}; ids.forEach(id => { vals[id + '_' + FMT] = ''; });
+      for (const k in DATA.layout) if (k.startsWith(view + '.') && k.endsWith('_' + FMT)) vals[k] = ''; change(vals); refresh(false); setStatus('Everything on this screen is back in its normal spot and showing. If the Layout tab has entries for them, clear those cells too.', 'ok'); }
     if (e.target.closest('#poscopy')){ const txt = SCHEMA.fields.layout.rows.map(r => DATA.layout[r[0]] || '').join('\n');
       try { await navigator.clipboard.writeText(txt); setStatus('Positions copied. In the Sheet, click cell B2 on the Layout tab and paste.', 'ok'); }
       catch(err){ $('obslink').hidden = false; $('obslink').value = txt.replace(/\n/g, ' / '); setStatus('Could not copy. Type the positions into the Layout tab by hand.', 'err'); } } });

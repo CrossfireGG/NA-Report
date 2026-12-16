@@ -223,12 +223,15 @@ The kit picks it up by itself, usually within about 15 seconds.
 
 ## 6. Lower thirds, moving and hiding
 
-To move or hide things, open **Settings › Open layout tools** in the kit. Press **Done** when you're finished.
+To move or hide things, click a graphic in the kit and press **Move things** above the preview. Press **Done** when you're finished.
 
-- **Adding lower thirds to a screen:** if you use the OBS dock, turn them on and off there. If you use one source per graphic, open the layout tools and click the chips in **Lower thirds on this screen** (Host ID, Topic bar, Score bar, Player stat line, Prediction tag, League ticker), then press **Copy OBS link** again and replace the old link in OBS.
+- **Adding lower thirds to a screen:** if you use the OBS dock, turn them on and off there. If you use one source per graphic, press **Move things** and click the chips in **Lower thirds on this screen** (Host ID, Topic bar, Score bar, Player stat line, Prediction tag, League ticker), then press **Copy OBS link** again and replace the old link in OBS.
 - **Saving the ticker as a video:** click **League ticker** in the kit, then **Download ticker video** (Chrome or Edge). It saves every league, once through, as an MP4 of just the bar. In your video editor, put it on top of your video near the bottom. It loops cleanly if you repeat it.
 - **Ticker and full-screen graphics:** when both are on in the same source, the graphic shrinks a little so the ticker never covers it. Turn the ticker on from the OBS dock, or from **Lower thirds on this screen**. If the ticker is its own separate source in OBS, the kit can't make room for it.
-- **Moving one:** drag it on the preview. It snaps to a grid; hold **Shift** for no snap. A lower third sits in the same spot on every screen.
+- **Selecting:** pieces you can move have a dashed outline. Click one to select it. To select several, **Shift + click** each one, or drag a box around them. **Ctrl + A** selects everything and **Esc** clears it.
+- **Moving:** drag any selected piece and they all move together. They snap to a grid; hold **Shift** while dragging for no snap. The arrow keys move them 1 pixel, or 10 with **Shift**. A lower third sits in the same spot on every screen.
+- **Lining up:** use **Left**, **Center**, **Right**, **Top** and **Bottom** under the preview. One piece lines up with the screen; several line up with each other.
+- **Made a mistake?** Press **Undo** or **Ctrl + Z**.
 - **Built-in parts:** pieces like the Player of the Match bar or the score bug can be dragged too. Click their name under **Built-in parts of this graphic** to hide or show them.
 - **TV and vertical are separate:** moving or hiding something in 16:9 doesn't change it in 9:16.
 - **Make it stick for OBS:** press **Copy positions for Sheet**, then click cell **B2** on the **Layout** tab and paste. Do this every time you move or hide something.
