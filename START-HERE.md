@@ -6,7 +6,7 @@ This guide covers everything you need to run the NA Report graphics: the kit, th
 
 - **Kit:** <https://crossfiregg.github.io/NA-Report/>
 - **Google Sheet:** [NA Report Sheet](https://docs.google.com/spreadsheets/d/1bo8C4uiZdS1gwt7K56No2wsklTcpiKLMcvrP6KkiqQo/edit)
-- **GitHub repo:** <https://github.com/CrossfireGG/NA-Report> (the images live here)
+- **Google Drive:** [NACS Report folder](https://drive.google.com/drive/folders/1iiKy-XX_FeeNOV5o6inHJ--od38szTNX) (logos and photos go in its **Logos** folder)
 
 Bookmark all three.
 
@@ -37,7 +37,7 @@ Change something in the Sheet and the graphics in OBS update by themselves withi
 Ask Matt to add you to:
 
 1. **The Google Sheet** as an Editor.
-2. **The [GitHub repo](https://github.com/CrossfireGG/NA-Report)** as a collaborator, so you can upload images. You'll need a free GitHub account.
+2. **The [NACS Report folder](https://drive.google.com/drive/folders/1iiKy-XX_FeeNOV5o6inHJ--od38szTNX)** on Google Drive as an Editor, so you can add logos and photos.
 
 ### B. Connect the kit to the Sheet
 
@@ -182,14 +182,16 @@ Leave these blank, or type your own to override them:
 
 ## 5. Images (logos and photos)
 
-### The best way: the images folder on GitHub
+### Add a picture with Google Drive
 
-1. Name the file clearly, using **lowercase with no spaces**: `sentinels.png`, `tenz.jpg`.
-2. Go to the [images folder](https://github.com/CrossfireGG/NA-Report/tree/main/images), then click **Add file › Upload files**. Drag the images in and press **Commit changes**.
-3. In the Sheet, type **just the file name** in the logo or photo cell, like `sentinels.png`.
-4. Give it a minute or two (the site updates after each upload), then refresh the kit page.
+1. Open the [NACS Report folder](https://drive.google.com/drive/folders/1iiKy-XX_FeeNOV5o6inHJ--od38szTNX) on Google Drive, then open **Logos**.
+2. Drag the picture in.
+3. Right-click the picture, then **Share › Copy link**.
+4. Paste the link into the logo or photo cell in the Sheet. Team logos go in the **Teams** tab and player photos go in the **Players** tab.
 
-The name in the Sheet must match the file **exactly**, including capital letters and `.png` / `.jpg`.
+The kit picks it up by itself, usually within about 15 seconds.
+
+**Always use the Logos folder.** It's shared as "Anyone with the link", so the kit and OBS can load what's in it. A picture from a private folder will show up blank. Link to the picture itself, not to the folder.
 
 ### Type it once
 
@@ -200,20 +202,21 @@ The name in the Sheet must match the file **exactly**, including capital letters
 
 ### Other ways
 
-- **A link:** paste an image link into the cell. Google Drive and Dropbox share links work; on Drive, set the file to "Anyone with the link".
+- **Another link:** Dropbox share links and direct image links from the web work too, as long as anyone can open them.
+- **The images folder on GitHub:** upload the file to the [images folder](https://github.com/CrossfireGG/NA-Report/tree/main/images) and type just its name in the cell, like `sentinels.png`. The name must match exactly, including capital letters. You need to be a collaborator on the repo.
 - **The Upload image button in the kit** (inside **Photo…**): this only saves the image in the browser you used, so **OBS and other people won't see it**. Use it for quick previews and for saving PNGs.
 
 ### Tips
 
 - Logos: square, PNG with a see-through background, at least 500 × 500.
 - Player photos: square-ish, at least 600 × 600.
-- If a logo shows letters (initials), its cell is empty or the team name doesn't match the **Teams** tab. If an image is blank or broken, the file name or link is wrong.
+- If a logo shows letters (initials), its cell is empty or the team name doesn't match the **Teams** tab. If an image is blank or broken, the link is wrong or the picture isn't shared.
 
 ### Crop, move and zoom a photo
 
 1. In the kit, find the photo field under **Info for this graphic** and press **Photo…**.
 2. Drag the photo to move it, and scroll (or use the slider) to zoom.
-3. Press **Copy for Sheet** and paste into that photo cell in the Sheet. It saves the crop along with the file name, like `tenz.jpg | zoom 1.3 | x 0 | y 10`.
+3. Press **Copy for Sheet** and paste into that photo cell in the Sheet. It saves the crop after the link, like `https://drive.google.com/file/d/… | zoom 1.3 | x 0 | y 10`.
 
 ---
 
@@ -237,9 +240,9 @@ To move or hide things, open **Settings › Open layout tools** in the kit. Pres
 | "Could not read the Sheet" | Check that the Sheet is shared as **Anyone with the link › Viewer**. Turn off ad or tracker blockers for the kit page, and try Chrome. |
 | Graphics didn't update in the kit | Make sure **Keep up with the Sheet** is ticked, or press **Reload now**. |
 | Graphics didn't update in OBS | Wait about 10 seconds. If nothing changes, press **Reload Sheet now** in the dock, or right-click the source › **Refresh**. |
-| A logo or photo is blank or broken | The file name doesn't exactly match the file in the **images** folder, or the link isn't public. |
+| A logo or photo is blank or broken | Make sure the picture is in the **Logos** folder on Google Drive, and that the cell has the link to the picture, not the folder. To test a link, open it in a private browser window: if it asks you to sign in, set the picture to **Anyone with the link**. If the cell has a file name instead, it must exactly match a file in the GitHub **images** folder. |
 | A logo shows initials | The logo cell is empty, or the team name doesn't match the **Teams** tab. |
-| Logos or photos are missing from saved PNGs | Check the file is in the **images** folder with exactly the same name. If you opened the kit as a file on your computer instead of from its web address, PNGs can't read that folder: press **Photo…** › **Upload image** and pick the same file, then save again. You only need to do this once per image in each browser. |
+| Logos or photos are missing from saved PNGs | If the picture is also missing in the kit, see "A logo or photo is blank or broken" above. If it only goes missing in the PNG, the cell probably has a file name: paste a Google Drive link instead, then save again. |
 | Something shows sample text like "TEAM A" | That cell still has the sample text. **Check episode** finds these. |
 | A tab seems to be missing | It's probably hidden. Tick its graphic on the **Start** tab (or look on **Start** and **Matches**, which replaced some older tabs), or use the **NA Report** menu › **Show all tabs**. If it's still missing, use **Set up tabs**. |
 | "Isn't on the Matches tab" in Check | The match was removed or renamed. Pick it again from the **Match** dropdown. |
