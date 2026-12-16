@@ -310,7 +310,7 @@ body.obs #app{display:none}
     <div class="bar"><button id="pmUpload">Upload image</button><input type="file" id="pmFile" accept="image/png,image/jpeg,image/webp,image/gif" hidden><button id="pmReset">Reset position</button><button id="pmClear">Remove photo</button></div>
     <label>Image file name (in the images folder) or link<input id="pmSrc" placeholder="host1.png or https://i.imgur.com/…"></label>
     <p class="status" id="pmHint" style="margin:0"></p>
-    <p class="hint" id="pmSave">To keep this, press Copy for Sheet and paste it into the photo cell in the Sheet.</p>
+    <p class="hint" id="pmSave">This stays in the kit in this browser. For OBS and other people, put the picture on Google Drive and paste its link into the Sheet.</p>
     <div class="bar"><button id="pmCopy">Copy for Sheet</button><span class="grow"></span><button class="pri" id="pmDone">Done</button></div>
   </div>
 </div>
@@ -1278,7 +1278,7 @@ if (P.has('program')){
 
   let deb = 0;
   $('editors').addEventListener('input', e => { const t = e.target; if (!t.dataset.k) return;
-    const k = t.dataset.k, box = slot(k, +(t.dataset.c || 0)); if (t.dataset.r !== undefined) box[+t.dataset.r][t.dataset.f] = t.value; else box[t.dataset.f] = t.value;
+    const k = t.dataset.k, box = slot(k, +(t.dataset.c || 0)); if (IMGF[k]?.[t.dataset.f]) notePic(k, t.dataset.f, t.dataset.r !== undefined ? box[+t.dataset.r] : box, t.value); if (t.dataset.r !== undefined) box[+t.dataset.r][t.dataset.f] = t.value; else box[t.dataset.f] = t.value;
     persist(); clearTimeout(deb); deb = setTimeout(() => { refresh(false); }, 150); });
   $('editors').addEventListener('click', e => { const a = e.target.closest('[data-add],[data-del],[data-dup],[data-rm]'); if (!a) return;
     const c = +(a.dataset.c || 0);
@@ -1317,6 +1317,16 @@ if (P.has('program')){
   const localPos = () => { try { localStorage.setItem(LPOS, JSON.stringify(DATA.layout)); } catch(e){} };
   const keepPos = N => { let L = {}; try { L = JSON.parse(localStorage.getItem(LPOS)) || {}; } catch(e){}
     for (const k in N.layout) if (!String(N.layout[k] || '').trim() && L[k]) N.layout[k] = L[k]; return N; };
+  /* pictures picked in the kit stay when the Sheet reloads, until that cell in the Sheet changes. Remembered by team or person, not by row. */
+  const LPIC = 'na-report-pics-v1';
+  const loadPics = () => { try { return JSON.parse(localStorage.getItem(LPIC)) || {}; } catch(e){ return {}; } };
+  const picKey = (k, f, o) => { const who = f === 'logoA' ? o.teamA : f === 'logoB' ? o.teamB : f === 'potmPhoto' ? o.potm : f === 'platformLogo' ? o.platform : (o.team && f === 'logo' ? o.team : o.name || o.player);
+    return bare(who) ? '' : `${k}|${f}|${String(who).trim().toLowerCase()}`; };
+  const notePic = (k, f, o, v) => { const key = picKey(k, f, o); if (!key) return; const L = loadPics(), was = L[key] ? L[key].was : String(o[f] || '');
+    if (v === was) delete L[key]; else L[key] = {v, was}; try { localStorage.setItem(LPIC, JSON.stringify(L)); } catch(e){} };
+  const keepPics = N => { const L = loadPics();
+    for (const k in IMGF) for (const o of [N[k] || []].flat(3)) for (const f in IMGF[k]){ const p = L[picKey(k, f, o)]; if (p && p.was === String(o[f] || '')) o[f] = p.v; }
+    return N; };
   $('ovs').addEventListener('click', async e => {
     if (e.target.closest('#posreset')){ const ids = [...new Set([view, ...ovFor().map(o => o.id)])].filter(id => OVERLAYS.includes(id));
       ids.forEach(id => { DATA.layout[id + '_' + FMT] = ''; });
@@ -1336,7 +1346,7 @@ if (P.has('program')){
     if (!sheetId){ setStatus('Paste the Google Sheet link first.', 'err'); return; }
     if (pulling) return; pulling = true;
     if (!quiet) setStatus('Loading from the Sheet…');
-    try { const id = sheetId, N = keepPos(await fromSheet(id));
+    try { const id = sheetId, N = keepPics(keepPos(await fromSheet(id)));
       if (id !== sheetId || (quiet && (!$('auto').checked || holdOn()))) return;   // something changed while it was loading
       if (!quiet || JSON.stringify(N) !== JSON.stringify(DATA)){ DATA = N; localPos(); persist(); refresh(); }
       if (!quiet || !/saved|copied|moved|Rendering/i.test($('status').textContent) || Date.now() - saidAt > 12000) setStatus('Up to date with the Sheet at ' + new Date().toLocaleTimeString() + '.', 'ok'); }
@@ -1494,7 +1504,7 @@ if (P.has('program')){
   /* ---------- photo editor ---------- */
   let PT = null, drag = null;
   const pmGet = () => { const b = slot(PT.k, PT.c); return PT.r !== undefined ? b[PT.r][PT.f] : b[PT.f]; };
-  const pmSet = v => { const b = slot(PT.k, PT.c); if (PT.r !== undefined) b[PT.r][PT.f] = v; else b[PT.f] = v; persist();
+  const pmSet = v => { const b = slot(PT.k, PT.c); notePic(PT.k, PT.f, PT.r !== undefined ? b[PT.r] : b, v); if (PT.r !== undefined) b[PT.r][PT.f] = v; else b[PT.f] = v; persist();
     const sel = `input[data-k="${PT.k}"][data-c="${PT.c}"][data-f="${PT.f}"]` + (PT.r !== undefined ? `[data-r="${PT.r}"]` : ':not([data-r])');
     const inp = document.querySelector(sel); if (inp) inp.value = v; refresh(false); };
   function pmPaint(){ const o = parseImg(pmGet()), shape = PT.shape, img = $('pmImg'), st = $('pmStage');

@@ -205,7 +205,7 @@ The kit picks it up by itself, usually within about 15 seconds.
 - **Another link:** Dropbox share links and direct image links from the web work too, as long as anyone can open them.
 - **The images folder on GitHub:** upload the file to the [images folder](https://github.com/CrossfireGG/NA-Report/tree/main/images) and type just its name in the cell, like `sentinels.png`. The name must match exactly, including capital letters. You need to be a collaborator on the repo.
 - **A local images folder:** if you open the kit as a file on your computer, put pictures in the `images` folder next to `index.html` and type the file name in the cell. Before saving PNGs, press **Images folder for PNGs…** next to **Download PNG** and pick that folder. Your browser remembers the pictures, so you only press it again after adding or changing some. Other people won't see these pictures.
-- **The Upload image button in the kit** (inside **Photo…**): this only saves the image in the browser you used, so **OBS and other people won't see it**. Use it for quick previews and for saving PNGs.
+- **The Upload image button in the kit** (inside **Photo…**): this only saves the image in the browser you used, so **OBS and other people won't see it**. Use it for quick previews and for saving PNGs. The picture stays in your kit until you change that cell in the Sheet.
 
 ### Tips
 
