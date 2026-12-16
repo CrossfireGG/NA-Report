@@ -226,6 +226,7 @@ The kit picks it up by itself, usually within about 15 seconds.
 To move or hide things, open **Settings › Open layout tools** in the kit. Press **Done** when you're finished.
 
 - **Adding lower thirds to a screen:** if you use the OBS dock, turn them on and off there. If you use one source per graphic, open the layout tools and click the chips in **Lower thirds on this screen** (Host ID, Topic bar, Score bar, Player stat line, Prediction tag, League ticker), then press **Copy OBS link** again and replace the old link in OBS.
+- **Saving the ticker as a video:** click **League ticker** in the kit, then **Download ticker video** (Chrome or Edge). It saves every league, once through, as an MP4 of just the bar. In your video editor, put it on top of your video near the bottom. It loops cleanly if you repeat it.
 - **Moving one:** drag it on the preview. It snaps to a grid; hold **Shift** for no snap. A lower third sits in the same spot on every screen.
 - **Built-in parts:** pieces like the Player of the Match bar or the score bug can be dragged too. Click their name under **Built-in parts of this graphic** to hide or show them.
 - **TV and vertical are separate:** moving or hiding something in 16:9 doesn't change it in 9:16.

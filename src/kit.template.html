@@ -194,7 +194,7 @@ body.obs #app{display:none}
         <label class="pickrow" id="hostpick" hidden><span class="lbl">Host</span><select id="hostsel"></select></label>
         <span class="grow"></span>
         <span class="lbl" id="vertnote" hidden>9:16 Vertical</span>
-        <button class="pri" id="png">Download PNG</button><button id="imgdir" hidden title="Lets PNGs include pictures from the images folder on this computer">Images folder for PNGs…</button><input type="file" id="imgdirIn" webkitdirectory multiple hidden>
+        <button id="tkvid" hidden title="Saves every league, once through, as an MP4">Download ticker video</button><button class="pri" id="png">Download PNG</button><button id="imgdir" hidden title="Lets PNGs include pictures from the images folder on this computer">Images folder for PNGs…</button><input type="file" id="imgdirIn" webkitdirectory multiple hidden>
       </div>
       <div id="stagebox"><div id="stage"></div></div>
       <div class="ovrow" id="toolbar2" hidden>
@@ -809,7 +809,7 @@ function startTicker(root){
       + g.items.map(itemHtml).join(`<span class="sep">${tri(22)}</span>`);
     if (dotsEl) dotsEl.innerHTML = groups.length > 1 ? groups.map((x, j) => `<i style="background:${j === groups.indexOf(g) ? '#fff' : '#4A4A52'}"></i>`).join('') : '';
     st.w = trk.scrollWidth; st.x = cr.clientWidth; trk.style.transform = `translateX(${st.x}px)`; };
-  show(groups[0]);
+  show(groups[0]); Object.assign(st, {groups, show, el, lg, cr, trk});
   const loop = t => { const dt = st.last ? Math.min(.05, (t - st.last) / 1000) : 0; st.last = t;
     if (st.phase === 'crawl'){ st.x -= 150 * dt; trk.style.transform = `translateX(${st.x}px)`;
       if (st.x < -st.w){ st.phase = 'swap'; el.classList.add('out');
@@ -1094,7 +1094,7 @@ if (P.has('program')){
     $('toolbar2').hidden = $('ovrow').hidden = !tools; $('vertnote').hidden = !V_(); $('stage').classList.toggle('adj', tools);
     $('copypick').hidden = !ck();
     if (ck()){ copy = cIdx(); fillCopies(); $('copysel').value = copy; }
-    $('hostpick').hidden = !indexed;
+    $('hostpick').hidden = !indexed; $('tkvid').hidden = view !== 'ticker';
     if (indexed){ $('hostsel').innerHTML = DATA.hosts.map((h, i) => `<option value="${i}">${esc(h.name || 'Host ' + (i+1))}</option>`).join(''); idx = Math.min(idx, Math.max(DATA.hosts.length - 1, 0)); $('hostsel').value = idx; }
     $('stagebox').classList.toggle('checker', !OPAQUE.has(view)); $('stagebox').classList.toggle('vert', V_());
     for (const b of document.querySelectorAll('[data-fmt]')) b.setAttribute('aria-pressed', b.dataset.fmt === FMT);
@@ -1261,6 +1261,85 @@ if (P.has('program')){
     saveUrl(URL.createObjectURL(blob), `NA Report graphics${V_() ? ' vertical' : ''} ${new Date().toLocaleDateString().replace(/\//g, '-')}.zip`);
     setStatus(`Saved ${jobs.length - failed} PNGs in one zip.${failed ? ` ${failed} failed.` : ''}${missing.size ? ` Left out ${[...missing].join(', ')}. ${whyMissing()}` : ''}`, failed ? 'err' : 'ok'); busy = false;
     refresh(false);
+  });
+
+  /* ---------- ticker video: draws one full loop frame by frame and saves just the bar as an MP4 ---------- */
+  const bez = (x1, y1, x2, y2) => x => { if (x <= 0) return 0; if (x >= 1) return 1; const f = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+    let lo = 0, hi = 1; for (let i = 0; i < 24; i++){ const m = (lo + hi) / 2; if (f(x1, x2, m) < x) lo = m; else hi = m; } return f(y1, y2, lo); };
+  const addScript = src => new Promise((ok, bad) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); bad(new Error('Could not load the video tool. Check the internet connection')); }; document.head.appendChild(e); });
+  async function tickerVideo(say){
+    const FPS = 60, SPEED = 150, OUT = .46, IN = .5, MOVE = .42, FADE = .45, TILE = 2048;   // same timing as startTicker
+    const slide = bez(.6, 0, .2, 1), ease = bez(.25, .1, .25, 1), [W, H] = dims();
+    if (!window.Mp4Muxer) await addScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js');
+    const host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`; document.body.appendChild(host);
+    let enc = null;
+    try {
+      compose(host, 'ticker', 0, 0, []); if (document.fonts) await document.fonts.ready;
+      tk = null; startTicker(host); const st = tk; if (st) cancelAnimationFrame(st.raf); tk = null;
+      if (!st) throw new Error('The Ticker tab is empty');
+      const {el, lg, cr, trk} = st, tb = el.querySelector('.tb'), bugEl = el.querySelector('.bug'), BH = el.offsetHeight;
+      const still = document.createElement('style'); still.textContent = '.tkrec *{transition:none!important;animation:none!important}'; host.appendChild(still); el.classList.add('tkrec');
+      const fontEmbedCSS = await htmlToImage.getFontEmbedCSS(el);
+      const shot = (node, w, h, style = {}) => htmlToImage.toCanvas(node, {width: w, height: h, pixelRatio: 1, fontEmbedCSS, style: {position: 'static', margin: '0', ...style}});
+      const box = n => ({x: n.offsetLeft, w: n.offsetWidth});
+      const dots = !!st.groups.find(g => g.items.some(r => /^live$/i.test(String(r.tag || '').trim()))), scenes = [];
+      for (const [i, g] of st.groups.entries()){ say(`Drawing ${i + 1} of ${st.groups.length}: ${g.league}…`); st.show(g);
+        const L = box(lg), T = box(tb), C = box(cr), w = trk.scrollWidth, h = cr.clientHeight, [name, marks] = tb.children;
+        const bare = {background: 'transparent', backgroundColor: 'transparent', clipPath: 'none'};
+        const sc = {color: g.color, L, T, C, w, h, dur: (C.w + w) / SPEED, rise: [lg.firstElementChild, name, marks].map(n => n.offsetHeight * 1.2)};
+        sc.lg = await shot(lg, L.w, BH, bare);
+        marks.style.visibility = 'hidden'; sc.name = await shot(tb, T.w, BH, bare); marks.style.visibility = '';
+        name.style.visibility = 'hidden'; sc.marks = await shot(tb, T.w, BH, bare); name.style.visibility = '';
+        const strip = async () => { const a = []; for (let x = 0; x < w; x += TILE) a.push(await shot(trk, Math.min(TILE, w - x), h, {width: w + 2 + 'px', height: h + 'px', transform: `translateX(${-x}px)`})); return a; };
+        sc.on = sc.off = w ? await strip() : [];
+        if (dots && trk.querySelector('.dot')){ trk.querySelectorAll('.dot').forEach(d => { d.style.opacity = .6; }); sc.off = await strip(); }
+        scenes.push(sc); }
+      const B = box(bugEl), bugPic = await shot(bugEl, B.w, BH);
+      const cv = document.createElement('canvas'); cv.width = W; cv.height = BH + BH % 2; const c = cv.getContext('2d');
+      const side = document.createElement('canvas'); side.width = W; side.height = BH; const q = side.getContext('2d');
+      const rgb = h => { const p = document.createElement('canvas').getContext('2d'); p.fillStyle = h; p.fillRect(0, 0, 1, 1); return [...p.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+      scenes.forEach(x => { x.rgb = rgb(x.color); });
+      // t = video time, x = crawl position, dy = label offset in heights (-1 above, 0 in place, 1 below), from/mix = colour fade
+      const paint = (S, t, x, dy, alpha, from, mix) => { const {L, T, C} = S;
+        c.globalAlpha = 1; c.fillStyle = '#111111'; c.fillRect(0, 0, cv.width, cv.height);
+        q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, W, BH); q.fillStyle = S.color; q.fillRect(0, 0, C.w, BH - S.h);
+        const set = t % 1.2 < .6 ? S.on : S.off; set.forEach((im, k) => { const at = x + k * TILE; if (at < C.w && at + im.width > 0) q.drawImage(im, at, BH - S.h); });
+        const m = q.createLinearGradient(0, 0, C.w, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(40 / C.w, '#000'); m.addColorStop(1 - 30 / C.w, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+        q.globalCompositeOperation = 'destination-in'; q.fillStyle = m; q.fillRect(0, 0, W, BH);
+        c.drawImage(side, 0, 0, C.w, BH, C.x, 0, C.w, BH);
+        const shape = (b, cut, fill, draw) => { c.save(); c.beginPath(); c.moveTo(b.x + cut, 0); c.lineTo(b.x + b.w, 0); c.lineTo(b.x + b.w - 16, BH); c.lineTo(b.x, BH); c.closePath(); c.fillStyle = fill; c.fill(); c.clip(); c.globalAlpha = alpha; draw(); c.restore(); };
+        shape(T, 16, '#1C1C1E', () => { c.drawImage(S.name, T.x, dy * S.rise[1]); c.drawImage(S.marks, T.x, dy * S.rise[2]); });
+        shape(L, 0, `rgb(${S.rgb.map((v, i) => Math.round(from[i] + (v - from[i]) * mix)).join()})`, () => c.drawImage(S.lg, L.x, dy * S.rise[0]));
+        c.drawImage(bugPic, B.x, 0); };
+      const total = scenes.reduce((a, x) => a + x.dur + OUT + IN, 0), frames = Math.round(total * FPS);
+      const frame = t => { let i = 0, u = t; while (i < scenes.length - 1 && u >= scenes[i].dur + OUT + IN){ u -= scenes[i].dur + OUT + IN; i++; }
+        const S = scenes[i], N = scenes[(i + 1) % scenes.length];
+        if (u < S.dur) paint(S, t, S.C.w - SPEED * u, 0, 1, S.rgb, 1);
+        else if ((u -= S.dur) < OUT) paint(S, t, -S.w, slide(u / MOVE), 1 - ease(u / MOVE), S.rgb, 1);
+        else { u -= OUT; paint(N, t, N.C.w, slide(u / MOVE) - 1, ease(u / MOVE), S.rgb, ease(u / FADE)); } };
+      const base = {width: cv.width, height: cv.height, bitrate: 8e6, framerate: FPS}; let cfg = null;
+      for (const codec of ['avc1.64002a', 'avc1.4d002a', 'avc1.42002a']) for (const hardwareAcceleration of ['prefer-software', 'no-preference']){
+        if (cfg) break; const x = {...base, codec, hardwareAcceleration}; try { if ((await VideoEncoder.isConfigSupported(x)).supported) cfg = x; } catch(e){} }
+      if (!cfg) throw new Error('This browser cannot make MP4 videos. Use Chrome or Edge');
+      const mux = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video: {codec: 'avc', width: cv.width, height: cv.height, frameRate: FPS}, fastStart: 'in-memory'});
+      let bad = null; enc = new VideoEncoder({output: (k, m) => mux.addVideoChunk(k, m), error: e => { bad = e; }}); enc.configure(cfg);
+      for (let n = 0; n < frames; n++){ if (bad) throw bad;
+        frame(n / FPS); const f = new VideoFrame(cv, {timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); enc.encode(f, {keyFrame: n % 4 === 0});   // often, or specks of text stay behind as it scrolls
+        f.close();
+        while (enc.encodeQueueSize > 20 && !bad) await new Promise(r => setTimeout(r, 4));
+        if (n % 120 === 0){ say(`Making the video: ${Math.round(n / frames * 100)}%`); await new Promise(r => setTimeout(r)); } }
+      await enc.flush(); if (bad) throw bad; mux.finalize();
+      return {blob: new Blob([mux.target.buffer], {type: 'video/mp4'}), secs: Math.round(total), w: cv.width, h: cv.height};
+    } finally { if (enc && enc.state !== 'closed') enc.close(); host.remove(); }
+  }
+  $('tkvid').addEventListener('click', async () => {
+    if (!window.htmlToImage){ setStatus('The ticker video needs an internet connection.', 'err'); return; }
+    if (!window.VideoEncoder){ setStatus('This browser cannot make videos. Open the kit in Chrome or Edge.', 'err'); return; }
+    busy = true; $('tkvid').disabled = true; setStatus('Getting the ticker ready…');
+    try { const v = await tickerVideo(m => setStatus(m)), url = URL.createObjectURL(v.blob); saveUrl(url, `NA Report - League ticker${V_() ? ' vertical' : ''}.mp4`); setTimeout(() => URL.revokeObjectURL(url), 60000);
+      setStatus(`Ticker video saved: ${Math.floor(v.secs / 60)}:${String(v.secs % 60).padStart(2, '0')} long. It is just the bar (${v.w} × ${v.h}), so put it on top of your video near the bottom.`, 'ok'); }
+    catch(e){ setStatus('Ticker video failed: ' + (e.message || e) + '.', 'err'); }
+    finally { busy = false; $('tkvid').disabled = false; refresh(false); }
   });
 
   /* ---------- check before recording ---------- */
