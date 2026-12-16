@@ -239,7 +239,7 @@ To move or hide things, open **Settings › Open layout tools** in the kit. Pres
 | Graphics didn't update in OBS | Wait about 10 seconds. If nothing changes, press **Reload Sheet now** in the dock, or right-click the source › **Refresh**. |
 | A logo or photo is blank or broken | The file name doesn't exactly match the file in the **images** folder, or the link isn't public. |
 | A logo shows initials | The logo cell is empty, or the team name doesn't match the **Teams** tab. |
-| Logos or photos are missing from saved PNGs | PNGs can't include pictures that are only in the GitHub **images** folder. In the kit, press **Photo…** › **Upload image** and pick the same file, with the same name. You only need to do this once per image in each browser. Then save the PNGs again. |
+| Logos or photos are missing from saved PNGs | Check the file is in the **images** folder with exactly the same name. If you opened the kit as a file on your computer instead of from its web address, PNGs can't read that folder: press **Photo…** › **Upload image** and pick the same file, then save again. You only need to do this once per image in each browser. |
 | Something shows sample text like "TEAM A" | That cell still has the sample text. **Check episode** finds these. |
 | A tab seems to be missing | It's probably hidden. Tick its graphic on the **Start** tab (or look on **Start** and **Matches**, which replaced some older tabs), or use the **NA Report** menu › **Show all tabs**. If it's still missing, use **Set up tabs**. |
 | "Isn't on the Matches tab" in Check | The match was removed or renamed. Pick it again from the **Match** dropdown. |

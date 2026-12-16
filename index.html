@@ -508,8 +508,8 @@ const fmtImg = o => { if (!o.src) return ''; const r = n => Math.round(n * 100) 
 const webImg = s => { const d = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/i.exec(s); if (d) return `https://lh3.googleusercontent.com/d/${d[1]}`;
   if (/dropbox\.com\//i.test(s)) return s.replace(/([?&])dl=0/, '$1raw=1') + (/[?&](raw|dl)=/.test(s) ? '' : (s.includes('?') ? '&' : '?') + 'raw=1'); return s; };
 const imgSrc = s => !s ? '' : (/^(https?:|data:|blob:)/i.test(s) ? webImg(s) : (CACHE[s.toLowerCase()] || 'images/' + encodeURIComponent(s)));
-const pic = (v, w, h, {radius = 16, fit = 'cover'} = {}) => { const o = parseImg(v); if (!o.src) return ''; const src = imgSrc(o.src);
-  return `<div class="pic" style="width:${w}px;height:${h}px;border-radius:${radius === 'round' ? '50%' : radius + 'px'}"><img src="${esc(src)}"${/^https?:/i.test(src) ? ' crossorigin="anonymous"' : ''} alt="" style="object-fit:${fit};transform:translate(${o.x}%,${o.y}%) scale(${o.z})"></div>`; };
+const pic = (v, w, h, {radius = 16, fit = 'cover', bg = ''} = {}) => { const o = parseImg(v); if (!o.src) return ''; const src = imgSrc(o.src);
+  return `<div class="pic" style="width:${w}px;height:${h}px;border-radius:${radius === 'round' ? '50%' : radius + 'px'}${bg ? ';background:' + bg : ''}"><img src="${esc(src)}"${/^https?:/i.test(src) ? ' crossorigin="anonymous"' : ''} alt="" style="object-fit:${fit};transform:translate(${o.x}%,${o.y}%) scale(${o.z})"></div>`; };
 const findIn = (list, name) => { const k = String(name||'').trim().toLowerCase(); return k ? (list || []).find(x => String(x.name||'').trim().toLowerCase() === k) : null; };
 const teamLogo = name => findIn(D.teams, name)?.logo || '';
 const playerPhoto = name => findIn(D.players, name)?.photo || '';
@@ -570,7 +570,7 @@ R.highlight = () => { const h = D.highlight;
     <div style="background:#111;padding:8px 24px;display:flex;align-items:center"><p style="margin:0;font-size:26px;font-weight:500">${esc(h.callout)}</p></div>
   </div></div>`; };
 
-R.highlight2 = () => { const h = D.highlight, logo = pic(h.platformLogo, 84, 84, {radius: 10, fit: 'contain'});
+R.highlight2 = () => { const h = D.highlight, logo = pic(h.platformLogo, 84, 84, {radius: 10, fit: 'contain', bg: 'transparent'});
   return `<div class="g">
   <div class="sh hl2" data-part="box" data-pn="Platform and stream user" style="position:absolute;top:48px;right:56px;display:flex;align-items:stretch;background:#111">
     <div style="display:flex;align-items:center;gap:16px;padding:14px 18px;background:#1C1C1E">${logo || `<span class="lb" style="font-size:20px;color:#fff">${esc(h.platform)}</span>`}</div>
@@ -1375,15 +1375,18 @@ if (P.has('program')){
   /* ---------- PNG export (one, or all as a zip) ---------- */
   const ovOf = v => (OV[v] || []).filter(o => o.id !== v);
   const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${copyTag(v, n)}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
+  const readImage = async s => { try { const r = await fetch(s, {cache: 'no-cache'}), b = r.ok ? await r.blob() : null; if (!b || !/^image\//.test(b.type)) return '';
+    return await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(''); f.readAsDataURL(b); }); } catch(e){ return ''; } };
+  const whyMissing = () => location.protocol === 'file:' ? 'The kit is open as a file, so PNGs can only use pictures added with Photo… › Upload image in this browser.' : 'Check each one is in the images folder with exactly the same name, including capitals.';
   async function renderPng(v, i, n, ov){
     const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`;
     document.body.appendChild(host); compose(host, v, i, n, ov);
     if (host.querySelector('[data-ticker]')){ startTicker(host); await new Promise(r => setTimeout(r, 60)); cancelAnimationFrame(tk?.raf); tk = null;
       const trk = host.querySelector('.trk'); if (trk) trk.style.transform = 'translateX(40px)'; }
-    // files in the images folder can't be read back by the browser: use the copy uploaded here, or leave that frame empty
+    // put files from the images folder inside the PNG; one that can't be read (not there, or the kit was opened as a file) leaves its frame empty
     const missing = [];
     for (const im of host.querySelectorAll('img')){ const s = im.getAttribute('src') || '';
-      if (s.startsWith('images/')){ missing.push(decodeURIComponent(s.slice(7))); im.remove(); } }
+      if (s.startsWith('images/')){ const d = await readImage(s); if (d){ im.src = d; await im.decode().catch(() => {}); } else { missing.push(decodeURIComponent(s.slice(7))); im.remove(); } } }
     try { if (document.fonts) await document.fonts.ready; fitText(host);
       const url = await htmlToImage.toPng(host.firstElementChild, {width:W, height:H, pixelRatio:1, cacheBust:true, imagePlaceholder:'data:image/gif;base64,R0lGODlhAQABAAAAACw=', backgroundColor: OPAQUE.has(v) ? '#111111' : undefined});
       return {url, missing}; }
@@ -1394,7 +1397,7 @@ if (P.has('program')){
     if (!window.htmlToImage){ setStatus('PNG export needs an internet connection the first time the kit opens.', 'err'); return; }
     setStatus('Rendering PNG…');
     try { const {url, missing} = await renderPng(view, idx, cIdx(), ovFor()); saveUrl(url, fileName(view, cIdx(), idx));
-      setStatus(missing.length ? `PNG saved, without ${[...new Set(missing)].join(', ')}. To include a photo in PNGs, open Photo… and upload it once in this browser.` : 'PNG saved.', missing.length ? '' : 'ok'); }
+      setStatus(missing.length ? `PNG saved, without ${[...new Set(missing)].join(', ')}. ${whyMissing()}` : 'PNG saved.', missing.length ? '' : 'ok'); }
     catch(e){ setStatus('PNG export failed: ' + (e.message || e) + '. A logo URL that blocks downloads can cause this.', 'err'); }
     refresh(false);
   });
@@ -1411,7 +1414,7 @@ if (P.has('program')){
       catch(e){ failed++; } }
     const blob = await zip.generateAsync({type: 'blob'});
     saveUrl(URL.createObjectURL(blob), `NA Report graphics${V_() ? ' vertical' : ''} ${new Date().toLocaleDateString().replace(/\//g, '-')}.zip`);
-    setStatus(`Saved ${jobs.length - failed} PNGs in one zip.${failed ? ` ${failed} failed.` : ''}${missing.size ? ` Left out photos only in the images folder: ${[...missing].join(', ')}.` : ''}`, failed ? 'err' : 'ok'); busy = false;
+    setStatus(`Saved ${jobs.length - failed} PNGs in one zip.${failed ? ` ${failed} failed.` : ''}${missing.size ? ` Left out ${[...missing].join(', ')}. ${whyMissing()}` : ''}`, failed ? 'err' : 'ok'); busy = false;
     refresh(false);
   });
 
