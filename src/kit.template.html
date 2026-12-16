@@ -901,6 +901,11 @@ function compose(box, view, i, n = 0, ov = []){
     const p = posOf(o.id), dy = o.id === 'ticker' ? 0 : -k * 150; if (o.id !== 'ticker') k++;
     og.dataset.ov = o.id; og.dataset.k = dy; og.style.transform = `translate(${p.x}px,${p.y + dy}px)`;
     og.style.zIndex = 5; og.classList.toggle('v', V_()); g.appendChild(og); }
+  // the ticker never covers a graphic: full screens shrink to end above it, and the round callout moves up
+  if (list.some(o => o.id === 'ticker')){ const v = V_(), H = dims()[1], top = (v ? 1528 : 970) + posOf('ticker').y, end = v ? 1660 : 1020, room = top - 24;
+    if (top > H * .6 && top < H){ const pad = g.querySelector(':scope > .pad'), rc = g.querySelector(':scope > .hlRound');
+      if (pad && room < end){ pad.style.transformOrigin = '50% 0'; pad.style.transform = `scale(${room / end})`; }
+      if (rc && !v) rc.style.bottom = Math.max(56, H - room) + 'px'; } }
   fitText(g); if (!fontReady) fontLoad.then(() => fitText(g));
   return g;
 }
