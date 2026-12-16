@@ -194,7 +194,7 @@ body.obs #app{display:none}
         <label class="pickrow" id="hostpick" hidden><span class="lbl">Host</span><select id="hostsel"></select></label>
         <span class="grow"></span>
         <span class="lbl" id="vertnote" hidden>9:16 Vertical</span>
-        <button class="pri" id="png">Download PNG</button>
+        <button class="pri" id="png">Download PNG</button><button id="imgdir" hidden title="Lets PNGs include pictures from the images folder on this computer">Images folder for PNGs…</button><input type="file" id="imgdirIn" webkitdirectory multiple hidden>
       </div>
       <div id="stagebox"><div id="stage"></div></div>
       <div class="ovrow" id="toolbar2" hidden>
@@ -1212,7 +1212,7 @@ if (P.has('program')){
   const fileName = (v, n, i) => `NA Report - ${NAMES[v]}${copyTag(v, n)}${INDEXED.has(v) ? ' - ' + (DATA.hosts[i]?.name || 'Host ' + (i + 1)) : ''}${V_() ? ' vertical' : ''}.png`.replace(/[\\/:*?"<>|]/g, '');
   const readImage = async s => { try { const r = await fetch(s, {cache: 'no-cache'}), b = r.ok ? await r.blob() : null; if (!b || !/^image\//.test(b.type)) return '';
     return await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(''); f.readAsDataURL(b); }); } catch(e){ return ''; } };
-  const whyMissing = () => location.protocol === 'file:' ? 'The kit is open as a file, so PNGs can only use pictures added with Photo… › Upload image in this browser.' : 'Check each one is in the images folder with exactly the same name, including capitals.';
+  const whyMissing = () => location.protocol === 'file:' ? 'Press “Images folder for PNGs…”, pick your images folder, then download again. If you already did, check the file is in it with the same name.' : 'Check each one is in the images folder with exactly the same name, including capitals.';
   async function renderPng(v, i, n, ov){
     const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`;
     document.body.appendChild(host); compose(host, v, i, n, ov);
@@ -1358,13 +1358,23 @@ if (P.has('program')){
   $('pmClear').addEventListener('click', () => { pmSet(''); pmPaint(); });
   $('pmSrc').addEventListener('change', e => pmEdit(o => { o.src = e.target.value.trim(); }));
   $('pmCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(pmGet() || ''); $('pmHint').textContent = 'Copied. Paste it into the matching cell in the Sheet.'; } catch(e){ $('pmSrc').select(); } });
+  async function shrink(f){
+    const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(''); r.readAsDataURL(f); });
+    return await new Promise(res => { const im = new Image(); im.onload = () => { const m = 1000, s = Math.min(1, m / Math.max(im.width, im.height)) || 1;
+      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s) || m; cv.height = Math.round(im.height * s) || m; cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+      res(/jpe?g/.test(f.type) ? cv.toDataURL('image/jpeg', .9) : cv.toDataURL('image/png')); }; im.onerror = () => res(''); im.src = url; }); }
+  /* opened as a file, the browser shows pictures from the images folder but won't let a PNG include them: keep a copy of the folder here */
+  $('imgdir').hidden = location.protocol !== 'file:';
+  $('imgdir').addEventListener('click', () => $('imgdirIn').click());
+  $('imgdirIn').addEventListener('change', async e => { const depth = f => f.webkitRelativePath.split('/').length;
+    const all = [...e.target.files], top = all.filter(f => /^image\//.test(f.type) && depth(f) === 2), files = top.length ? top : all.filter(f => /^image\//.test(f.type) && /(^|\/)images\/[^/]+$/i.test(f.webkitRelativePath)); e.target.value = '';
+    if (!files.length){ setStatus('No pictures in that folder. Pick the images folder next to the kit file.', 'err'); return; }
+    let n = 0; for (const f of files){ setStatus(`Reading ${f.name}…`); const d = await shrink(f); if (d){ await putCache(f.name.toLowerCase(), d); n++; } }
+    refresh(false); setStatus(`${n} picture${n === 1 ? '' : 's'} ready. Download the PNG now. Press the button again after adding or changing pictures.`, 'ok'); });
   $('pmUpload').addEventListener('click', () => $('pmFile').click());
   $('pmFile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     const name = f.name.toLowerCase().replace(/[^a-z0-9._-]+/g, '-');
-    const url = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
-    const small = await new Promise(res => { const im = new Image(); im.onload = () => { const m = 1000, s = Math.min(1, m / Math.max(im.width, im.height));
-      const cv = document.createElement('canvas'); cv.width = Math.round(im.width * s); cv.height = Math.round(im.height * s); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-      res(cv.toDataURL(/png|webp|gif/.test(f.type) ? 'image/png' : 'image/jpeg', .9)); }; im.onerror = () => res(url); im.src = url; });
+    const small = await shrink(f); if (!small) return;
     await putCache(name, small);
     pmEdit(o => { o.src = name; o.z = 1; o.x = 0; o.y = 0; }); });
 

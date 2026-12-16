@@ -204,6 +204,7 @@ The kit picks it up by itself, usually within about 15 seconds.
 
 - **Another link:** Dropbox share links and direct image links from the web work too, as long as anyone can open them.
 - **The images folder on GitHub:** upload the file to the [images folder](https://github.com/CrossfireGG/NA-Report/tree/main/images) and type just its name in the cell, like `sentinels.png`. The name must match exactly, including capital letters. You need to be a collaborator on the repo.
+- **A local images folder:** if you open the kit as a file on your computer, put pictures in the `images` folder next to `index.html` and type the file name in the cell. Before saving PNGs, press **Images folder for PNGs…** next to **Download PNG** and pick that folder. Your browser remembers the pictures, so you only press it again after adding or changing some. Other people won't see these pictures.
 - **The Upload image button in the kit** (inside **Photo…**): this only saves the image in the browser you used, so **OBS and other people won't see it**. Use it for quick previews and for saving PNGs.
 
 ### Tips
@@ -242,7 +243,7 @@ To move or hide things, open **Settings › Open layout tools** in the kit. Pres
 | Graphics didn't update in OBS | Wait about 10 seconds. If nothing changes, press **Reload Sheet now** in the dock, or right-click the source › **Refresh**. |
 | A logo or photo is blank or broken | Make sure the picture is in the **Logos** folder on Google Drive, and that the cell has the link to the picture, not the folder. To test a link, open it in a private browser window: if it asks you to sign in, set the picture to **Anyone with the link**. If the cell has a file name instead, it must exactly match a file in the GitHub **images** folder. |
 | A logo shows initials | The logo cell is empty, or the team name doesn't match the **Teams** tab. |
-| Logos or photos are missing from saved PNGs | If the picture is also missing in the kit, see "A logo or photo is blank or broken" above. If it only goes missing in the PNG, the cell probably has a file name: paste a Google Drive link instead, then save again. |
+| Logos or photos are missing from saved PNGs | If the picture is also missing in the kit, see "A logo or photo is blank or broken" above. If it only goes missing in the PNG, the cell probably has a file name and the kit is open as a file on your computer. Press **Images folder for PNGs…**, pick your `images` folder, then save again. Or paste a Google Drive link in the cell instead. |
 | Something shows sample text like "TEAM A" | That cell still has the sample text. **Check episode** finds these. |
 | A tab seems to be missing | It's probably hidden. Tick its graphic on the **Start** tab (or look on **Start** and **Matches**, which replaced some older tabs), or use the **NA Report** menu › **Show all tabs**. If it's still missing, use **Set up tabs**. |
 | "Isn't on the Matches tab" in Check | The match was removed or renamed. Pick it again from the **Match** dropdown. |
