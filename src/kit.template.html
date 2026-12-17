@@ -167,6 +167,12 @@ body.obs #app{display:none}
 .tk .dt{color:#A8ADB8;font-size:18px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding-left:12px;border-left:2px solid #3A3A40}
 .tk .sep{display:inline-flex;align-items:center;margin:0 26px;flex:0 0 auto}
 .tk .bug{margin-left:-16px;clip-path:polygon(16px 0,100% 0,100% 100%,0 100%);padding:0 26px 0 34px;z-index:2}
+/* sections switched off */
+.g [data-off][data-off]{display:none!important}
+.g .hd:not(:has(> :not([data-off]))){display:none}
+.g div:has(> [data-sec=top][data-off]),.g div:has(> [data-sec=rest][data-off]){grid-template-columns:minmax(0,1fr)!important}
+.tk .lg[data-off] + .tb{clip-path:polygon(0 0,100% 0,calc(100% - 16px) 100%,0 100%)}
+.ltt:has(> [data-sec=headline][data-off]){right:auto!important}
 @media (prefers-reduced-motion:reduce){.tk *{transition:none!important}}
 </style>
 </head>
@@ -214,7 +220,7 @@ body.obs #app{display:none}
         <div class="ovs" id="ovs" role="group" aria-labelledby="ovT"></div>
       </div>
       <div class="ovrow" id="partrow" hidden>
-        <span class="lbl" id="ptT">Built-in parts of this graphic</span>
+        <span class="lbl" id="ptT">Sections on this graphic</span>
         <div class="ovs" id="parts" role="group" aria-labelledby="ptT"></div>
       </div>
       <input id="obslink" readonly aria-label="OBS browser source link for this graphic" hidden>
@@ -482,6 +488,8 @@ async function fromSheet(id){
     const here = f.rows.some(([, label]) => label.toLowerCase() in labels || label.split(' (')[0].toLowerCase() in labels);   // a missing tab returns the first sheet instead
     const list = (here && cols.length ? cols : [1]).map(copyAt);
     out[k] = MULTI.has(k) ? list : list[0];
+    // sections switched off share one cell on the Layout tab: "Removed: ticker.logo_h, recap.title_h"
+    if (k === 'layout' && here) for (const c of body.flat()){ const m = /^\s*removed:(.*)/i.exec(c || ''); if (m) for (const x of m[1].split(',')) if (/^[\w-]+\.\w+_[hv]$/.test(x.trim())) out[k][x.trim()] = 'hide'; }
   }));
   for (const [k, t] of Object.entries(SCHEMA.tables)) {
     if (k === 'start') continue;
@@ -521,20 +529,23 @@ const pic = (v, w, h, {radius = 16, fit = 'cover', bg = ''} = {}) => { const o =
 const findIn = (list, name) => { const k = String(name||'').trim().toLowerCase(); return k ? (list || []).find(x => String(x.name||'').trim().toLowerCase() === k) : null; };
 const teamLogo = name => findIn(D.teams, name)?.logo || '';
 const playerPhoto = name => findIn(D.players, name)?.photo || '';
-const badge = (name, v, size) => pic(v || teamLogo(name), size, size, {fit: 'contain'})
-  || `<div class="badge" style="width:${size}px;height:${size}px"><span class="bb" style="font-size:${Math.round(size*.5)}px;color:#C8CBD2;padding-top:${Math.round(size*.06)}px">${esc(initials(name))}</span></div>`;
+/* a section that can be switched off under the preview. Its key is <graphic>.<id>_<h or v> */
+const sec = (id, name) => ` data-sec="${id}" data-sn="${name}"`;
+const isOff = key => posOf(key).hide;
+const badge = (name, v, size) => (pic(v || teamLogo(name), size, size, {fit: 'contain'})
+  || `<div class="badge" style="width:${size}px;height:${size}px"><span class="bb" style="font-size:${Math.round(size*.5)}px;color:#C8CBD2;padding-top:${Math.round(size*.06)}px">${esc(initials(name))}</span></div>`).replace('<div ', `<div${sec('logos','Team logos')} `);
 const IMGF = {recap: {logoA: 'logo', logoB: 'logo', potmPhoto: 'square'}, gtw: {logoA: 'logo', logoB: 'logo'}, hosts: {photo: 'round'}, bracket: {logo: 'logo'}, picks: {logoA: 'logo', logoB: 'logo'}, predictors: {photo: 'round'}, rr: {logo: 'logo'}, highlight: {platformLogo: 'logo'}, leaders: {photo: 'square'}, teams: {logo: 'logo'}, players: {photo: 'square'}};
 const tri = (h=84) => { const w = Math.round(h * 22 / 84), g = Math.max(2, Math.round(h * 8 / 84)); return `<div class="tri" style="height:${h}px;gap:${g}px" aria-hidden="true"><i class="cR" style="width:${w}px"></i><i class="cB" style="width:${w}px"></i><i class="cG" style="width:${w}px"></i></div>`; };
-const bug = (na=56, rep=26) => `<div class="bug"><span class="na" style="font-size:${na}px">NA</span><span class="rep trg"><span style="font-size:${rep}px">REPORT</span></span></div>`;
+const bug = (na=56, rep=26, whole) => `<div class="bug"${whole ? '' : sec('logo','NA Report logo')}><span class="na" style="font-size:${na}px">NA</span><span class="rep trg"><span style="font-size:${rep}px">REPORT</span></span></div>`;
 let FMT = 'h';
 const V_ = () => FMT === 'v';
 const dims = () => FMT === 'v' ? [1080, 1920] : [1920, 1080];
-const headV = (title, right, size = 96) => `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:24px">${tri(76)}<h1 class="bb" style="margin:0;font-size:${size}px">${esc(title)}</h1></div>${right ? `<p class="lb" style="margin:0;font-size:22px">${esc(right)}</p>` : ''}</div>`;
+const headV = (title, right, size = 96) => `<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;align-items:center;gap:24px"${sec('title','Title')}>${tri(76)}<h1 class="bb" style="margin:0;font-size:${size}px">${esc(title)}</h1></div>${right ? `<p class="lb"${sec('sub','Subtitle')} style="margin:0;font-size:22px">${esc(right)}</p>` : ''}</div>`;
 const head = (title, right) => V_() ? headV(title, right) : headH(title, right);
-const headH = (title, right) => `<div class="hd"><div class="l">${tri()}<h1 class="bb" style="margin:0;font-size:104px">${esc(title)}</h1></div><p class="lb" style="margin:0;font-size:24px">${esc(right)}</p></div>`;
+const headH = (title, right) => `<div class="hd"><div class="l"${sec('title','Title')}>${tri()}<h1 class="bb" style="margin:0;font-size:104px">${esc(title)}</h1></div><p class="lb"${sec('sub','Subtitle')} style="margin:0 0 0 auto;font-size:24px">${esc(right)}</p></div>`;
 const num = v => { const n = parseFloat(String(v).replace(/[^\d.-]/g,'')); return isNaN(n) ? null : n; };
 const winner = (a, b) => { const x = num(a), y = num(b); return x === null || y === null || x === y ? 0 : (x > y ? 1 : 2); };
-const stat = (label, val, size=48) => `<div><p class="lb" style="margin:0;font-size:20px">${esc(label)}</p><p class="bb" style="margin:4px 0 0;font-size:${size}px">${esc(val)}</p></div>`;
+const stat = (label, val, size=48) => `<div${sec(label.toLowerCase().replace(/[^a-z]/g, ''), label)}><p class="lb" style="margin:0;font-size:20px">${esc(label)}</p><p class="bb" style="margin:4px 0 0;font-size:${size}px">${esc(val)}</p></div>`;
 
 /* ---------- graphics ---------- */
 const recLine = (rec, more) => [bare(rec) ? '' : 'Record ' + esc(rec), bare(more) ? '' : esc(more)].filter(Boolean).join(' · ');
@@ -542,21 +553,21 @@ const R = {};
 R.recap = () => { const r = D.recap, s = {league: r.league || D.show.league, week: r.week || D.show.week}, w = winner(r.scoreA, r.scoreB), nMaps = Math.max(0, Math.min(3, Math.round(num(r.maps) ?? 3)));
   const potmPic = pic(r.potmPhoto || playerPhoto(r.potm), 150, 150, {radius: 8});
   const team = (side) => { const A = side === 'A', name = r['team'+side], rec = r['rec'+side], won = w === (A ? 1 : 2);
-    const txt = `<div style="display:flex;flex-direction:column;gap:8px;align-items:${A?'flex-start':'flex-end'}">${won?'<p class="lb cR" style="margin:0;font-size:20px;color:#fff;padding:4px 12px">Winner</p>':''}<p class="bb fit" style="margin:0;font-size:84px;color:${w&&!won?'#8C909A':'#fff'};text-align:${A?'left':'right'}">${esc(name)}</p><p style="margin:0;font-size:24px;font-weight:500;color:#A8ADB8">${recLine(rec)}</p></div>`;
+    const txt = `<div style="display:flex;flex-direction:column;gap:8px;align-items:${A?'flex-start':'flex-end'}">${won ? `<p class="lb cR"${sec('winner','Winner tag')} style="margin:0;font-size:20px;color:#fff;padding:4px 12px">Winner</p>` : ''}<p class="bb fit" style="margin:0;font-size:84px;color:${w&&!won?'#8C909A':'#fff'};text-align:${A?'left':'right'}">${esc(name)}</p><p${sec('rec','Records')} style="margin:0;font-size:24px;font-weight:500;color:#A8ADB8">${recLine(rec)}</p></div>`;
     return `<div style="display:flex;align-items:center;gap:32px;justify-content:${A?'flex-start':'flex-end'}">${A?badge(name,r.logoA,220)+txt:txt+badge(name,r.logoB,220)}</div>`; };
   const map = (n, c) => `<div class="pn" style="border-top:5px solid ${c};padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px"><p class="bb" style="margin:0;font-size:38px">${esc(r['map'+n])}</p><p class="bb" style="margin:0;font-size:46px">${esc(r['map'+n+'Score'])}</p></div>`;
   return `<div class="g full"><div class="pad">${head('MATCH RECAP', `${s.league} · ${s.week}`)}
-  <div class="pn" style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:40px;padding:36px 56px">
+  <div class="pn"${sec('main','Score panel')} style="flex:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:40px;padding:36px 56px">
     ${team('A')}
-    <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="cB" style="transform:skewX(-16deg);padding:6px 26px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:40px;letter-spacing:.12em">FINAL</p></div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px"><div class="cB"${sec('final','FINAL tag')} style="transform:skewX(-16deg);padding:6px 26px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:40px;letter-spacing:.12em">FINAL</p></div>
       <div style="display:flex;align-items:center;gap:28px"><p class="bb" style="margin:0;font-size:230px;color:${w===2?'#7C808A':'#fff'}">${esc(r.scoreA)}</p><p class="bb" style="margin:0;font-size:110px;color:#6B6F78">–</p><p class="bb" style="margin:0;font-size:230px;color:${w===1?'#7C808A':'#fff'}">${esc(r.scoreB)}</p></div></div>
     ${team('B')}
   </div>
   <div data-part="maps" data-pn="Map scores" style="display:${nMaps ? 'grid' : 'none'};grid-template-columns:repeat(${nMaps},minmax(0,1fr));gap:20px">${[[1,'#D52B1E'],[2,'#0A3161'],[3,'#006847']].slice(0, nMaps).map(([i, c]) => map(i, c)).join('')}</div>
   <div class="pn" data-part="potm" data-pn="Player of the Match bar" style="display:flex;align-items:stretch">
-    <div class="cR" style="padding:0 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;line-height:1.02">PLAYER OF<br>THE MATCH</p></div>
+    <div class="cR"${sec('potmtag','Player of the Match label')} style="padding:0 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;line-height:1.02">PLAYER OF<br>THE MATCH</p></div>
     <div style="flex:1;display:flex;align-items:center;justify-content:space-between;gap:40px;padding:18px 40px">
-      <div style="display:flex;align-items:center;gap:26px">${potmPic}<div><p class="bb" style="margin:0;font-size:${potmPic ? 76 : 66}px">${esc(r.potm)}</p><p class="lb" style="margin:${potmPic ? 8 : 2}px 0 0;font-size:${potmPic ? 20 : 18}px">${esc(r.potmTeam)}</p></div></div>
+      <div style="display:flex;align-items:center;gap:26px">${potmPic.replace('<div ', `<div${sec('potmpic','Player photo')} `)}<div><p class="bb" style="margin:0;font-size:${potmPic ? 76 : 66}px">${esc(r.potm)}</p><p class="lb"${sec('potmteam','Player team')} style="margin:${potmPic ? 8 : 2}px 0 0;font-size:${potmPic ? 20 : 18}px">${esc(r.potmTeam)}</p></div></div>
       <div style="display:flex;gap:56px">${stat('K / D / A', r.kda)}${stat('ADR', r.adr)}${stat('Multi-kills', r.multi)}${stat('KAST', r.kast)}</div>
     </div>${bug(52,24)}
   </div></div></div>`; };
@@ -564,34 +575,34 @@ R.recap = () => { const r = D.recap, s = {league: r.league || D.show.league, wee
 R.highlight = () => { const h = D.highlight;
   return `<div class="g">
   <div class="sh hlTag" data-part="tag" data-pn="Match Recap tag" style="position:absolute;top:48px;left:56px;display:flex;align-items:stretch;background:#111">
-    <div style="display:flex;align-items:center;padding:0 10px 0 22px">${tri(56)}</div>
-    <div style="padding:10px 24px 10px 8px"><p class="bb" style="margin:0;font-size:50px">MATCH RECAP</p><p class="lb" style="margin:2px 0 0;font-size:16px">No commentary · Highlights</p></div>
+    <div${sec('stripes','Stripes')} style="display:flex;align-items:center;padding:0 10px 0 22px">${tri(56)}</div>
+    <div style="padding:10px 24px 10px 8px"><p class="bb" style="margin:0;font-size:50px">MATCH RECAP</p><p class="lb"${sec('note','No commentary line')} style="margin:2px 0 0;font-size:16px">No commentary · Highlights</p></div>
   </div>
   <div class="sh hlScore" data-part="score" data-pn="Score bug" style="position:absolute;top:48px;left:50%;transform:translateX(-50%);display:flex;align-items:stretch">
     <div style="background:#1C1C1E;padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(h.teamA)}</p></div>
-    <div class="cB" style="padding:6px 26px;display:flex;align-items:center;gap:18px"><p class="bb" style="margin:0;font-size:54px">${esc(h.scoreA)}</p><p class="lb" style="margin:0;font-size:16px;color:#C8CBD2">${esc(h.map)}</p><p class="bb" style="margin:0;font-size:54px">${esc(h.scoreB)}</p></div>
+    <div class="cB" style="padding:6px 26px;display:flex;align-items:center;gap:18px"><p class="bb" style="margin:0;font-size:54px">${esc(h.scoreA)}</p><p class="lb"${sec('map','Map name')} style="margin:0;font-size:16px;color:#C8CBD2">${esc(h.map)}</p><p class="bb" style="margin:0;font-size:54px">${esc(h.scoreB)}</p></div>
     <div style="background:#1C1C1E;padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(h.teamB)}</p></div>
   </div>
-  <div class="sh hlBug" data-part="logo" data-pn="NA Report logo" style="position:absolute;top:48px;right:56px;height:78px;display:flex">${bug(50,22)}</div>
+  <div class="sh hlBug" data-part="logo" data-pn="NA Report logo" style="position:absolute;top:48px;right:56px;height:78px;display:flex">${bug(50,22,1)}</div>
   <div class="sh hlRound" data-part="round" data-pn="Round callout" style="position:absolute;left:56px;bottom:56px;display:flex;align-items:stretch">
-    <div class="cR" style="padding:8px 20px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">${esc(h.round)}</p></div>
-    <div style="background:#111;padding:8px 24px;display:flex;align-items:center"><p style="margin:0;font-size:26px;font-weight:500">${esc(h.callout)}</p></div>
+    <div class="cR"${sec('roundtag','Round label')} style="padding:8px 20px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">${esc(h.round)}</p></div>
+    <div${sec('callout','Callout text')} style="background:#111;padding:8px 24px;display:flex;align-items:center"><p style="margin:0;font-size:26px;font-weight:500">${esc(h.callout)}</p></div>
   </div></div>`; };
 
 R.highlight2 = () => { const h = D.highlight, logo = pic(h.platformLogo, 84, 84, {radius: 10, fit: 'contain', bg: 'transparent'});
   return `<div class="g">
   <div class="sh hl2" data-part="box" data-pn="Platform and stream user" style="position:absolute;top:48px;right:56px;display:flex;align-items:stretch;background:#111">
-    <div style="display:flex;align-items:center;gap:16px;padding:14px 18px;background:#1C1C1E">${logo || `<span class="lb" style="font-size:20px;color:#fff">${esc(h.platform)}</span>`}</div>
-    <div style="display:flex;align-items:center;gap:20px;padding:10px 30px 10px 22px">${tri(56)}<p class="bb" style="margin:0;font-size:96px;padding-top:8px;white-space:nowrap">${esc(h.streamUser)}</p></div>
+    <div${sec('platform','Platform logo')} style="display:flex;align-items:center;gap:16px;padding:14px 18px;background:#1C1C1E">${logo || `<span class="lb" style="font-size:20px;color:#fff">${esc(h.platform)}</span>`}</div>
+    <div style="display:flex;align-items:center;gap:20px;padding:10px 30px 10px 22px">${tri(56).replace('<div ', `<div${sec('stripes','Stripes')} `)}<p class="bb"${sec('user','Stream user')} style="margin:0;font-size:96px;padding-top:8px;white-space:nowrap">${esc(h.streamUser)}</p></div>
   </div></div>`; };
 R.standings = () => { const rows = D.standings.slice(0, 12), n = Math.max(rows.length, 1);
   const rh = V_() ? Math.min(104, Math.floor(1240 / (n + 1))) : Math.min(64, Math.floor(700 / n)), fs = Math.round(rh * .58);
   const rankBg = i => ['#D52B1E','#0A3161','#006847'][i] || 'transparent';
-  const th = (t, w, al='right') => `<th class="lb" style="width:${w}%;text-align:${al};font-size:17px">${esc(t)}</th>`;
-  const td = (v, extra='') => `<td class="bb" style="text-align:right;font-size:${fs}px;${extra}">${esc(v)}</td>`;
+  const th = (t, w, al='right', x='') => `<th class="lb"${x} style="width:${w}%;text-align:${al};font-size:17px">${esc(t)}</th>`;
+  const td = (v, x, extra='') => `<td class="bb"${x} style="text-align:right;font-size:${fs}px;${extra}">${esc(v)}</td>`;
   return `<div class="g full"><div class="pad">${head('TEN MANS STANDINGS', 'Through ' + D.show.through)}
-  <table class="st"><thead><tr>${th('Rk',8,'left')}${th('Player',40,'left')}${th('W–L',13)}${th('Win %',13)}${th('K/D',13)}${th('Streak',13)}</tr></thead><tbody>
-  ${rows.map((r, i) => `<tr style="height:${rh}px"><td class="bb" style="font-size:${Math.round(fs*1.1)}px;background:${rankBg(i)};color:${i<3?'#fff':'#A8ADB8'}">${esc(r.rank)}</td><th scope="row" class="bb" style="text-align:left;font-size:${Math.round(fs*1.12)}px">${esc(r.player)}</th>${td(r.wl)}${td(r.win)}${td(r.kd)}${td(r.streak, /^l/i.test(r.streak)?'color:#A8ADB8':'')}</tr>`).join('')}
+  <table class="st"><thead><tr>${th('Rk',8,'left',sec('rank','Rank column'))}${th('Player',40,'left')}${th('W–L',13,'right',sec('wl','W–L column'))}${th('Win %',13,'right',sec('win','Win % column'))}${th('K/D',13,'right',sec('kd','K/D column'))}${th('Streak',13,'right',sec('streak','Streak column'))}</tr></thead><tbody>
+  ${rows.map((r, i) => `<tr style="height:${rh}px"><td class="bb"${sec('rank','Rank column')} style="font-size:${Math.round(fs*1.1)}px;background:${rankBg(i)};color:${i<3?'#fff':'#A8ADB8'}">${esc(r.rank)}</td><th scope="row" class="bb" style="text-align:left;font-size:${Math.round(fs*1.12)}px">${esc(r.player)}</th>${td(r.wl, sec('wl','W–L column'))}${td(r.win, sec('win','Win % column'))}${td(r.kd, sec('kd','K/D column'))}${td(r.streak, sec('streak','Streak column'), /^l/i.test(r.streak)?'color:#A8ADB8':'')}</tr>`).join('')}
   </tbody></table></div></div>`; };
 
 /*__BRACKET_CORE__*/
@@ -600,26 +611,26 @@ R.standings = () => { const rows = D.standings.slice(0, 12), n = Math.max(rows.l
 R.gtw = () => { const t = D.gtw;
   const side = (s, A) => `<div class="pn" style="border-top:8px solid ${A?'#D52B1E':'#006847'};padding:48px 56px;display:flex;flex-direction:column;align-items:${A?'flex-start':'flex-end'};justify-content:center;gap:22px;text-align:${A?'left':'right'}">
     ${badge(t['team'+s], t['logo'+s], 260)}<p class="bb fit" style="margin:0;font-size:110px">${esc(t['team'+s])}</p>
-    <p style="margin:0;font-size:28px;font-weight:500;color:#A8ADB8">${recLine(t['rec'+s], t['seed'+s])}</p>
-    <p style="margin:0;font-size:24px;font-weight:600;background:#26262A;padding:10px 16px"><span class="lb" style="font-size:16px;margin-right:10px">Key stat</span>${esc(t['stat'+s])}</p></div>`;
+    <p${sec('rec','Records and seeds')} style="margin:0;font-size:28px;font-weight:500;color:#A8ADB8">${recLine(t['rec'+s], t['seed'+s])}</p>
+    <p${sec('key','Key stats')} style="margin:0;font-size:24px;font-weight:600;background:#26262A;padding:10px 16px"><span class="lb" style="font-size:16px;margin-right:10px">Key stat</span>${esc(t['stat'+s])}</p></div>`;
   return `<div class="g full"><div class="pad">${head('GAME TO WATCH', `${t.league || D.show.league} · ${t.week || D.show.week}`)}
   <div style="flex:1;position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">${side('A',true)}${side('B',false)}
-    <div class="cB sh" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-16deg);padding:18px 44px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:120px">VS</p></div></div>
-  <div class="pn" data-part="bar" data-pn="Watch live bar" style="display:flex;align-items:stretch"><div class="cR" style="padding:14px 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:40px;letter-spacing:.04em">WATCH LIVE</p></div>
-    <div style="flex:1;padding:14px 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(t.when)} · ${esc(t.where)}</p></div>${bug(52,24)}</div>
+    <div class="cB sh"${sec('vs','VS tag')} style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-16deg);padding:18px 44px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:120px">VS</p></div></div>
+  <div class="pn" data-part="bar" data-pn="Watch live bar" style="display:flex;align-items:stretch"><div class="cR"${sec('watch','Watch live label')} style="padding:14px 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:40px;letter-spacing:.04em">WATCH LIVE</p></div>
+    <div style="flex:1;padding:14px 32px;display:flex;align-items:center"><p class="bb"${sec('when','Day, time and place')} style="margin:0;font-size:42px">${esc(t.when)} · ${esc(t.where)}</p></div>${bug(52,24)}</div>
   </div></div>`; };
 
 R.predictions = () => { const p = D.pred, H = D.hosts.slice(0, 4), cols = ['#D52B1E','#0A3161','#006847','#A8ADB8'];
-  return `<div class="g full"><div class="pad"><div class="hd"><div class="l">${tri()}<h1 class="bb" style="margin:0;font-size:104px">PREDICTIONS</h1></div>
-    <div style="display:flex;align-items:center;gap:20px"><p class="bb" style="margin:0;font-size:52px">${esc(p.teamA)}</p><div class="cB" style="transform:skewX(-16deg);padding:4px 16px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:36px">VS</p></div><p class="bb" style="margin:0;font-size:52px">${esc(p.teamB)}</p></div></div>
+  return `<div class="g full"><div class="pad"><div class="hd"><div class="l"${sec('title','Title')}>${tri()}<h1 class="bb" style="margin:0;font-size:104px">PREDICTIONS</h1></div>
+    <div${sec('matchup','Matchup')} style="display:flex;align-items:center;gap:20px;margin-left:auto"><p class="bb" style="margin:0;font-size:52px">${esc(p.teamA)}</p><div class="cB" style="transform:skewX(-16deg);padding:4px 16px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:36px">VS</p></div><p class="bb" style="margin:0;font-size:52px">${esc(p.teamB)}</p></div></div>
   <div style="flex:1;display:grid;grid-template-columns:repeat(${Math.max(H.length,1)},minmax(0,1fr));gap:28px">
     ${H.map((h, i) => `<div class="pn" style="border-top:8px solid ${cols[i]};padding:36px 40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center">
-      ${pic(h.photo, 190, 190, {radius: 'round'}) || `<div class="badge" style="width:190px;height:190px;border-radius:50%"><span class="bb" style="font-size:90px;color:#C8CBD2;padding-top:10px">${esc(initials(h.name))}</span></div>`}
-      <p class="bb fit" style="margin:0;font-size:46px">${esc(h.name)}</p><p class="lb" style="margin:0;font-size:18px">Picks</p>
-      <p class="bb fit" style="margin:0;font-size:96px">${esc(h.pick)}</p><p class="bb" style="margin:0;font-size:50px;padding:4px 24px;background:${cols[i]==='#A8ADB8'?'#26262A':cols[i]}">${esc(h.score)}</p></div>`).join('')}
+      ${(pic(h.photo, 190, 190, {radius: 'round'}) || `<div class="badge" style="width:190px;height:190px;border-radius:50%"><span class="bb" style="font-size:90px;color:#C8CBD2;padding-top:10px">${esc(initials(h.name))}</span></div>`).replace('<div ', `<div${sec('photos','Host photos')} `)}
+      <p class="bb fit"${sec('names','Host names')} style="margin:0;font-size:46px">${esc(h.name)}</p><p class="lb"${sec('pickslabel','Picks label')} style="margin:0;font-size:18px">Picks</p>
+      <p class="bb fit" style="margin:0;font-size:96px">${esc(h.pick)}</p><p class="bb"${sec('scores','Predicted scores')} style="margin:0;font-size:50px;padding:4px 24px;background:${cols[i]==='#A8ADB8'?'#26262A':cols[i]}">${esc(h.score)}</p></div>`).join('')}
   </div>
-  <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;align-items:stretch"><div class="cB" style="padding:14px 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:40px;letter-spacing:.04em">CONSENSUS</p></div>
-    <div style="flex:1;padding:14px 32px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px">${esc(p.consensus)}</p></div>${bug(52,24)}</div>
+  <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;align-items:stretch"><div class="cB"${sec('constag','Consensus label')} style="padding:14px 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:40px;letter-spacing:.04em">CONSENSUS</p></div>
+    <div style="flex:1;padding:14px 32px;display:flex;align-items:center"><p class="bb"${sec('cons','Consensus text')} style="margin:0;font-size:42px">${esc(p.consensus)}</p></div>${bug(52,24)}</div>
   </div></div>`; };
 
 R.predictions2 = () => { const p = D.pred2, M = D.picks.filter(m => String(m.teamA||m.teamB||'').trim()).slice(0, 8), n = Math.max(M.length, 1), two = n > 4, cols2 = two && !V_();
@@ -635,20 +646,20 @@ R.predictions2 = () => { const p = D.pred2, M = D.picks.filter(m => String(m.tea
     const tot = (a ?? 0) + (b ?? 0), aw = tot ? a / tot * 100 : 50, logo = two ? 64 : 84, name = two ? 46 : 60;
     const side = (t, l, right) => `<div style="display:flex;align-items:center;gap:16px;justify-content:${right?'flex-end':'flex-start'};flex-direction:${right?'row-reverse':'row'};min-width:0">
       ${badge(t, l, logo)}<p class="bb fit" style="margin:0;font-size:${name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t)}</p></div>`;
-    const bar = a === null ? '<div style="flex:1"></div>' : `<div style="flex:1;display:flex;height:${two?34:40}px;overflow:hidden">
+    const bar = a === null ? '<div style="flex:1"></div>' : `<div style="flex:1"><div${sec('poll','Poll results')} style="display:flex;height:${two?34:40}px;overflow:hidden">
       <div class="cR" style="width:${aw}%;display:flex;align-items:center;padding:0 12px;min-width:0"><span class="bb" style="font-size:${two?28:32}px;padding-top:3px">${aw >= 12 ? Math.round(a) + '%' : ''}</span></div>
-      <div class="cB" style="width:${100-aw}%;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;min-width:0"><span class="bb" style="font-size:${two?28:32}px;padding-top:3px">${100-aw >= 12 ? Math.round(b) + '%' : ''}</span></div></div>`;
+      <div class="cB" style="width:${100-aw}%;display:flex;align-items:center;justify-content:flex-end;padding:0 12px;min-width:0"><span class="bb" style="font-size:${two?28:32}px;padding-top:3px">${100-aw >= 12 ? Math.round(b) + '%' : ''}</span></div></div></div>`;
     return `<div class="pn" style="display:flex;flex-direction:column;justify-content:center;gap:${two?12:16}px;padding:${two?'16px 20px':'20px 28px'}">
       <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:18px">
         ${side(m.teamA, m.logoA, false)}
-        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="cB" style="transform:skewX(-16deg);padding:3px 14px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${two?28:34}px">VS</p></div>${m.info ? `<p class="lb" style="margin:0;font-size:15px;white-space:nowrap">${esc(m.info)}</p>` : ''}</div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div class="cB"${sec('vs','VS tags')} style="transform:skewX(-16deg);padding:3px 14px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${two?28:34}px">VS</p></div>${m.info ? `<p class="lb"${sec('info','Match info')} style="margin:0;font-size:15px;white-space:nowrap">${esc(m.info)}</p>` : ''}</div>
         ${side(m.teamB, m.logoB, true)}
-      </div><div style="display:flex;align-items:center;gap:14px"><div style="min-width:${sz}px">${chips(m.picksA, false)}</div>${bar}<div style="min-width:${sz}px;display:flex;justify-content:flex-end">${chips(m.picksB, true)}</div></div></div>`; };
+      </div><div style="display:flex;align-items:center;gap:14px"><div${sec('faces','Who picked which')} style="min-width:${sz}px">${chips(m.picksA, false)}</div>${bar}<div${sec('faces','Who picked which')} style="min-width:${sz}px;display:flex;justify-content:flex-end">${chips(m.picksB, true)}</div></div></div>`; };
   return `<div class="g full"><div class="pad">${head(p.title || 'PREDICTIONS', p.subtitle)}
   <div style="flex:1;display:grid;grid-template-columns:repeat(${cols2?2:1},minmax(0,1fr));grid-template-rows:repeat(${cols2?Math.ceil(n/2):n},minmax(0,${n===1?'260px':'1fr'}));align-content:center;gap:${two?'18px 24px':'18px'};min-height:0">
     ${M.map(card).join('')}</div>
-  <div class="pn" data-part="bar" data-pn="Poll bar" style="display:flex;align-items:stretch"><div class="cR" style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">POLL</p></div>
-    <div style="flex:1;padding:12px 28px;display:flex;align-items:center;gap:26px"><p class="bb" style="margin:0;font-size:38px">${esc(p.pollNote)}</p>
+  <div class="pn" data-part="bar" data-pn="Poll bar" style="display:flex;align-items:stretch"><div class="cR"${sec('polltag','Poll label')} style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">POLL</p></div>
+    <div style="flex:1;padding:12px 28px;display:flex;align-items:center;gap:26px"><p class="bb"${sec('pollnote','Poll text')} style="margin:0;font-size:38px">${esc(p.pollNote)}</p>
 </div>${bug(52,24)}</div>
   </div></div>`; };
 R.rr = () => { const filled = D.rr.filter(r => String(r.team||'').trim()), want = num(D.rrset.teams);
@@ -663,74 +674,76 @@ R.rr = () => { const filled = D.rr.filter(r => String(r.team||'').trim()), want 
   const st = v => { const k = String(v||'').trim().toLowerCase(); return k.startsWith('q') ? {c:'#006847', t:'Q'} : k.startsWith('e') ? {c:'#D52B1E', t:'E'} : k ? {c:'#0A3161', t:esc(String(v).trim().slice(0,3).toUpperCase())} : null; };
   const form = v => String(v||'').toUpperCase().replace(/[^WLD]/g,'').slice(-5).split('').map(c => `<i style="display:inline-block;width:${Math.round(rh*.36)}px;height:${Math.round(rh*.36)}px;margin-left:4px;background:${c==='W'?'#006847':c==='L'?'#D52B1E':'#6B6F78'};transform:skewX(-16deg)" title="${c}"></i>`).join('');
   const rd = v => { const x = num(v); return x === null ? esc(v) : (x > 0 ? '+' + x : String(x)); };
-  const th = (x, w, al='right') => `<th class="lb" style="width:${w}%;text-align:${al};font-size:${wide?16:14}px;height:${Math.round(rh*.8)}px">${esc(x)}</th>`;
+  const th = (x, w, al='right', k='') => `<th class="lb"${k} style="width:${w}%;text-align:${al};font-size:${wide?16:14}px;height:${Math.round(rh*.8)}px">${esc(x)}</th>`;
+  const C = {matches: sec('matches','Matches column'), maps: sec('maps','Maps column'), rd: sec('rd','RD column'), pts: sec('pts','Pts column'), form: sec('form','Form column'), status: sec('status','Q and E marks')};
   const table = g => { const R = by[g] || [];
-    return `<div style="display:flex;flex-direction:column;gap:10px;min-width:0">${g ? `<p class="bb" style="margin:0;font-size:${Math.min(44, rh*.8)}px;border-bottom:3px solid #0A3161;padding-bottom:6px">${esc(g)}</p>` : ''}
-    <table class="st"><thead><tr>${th('#', 6, 'left')}${th('Team', wide ? 34 : 38, 'left')}${th('Matches', 11)}${th('Maps', 11)}${th('RD', 9)}${th('Pts', 8)}${wide ? th('Form', 14) : ''}${th('', 5)}</tr></thead><tbody>
+    return `<div style="display:flex;flex-direction:column;gap:10px;min-width:0">${g ? `<p class="bb"${sec('groups','Group names')} style="margin:0;font-size:${Math.min(44, rh*.8)}px;border-bottom:3px solid #0A3161;padding-bottom:6px">${esc(g)}</p>` : ''}
+    <table class="st"><thead><tr>${th('#', 6, 'left')}${th('Team', wide ? 34 : 38, 'left')}${th('Matches', 11, 'right', C.matches)}${th('Maps', 11, 'right', C.maps)}${th('RD', 9, 'right', C.rd)}${th('Pts', 8, 'right', C.pts)}${wide ? th('Form', 14, 'right', C.form) : ''}${th('', 5, 'right', C.status)}</tr></thead><tbody>
     ${R.map(r => { const s = st(r.status), out = s && s.t === 'E';
       return `<tr style="height:${rh}px;${out ? 'opacity:.55' : ''}"><td class="bb" style="font-size:${Math.round(fs*1.05)}px;box-shadow:inset 6px 0 0 ${s ? s.c : 'transparent'}">${esc(r.rank)}</td>
       <th scope="row" style="text-align:left"><div style="display:flex;align-items:center;gap:${Math.round(rh*.25)}px;min-width:0">${badge(r.team, r.logo, Math.round(rh*.72))}<span class="bb" style="font-size:${Math.round(fs*1.08)}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.team)}</span></div></th>
-      <td class="bb" style="text-align:right;font-size:${fs}px">${esc(r.matches)}</td><td class="bb" style="text-align:right;font-size:${fs}px;color:#C8CBD2">${esc(r.maps)}</td>
-      <td class="bb" style="text-align:right;font-size:${fs}px;color:${(num(r.rd)||0) > 0 ? '#2FBF71' : (num(r.rd)||0) < 0 ? '#FF5A4E' : '#C8CBD2'}">${rd(r.rd)}</td>
-      <td class="bb" style="text-align:right;font-size:${Math.round(fs*1.1)}px">${esc(r.pts)}</td>${wide ? `<td style="text-align:right;white-space:nowrap">${form(r.form)}</td>` : ''}
-      <td style="text-align:right">${s ? `<span class="bb" style="display:inline-block;min-width:${Math.round(rh*.5)}px;text-align:center;font-size:${Math.round(fs*.7)}px;padding:3px 6px 1px;background:${s.c}">${s.t}</span>` : ''}</td></tr>`; }).join('')}
+      <td class="bb"${C.matches} style="text-align:right;font-size:${fs}px">${esc(r.matches)}</td><td class="bb"${C.maps} style="text-align:right;font-size:${fs}px;color:#C8CBD2">${esc(r.maps)}</td>
+      <td class="bb"${C.rd} style="text-align:right;font-size:${fs}px;color:${(num(r.rd)||0) > 0 ? '#2FBF71' : (num(r.rd)||0) < 0 ? '#FF5A4E' : '#C8CBD2'}">${rd(r.rd)}</td>
+      <td class="bb"${C.pts} style="text-align:right;font-size:${Math.round(fs*1.1)}px">${esc(r.pts)}</td>${wide ? `<td${C.form} style="text-align:right;white-space:nowrap">${form(r.form)}</td>` : ''}
+      <td${C.status} style="text-align:right">${s ? `<span class="bb" style="display:inline-block;min-width:${Math.round(rh*.5)}px;text-align:center;font-size:${Math.round(fs*.7)}px;padding:3px 6px 1px;background:${s.c}">${s.t}</span>` : ''}</td></tr>`; }).join('')}
     </tbody></table></div>`; };
   return `<div class="g full"><div class="pad">${head('STANDINGS', `${D.show.league} · ${D.show.week}`)}
   <div style="flex:1;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));gap:24px 40px;align-content:center;min-height:0">${G.map(table).join('')}</div>
-  <div class="pn" data-part="bar" data-pn="Legend bar" style="display:flex;align-items:stretch"><div class="cB" style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">ROUND ROBIN</p></div>
-    <div style="flex:1;padding:12px 28px;display:flex;align-items:center;gap:28px">
+  <div class="pn" data-part="bar" data-pn="Legend bar" style="display:flex;align-items:stretch"><div class="cB"${sec('rrtag','Round robin label')} style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">ROUND ROBIN</p></div>
+    <div style="flex:1;display:flex"><div${sec('legend','Legend')} style="padding:12px 28px;display:flex;align-items:center;gap:28px">
       <span style="display:flex;align-items:center;gap:10px"><span class="bb" style="font-size:24px;padding:3px 8px 1px;background:#006847">Q</span><span class="lb" style="font-size:16px;color:#C8CBD2">Qualified</span></span>
       <span style="display:flex;align-items:center;gap:10px"><span class="bb" style="font-size:24px;padding:3px 8px 1px;background:#D52B1E">E</span><span class="lb" style="font-size:16px;color:#C8CBD2">Eliminated</span></span>
-      <span class="lb" style="font-size:16px;color:#C8CBD2">RD = round difference</span></div>${bug(52,24)}</div>
+      <span class="lb" style="font-size:16px;color:#C8CBD2">RD = round difference</span></div></div>${bug(52,24)}</div>
   </div></div>`; };
 /* ---------- results board ---------- */
 const statusTag = (v, size) => { const k = String(v||'').trim(); if (!k) return ''; const live = /live/i.test(k);
-  return `<span class="lb" style="display:inline-flex;align-items:center;gap:8px;font-size:${size}px;color:#fff;padding:5px 10px 4px;background:${live ? '#D52B1E' : '#0A3161'}">${live ? '<i style="display:block;width:9px;height:9px;border-radius:50%;background:#fff"></i>' : ''}${esc(k)}</span>`; };
+  return `<span class="lb"${sec('status','Status tags')} style="display:inline-flex;align-items:center;gap:8px;font-size:${size}px;color:#fff;padding:5px 10px 4px;background:${live ? '#D52B1E' : '#0A3161'}">${live ? '<i style="display:block;width:9px;height:9px;border-radius:50%;background:#fff"></i>' : ''}${esc(k)}</span>`; };
 const resultCard = (m, S) => { const w = winner(m.scoreA, m.scoreB);
-  const row = (t, sc, won) => `<div style="display:flex;align-items:center;gap:${S.gap}px">${badge(t, '', S.logo)}<p class="bb fit" style="margin:0;flex:1;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${w && !won ? '#8C909A' : '#fff'}">${esc(t)}</p><p class="bb" style="margin:0;font-size:${S.score}px;color:${w && !won ? '#8C909A' : '#fff'}">${esc(sc === '' ? '–' : sc)}</p></div>`;
+  const row = (t, sc, won) => `<div style="display:flex;align-items:center;gap:${S.gap}px">${badge(t, '', S.logo)}<p class="bb fit" style="margin:0;flex:1;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${w && !won ? '#8C909A' : '#fff'}">${esc(t)}</p><p class="bb"${sec('scores','Scores')} style="margin:0;font-size:${S.score}px;color:${w && !won ? '#8C909A' : '#fff'}">${esc(sc === '' ? '–' : sc)}</p></div>`;
   return `<div class="pn" style="display:flex;flex-direction:column;gap:${S.gap}px;padding:${S.pad}px ${S.pad + 6}px;border-left:6px solid ${m.league && /cross/i.test(m.league) ? '#0A3161' : (/ten/i.test(m.league) ? '#006847' : '#D52B1E')}">
-    <div style="display:flex;align-items:center;gap:10px">${m.league ? `<span class="lb" style="font-size:${S.lbl}px">${esc(m.league)}</span>` : ''}<span style="flex:1"></span>${statusTag(m.status, S.lbl)}</div>
+    <div style="display:flex;align-items:center;gap:10px">${m.league ? `<span class="lb"${sec('league','League names')} style="font-size:${S.lbl}px">${esc(m.league)}</span>` : ''}<span style="flex:1"></span>${statusTag(m.status, S.lbl)}</div>
     ${row(m.teamA, m.scoreA, w === 1)}${row(m.teamB, m.scoreB, w === 2)}
-    ${m.detail ? `<p class="lb" style="margin:0;font-size:${S.lbl}px">${esc(m.detail)}</p>` : ''}</div>`; };
+    ${m.detail ? `<p class="lb"${sec('detail','Maps and details')} style="margin:0;font-size:${S.lbl}px">${esc(m.detail)}</p>` : ''}</div>`; };
 R.results = () => { const M = D.results.filter(m => String(m.teamA||m.teamB||'').trim()).slice(0, V_() ? 8 : 12), n = Math.max(M.length, 1), cols = V_() ? 1 : (n <= 4 ? 2 : 3), rows = Math.ceil(n / cols);
   const S = V_() ? (n <= 4 ? {logo: 84, name: 60, score: 70, gap: 12, pad: 24, lbl: 18} : n <= 6 ? {logo: 60, name: 46, score: 54, gap: 8, pad: 16, lbl: 15} : {logo: 46, name: 36, score: 42, gap: 6, pad: 12, lbl: 14}) : rows <= 2 ? {logo: 72, name: 50, score: 60, gap: 12, pad: 20, lbl: 16} : rows === 3 ? {logo: 54, name: 40, score: 46, gap: 8, pad: 14, lbl: 14} : {logo: 42, name: 32, score: 38, gap: 6, pad: 12, lbl: 13};
   return `<div class="g full"><div class="pad">${head('RESULTS', `${D.show.league} · ${D.show.week}`)}
   <div style="flex:1;display:grid;grid-template-columns:repeat(${cols},minmax(0,1fr));grid-auto-rows:min-content;align-content:center;gap:18px 22px;min-height:0">${M.map(m => resultCard(m, S)).join('')}</div>
-  <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div></div></div>`; };
+  <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24,1)}</div></div></div>`; };
 
 /* ---------- stat leaders ---------- */
 const leaderRows = () => D.leaders.filter(r => String(r.player||'').trim()).slice(0, 5);
 R.leaders = () => { const L = leaderRows(), top = L[0] || {player: 'PLAYER', team: '', value: '0', photo: ''}, rest = L.slice(1), s = D.leadset;
   const photo = v => pic(v.photo || playerPhoto(v.player), 0, 0, {radius: 0});
+  const shot = h => h.replace('<div ', `<div${sec('photos','Player photos')} `);
   const heroPic = pic(top.photo || playerPhoto(top.player), 420, 420, {radius: 12}) || `<div class="badge" style="width:420px;height:420px;border-radius:12px"><span class="bb" style="font-size:200px;color:#C8CBD2;padding-top:20px">${esc(initials(top.player))}</span></div>`;
   return `<div class="g full"><div class="pad">${head('STAT LEADERS', s.subtitle)}
   <div style="flex:1;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;min-height:0">
-    <div class="pn" style="border-top:8px solid #D52B1E;padding:36px 40px;display:flex;align-items:center;gap:36px">
-      ${heroPic}
+    <div class="pn"${sec('top','Number 1 panel')} style="border-top:8px solid #D52B1E;padding:36px 40px;display:flex;align-items:center;gap:36px">
+      ${shot(heroPic)}
       <div style="display:flex;flex-direction:column;gap:10px;min-width:0"><p class="lb" style="margin:0;font-size:20px">#1 · ${esc(s.stat)}</p>
         <p class="bb fit" style="margin:0;font-size:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(top.player)}</p>
-        <p class="lb" style="margin:0;font-size:20px;color:#C8CBD2">${esc(top.team)}</p>
+        <p class="lb"${sec('teams','Player teams')} style="margin:0;font-size:20px;color:#C8CBD2">${esc(top.team)}</p>
         <p class="bb" style="margin:8px 0 0;font-size:150px;color:#fff">${esc(top.value)}</p></div></div>
-    <div style="display:flex;flex-direction:column;gap:14px;justify-content:center">
+    <div${sec('rest','Places 2 to 5')} style="display:flex;flex-direction:column;gap:14px;justify-content:center">
       ${rest.map((r, i) => `<div class="pn" style="display:flex;align-items:center;gap:22px;padding:14px 26px;border-left:6px solid ${['#0A3161','#006847','#3A3A40','#3A3A40'][i]}">
         <p class="bb" style="margin:0;width:44px;font-size:52px;color:#A8ADB8">${i + 2}</p>
-        ${pic(r.photo || playerPhoto(r.player), 96, 96, {radius: 8}) || `<div class="badge" style="width:96px;height:96px;border-radius:8px"><span class="bb" style="font-size:44px;color:#C8CBD2;padding-top:6px">${esc(initials(r.player))}</span></div>`}
-        <div style="flex:1;min-width:0"><p class="bb fit" style="margin:0;font-size:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.player)}</p><p class="lb" style="margin:2px 0 0;font-size:16px">${esc(r.team)}</p></div>
+        ${shot(pic(r.photo || playerPhoto(r.player), 96, 96, {radius: 8}) || `<div class="badge" style="width:96px;height:96px;border-radius:8px"><span class="bb" style="font-size:44px;color:#C8CBD2;padding-top:6px">${esc(initials(r.player))}</span></div>`)}
+        <div style="flex:1;min-width:0"><p class="bb fit" style="margin:0;font-size:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.player)}</p><p class="lb"${sec('teams','Player teams')} style="margin:2px 0 0;font-size:16px">${esc(r.team)}</p></div>
         <p class="bb" style="margin:0;font-size:72px">${esc(r.value)}</p></div>`).join('')}
     </div></div>
-  <div class="pn" data-part="bar" data-pn="Stat bar" style="display:flex;align-items:stretch"><div class="cR" style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">${esc(s.stat)}</p></div><span style="flex:1"></span>${bug(52,24)}</div>
+  <div class="pn" data-part="bar" data-pn="Stat bar" style="display:flex;align-items:stretch"><div class="cR"${sec('stattag','Stat label')} style="padding:12px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:36px;letter-spacing:.04em">${esc(s.stat)}</p></div><span style="flex:1"></span>${bug(52,24)}</div>
   </div></div>`; };
 
 /* ---------- schedule ---------- */
 const schedGroups = () => { const out = [], by = {}; for (const r of D.sched){ if (!String(r.teamA||r.teamB||'').trim()) continue; const d = String(r.day||'').trim(); if (!by[d]){ by[d] = []; out.push([d, by[d]]); } by[d].push(r); } return out; };
-const schedRow = (r, S) => `<div class="pn" style="display:grid;grid-template-columns:${S.time}px minmax(0,1fr) auto minmax(0,1fr) ${S.side}px;align-items:center;gap:${S.gap}px;padding:${S.pad}px 22px">
-  <p class="bb" style="margin:0;font-size:${S.t}px">${esc(r.time)}</p>
+const schedRow = (r, S) => `<div class="pn" style="display:grid;grid-template-columns:${isOff('schedule.time') ? 0 : S.time}px minmax(0,1fr) auto minmax(0,1fr) ${isOff('schedule.league') && isOff('schedule.info') ? 0 : S.side}px;align-items:center;gap:${S.gap}px;padding:${S.pad}px 22px">
+  <div style="min-width:0"><p class="bb"${sec('time','Times')} style="margin:0;font-size:${S.t}px">${esc(r.time)}</p></div>
   <div style="display:flex;align-items:center;gap:14px;justify-content:flex-end;min-width:0"><p class="bb fit" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamA)}</p>${badge(r.teamA, '', S.logo)}</div>
   <div class="cB" style="transform:skewX(-16deg);padding:2px 12px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${Math.round(S.t * .75)}px">VS</p></div>
   <div style="display:flex;align-items:center;gap:14px;min-width:0">${badge(r.teamB, '', S.logo)}<p class="bb fit" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamB)}</p></div>
-  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0">${r.league ? `<span class="lb" style="font-size:${S.lbl}px;color:#fff">${esc(r.league)}</span>` : ''}${r.info ? `<span class="lb" style="font-size:${S.lbl}px">${esc(r.info)}</span>` : ''}</div></div>`;
+  <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:0">${r.league ? `<span class="lb"${sec('league','League names')} style="font-size:${S.lbl}px;color:#fff">${esc(r.league)}</span>` : ''}${r.info ? `<span class="lb"${sec('info','Match info')} style="font-size:${S.lbl}px">${esc(r.info)}</span>` : ''}</div></div>`;
 const schedRowV = (r, S) => `<div class="pn" style="display:flex;flex-direction:column;gap:${S.gap}px;padding:${S.pad}px 24px">
-  <div style="display:flex;align-items:center;gap:14px"><p class="bb" style="margin:0;font-size:${S.t}px">${esc(r.time)}</p><span style="flex:1"></span>${r.league ? `<span class="lb" style="font-size:${S.lbl}px;color:#fff">${esc(r.league)}</span>` : ''}${r.info ? `<span class="lb" style="font-size:${S.lbl}px">${esc(r.info)}</span>` : ''}</div>
+  <div style="display:flex;align-items:center;gap:14px"><p class="bb"${sec('time','Times')} style="margin:0;font-size:${S.t}px">${esc(r.time)}</p><span style="flex:1"></span>${r.league ? `<span class="lb"${sec('league','League names')} style="font-size:${S.lbl}px;color:#fff">${esc(r.league)}</span>` : ''}${r.info ? `<span class="lb"${sec('info','Match info')} style="font-size:${S.lbl}px">${esc(r.info)}</span>` : ''}</div>
   <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px">
     <div style="display:flex;align-items:center;gap:14px;min-width:0">${badge(r.teamA, '', S.logo)}<p class="bb fit" style="margin:0;font-size:${S.name}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.teamA)}</p></div>
     <div class="cB" style="transform:skewX(-16deg);padding:2px 12px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:${Math.round(S.t * .75)}px">VS</p></div>
@@ -739,33 +752,33 @@ R.schedule = () => { const G = schedGroups(), n = G.reduce((a, g) => a + g[1].le
   if (V_()){ const S = rowsTotal <= 5 ? {gap: 14, pad: 20, t: 46, name: 50, logo: 72, lbl: 17} : rowsTotal <= 8 ? {gap: 10, pad: 14, t: 38, name: 40, logo: 56, lbl: 15} : {gap: 6, pad: 10, t: 32, name: 34, logo: 44, lbl: 14};
     return `<div class="g full"><div class="pad">${head(D.schedset.title || 'UP NEXT', D.schedset.subtitle)}
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0">
-      ${G.slice(0, 4).map(([d, rows]) => `${d ? `<p class="bb" style="margin:8px 0 0;font-size:${S.t}px;border-bottom:3px solid #D52B1E;padding-bottom:4px;align-self:flex-start">${esc(d)}</p>` : ''}${rows.slice(0, 8).map(r => schedRowV(r, S)).join('')}`).join('')}</div>
-    <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div></div></div>`; }
+      ${G.slice(0, 4).map(([d, rows]) => `${d ? `<p class="bb"${sec('days','Day headings')} style="margin:8px 0 0;font-size:${S.t}px;border-bottom:3px solid #D52B1E;padding-bottom:4px;align-self:flex-start">${esc(d)}</p>` : ''}${rows.slice(0, 8).map(r => schedRowV(r, S)).join('')}`).join('')}</div>
+    <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24,1)}</div></div></div>`; }
   const S = rowsTotal <= 6 ? {time: 170, side: 300, gap: 18, pad: 16, t: 44, name: 52, logo: 64, lbl: 16} : rowsTotal <= 9 ? {time: 150, side: 280, gap: 16, pad: 10, t: 38, name: 42, logo: 50, lbl: 15} : {time: 130, side: 260, gap: 12, pad: 6, t: 32, name: 34, logo: 40, lbl: 14};
   return `<div class="g full"><div class="pad">${head(D.schedset.title || 'UP NEXT', D.schedset.subtitle)}
   <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-height:0">
-    ${G.slice(0, 6).map(([d, rows]) => `${d ? `<p class="bb" style="margin:8px 0 0;font-size:${S.t}px;border-bottom:3px solid #D52B1E;padding-bottom:4px;align-self:flex-start">${esc(d)}</p>` : ''}${rows.slice(0, 10).map(r => schedRow(r, S)).join('')}`).join('')}
+    ${G.slice(0, 6).map(([d, rows]) => `${d ? `<p class="bb"${sec('days','Day headings')} style="margin:8px 0 0;font-size:${S.t}px;border-bottom:3px solid #D52B1E;padding-bottom:4px;align-self:flex-start">${esc(d)}</p>` : ''}${rows.slice(0, 10).map(r => schedRow(r, S)).join('')}`).join('')}
   </div>
-  <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div></div></div>`; };
+  <div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24,1)}</div></div></div>`; };
 
 R.blank = () => `<div class="g"></div>`;
 const LT = (inner) => `<div class="g"><div class="sh ltw" style="position:absolute;left:96px;bottom:110px;display:flex;align-items:stretch">${inner}</div></div>`;
 const host = i => D.hosts[i] || D.hosts[0] || {name:'HOST',handle:'',pick:'',score:''};
-R['lt-host'] = (i) => { const h = host(i); return LT(`<div style="background:#111;display:flex;align-items:center;padding:0 16px 0 24px">${tri(64)}</div>${pic(h.photo, 106, 106, {radius: 0})}
-  <div class="cB" style="padding:12px 36px 12px 24px"><p class="bb" style="margin:0;font-size:58px">${esc(h.name)}</p><p class="lb" style="margin:4px 0 0;font-size:17px;color:#C8CBD2">Host${h.handle?' · '+esc(h.handle):''}</p></div>${bug(48,22)}`); };
+R['lt-host'] = (i) => { const h = host(i); return LT(`<div${sec('stripes','Stripes')} style="background:#111;display:flex;align-items:center;padding:0 16px 0 24px">${tri(64)}</div>${pic(h.photo, 106, 106, {radius: 0}).replace('<div ', `<div${sec('photo','Photo')} `)}
+  <div class="cB"${sec('name','Name box')} style="padding:12px 36px 12px 24px"><p class="bb" style="margin:0;font-size:58px">${esc(h.name)}</p><p class="lb"${sec('handle','Host and handle line')} style="margin:4px 0 0;font-size:17px;color:#C8CBD2">Host${h.handle?' · '+esc(h.handle):''}</p></div>${bug(48,22)}`); };
 R['lt-topic'] = () => `<div class="g"><div class="sh ltt" style="position:absolute;left:96px;right:96px;bottom:110px;display:flex;align-items:stretch;height:74px">
-  <div class="cR" style="padding:0 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px;letter-spacing:.03em">${esc(D.show.segment)}</p></div>
-  <div style="flex:1;background:#111;padding:0 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:44px">${esc(D.show.headline)}</p></div>${bug(48,22)}</div></div>`;
-R['lt-score'] = () => { const r = D.recap, w = winner(r.scoreA, r.scoreB); return LT(`<div style="background:#111;padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:46px;color:${w===2?'#8C909A':'#fff'}">${esc(r.teamA)}</p></div>
-  <div class="cB" style="padding:6px 26px;display:flex;align-items:center;gap:22px"><p class="bb" style="margin:0;font-size:60px">${esc(r.scoreA)}</p><p class="lb cR" style="margin:0;font-size:16px;color:#fff;padding:4px 10px">Final</p><p class="bb" style="margin:0;font-size:60px">${esc(r.scoreB)}</p></div>
-  <div style="background:#111;padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:46px;color:${w===1?'#8C909A':'#fff'}">${esc(r.teamB)}</p></div>
-  <div style="background:#1C1C1E;padding:10px 22px;display:flex;align-items:center"><p class="lb" style="margin:0;font-size:17px">${esc(D.show.league)}</p></div>`); };
-R['lt-stat'] = () => { const r = D.recap; return LT(`<div class="cG" style="padding:10px 26px;display:flex;flex-direction:column;justify-content:center"><p class="bb" style="margin:0;font-size:52px">${esc(r.potm)}</p><p class="lb" style="margin:2px 0 0;font-size:16px;color:#E3F2EC">${esc(r.potmTeam)}</p></div>
+  <div class="cR"${sec('segment','Segment label')} style="padding:0 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:42px;letter-spacing:.03em">${esc(D.show.segment)}</p></div>
+  <div${sec('headline','Headline')} style="flex:1;background:#111;padding:0 28px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:44px">${esc(D.show.headline)}</p></div>${bug(48,22)}</div></div>`;
+R['lt-score'] = () => { const r = D.recap, w = winner(r.scoreA, r.scoreB); return LT(`<div${sec('teama','Team A')} style="background:#111;padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:46px;color:${w===2?'#8C909A':'#fff'}">${esc(r.teamA)}</p></div>
+  <div class="cB"${sec('score','Score')} style="padding:6px 26px;display:flex;align-items:center;gap:22px"><p class="bb" style="margin:0;font-size:60px">${esc(r.scoreA)}</p><p class="lb cR"${sec('final','Final tag')} style="margin:0;font-size:16px;color:#fff;padding:4px 10px">Final</p><p class="bb" style="margin:0;font-size:60px">${esc(r.scoreB)}</p></div>
+  <div${sec('teamb','Team B')} style="background:#111;padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:46px;color:${w===1?'#8C909A':'#fff'}">${esc(r.teamB)}</p></div>
+  <div${sec('league','League')} style="background:#1C1C1E;padding:10px 22px;display:flex;align-items:center"><p class="lb" style="margin:0;font-size:17px">${esc(D.show.league)}</p></div>`); };
+R['lt-stat'] = () => { const r = D.recap; return LT(`<div class="cG"${sec('name','Player name box')} style="padding:10px 26px;display:flex;flex-direction:column;justify-content:center"><p class="bb" style="margin:0;font-size:52px">${esc(r.potm)}</p><p class="lb"${sec('team','Player team')} style="margin:2px 0 0;font-size:16px;color:#E3F2EC">${esc(r.potmTeam)}</p></div>
   <div style="background:#111;padding:10px 30px;display:flex;align-items:center;gap:40px">${stat('K / D / A', r.kda, 44)}${stat('ADR', r.adr, 44)}${stat('Multi-kills', r.multi, 44)}${stat('KAST', r.kast, 44)}</div>`); };
-R['lt-pick'] = (i) => { const h = host(i); return LT(`<div class="cB" style="padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:50px">${esc(h.name)}</p></div>
-  <div style="background:#111;padding:10px 26px;display:flex;align-items:center;gap:16px"><p class="lb" style="margin:0;font-size:18px">Picks</p><p class="bb" style="margin:0;font-size:52px">${esc(h.pick)}</p></div>
-  <div class="cR" style="padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:50px">${esc(h.score)}</p></div>`); };
-R.ticker = () => `<div class="g"><div class="tk" data-ticker><div class="lg"><span class="bb" style="font-size:40px;padding-top:3px"></span></div><div class="tb"><span class="lb" style="color:#fff;font-size:17px"></span><span class="lgn" aria-hidden="true"></span></div><div class="cr"><div class="trk"></div></div>${bug(50,26)}</div></div>`;
+R['lt-pick'] = (i) => { const h = host(i); return LT(`<div class="cB"${sec('name','Host name')} style="padding:10px 26px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:50px">${esc(h.name)}</p></div>
+  <div${sec('pick','Pick')} style="background:#111;padding:10px 26px;display:flex;align-items:center;gap:16px"><p class="lb" style="margin:0;font-size:18px">Picks</p><p class="bb" style="margin:0;font-size:52px">${esc(h.pick)}</p></div>
+  <div class="cR"${sec('score','Score')} style="padding:10px 24px;display:flex;align-items:center"><p class="bb" style="margin:0;font-size:50px">${esc(h.score)}</p></div>`); };
+R.ticker = () => `<div class="g"><div class="tk" data-ticker><div class="lg"${sec('league','League name')}><span class="bb" style="font-size:40px;padding-top:3px"></span></div><div class="tb"${sec('tab','Section name')}><span class="lb" style="color:#fff;font-size:17px"></span><span class="lgn"${sec('dots','League dots')} aria-hidden="true"></span></div><div class="cr"><div class="trk"></div></div>${bug(50,26)}</div></div>`;
 
 const VIEWS = [
   ['Segments', [['recap','Match Recap'],['highlight','Gameplay overlay'],['highlight2','Streamer credit'],['standings','Ten Mans Standings'],['rr','Round Robin Standings'],['bracket','Event Bracket'],['gtw','Game to Watch'],['predictions','Host Picks'],['predictions2','Pick\'em Board'],['results','Results Board'],['leaders','Stat Leaders'],['schedule','Schedule']]],
@@ -829,57 +842,58 @@ function startTicker(root){
 
 /* ---------- vertical (9:16) layouts for Shorts, TikTok and Reels ---------- */
 const RV = {};
-const vBug = () => `<div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24)}</div>`;
+const vBug = () => `<div class="pn" data-part="bar" data-pn="Logo bar" style="display:flex;align-items:stretch;justify-content:flex-end">${bug(52,24,1)}</div>`;
 RV.recap = () => { const r = D.recap, s = {league: r.league || D.show.league, week: r.week || D.show.week}, w = winner(r.scoreA, r.scoreB), nMaps = Math.max(0, Math.min(3, Math.round(num(r.maps) ?? 3)));
   const potmPic = pic(r.potmPhoto || playerPhoto(r.potm), 170, 170, {radius: 8});
   const team = side => { const A = side === 'A', won = w === (A ? 1 : 2), lost = w && !won;
     return `<div style="display:flex;align-items:center;gap:26px">${badge(r['team'+side], r['logo'+side], 150)}
-      <div style="flex:1;min-width:0">${won ? '<p class="lb cR" style="margin:0 0 6px;font-size:18px;color:#fff;padding:3px 10px;display:inline-block">Winner</p>' : ''}<p class="bb fit" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${lost ? '#8C909A' : '#fff'}">${esc(r['team'+side])}</p><p style="margin:0;font-size:24px;font-weight:500;color:#A8ADB8">${recLine(r['rec'+side])}</p></div>
+      <div style="flex:1;min-width:0">${won ? `<p class="lb cR"${sec('winner','Winner tag')} style="margin:0 0 6px;font-size:18px;color:#fff;padding:3px 10px;display:inline-block">Winner</p>` : ''}<p class="bb fit" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:${lost ? '#8C909A' : '#fff'}">${esc(r['team'+side])}</p><p${sec('rec','Records')} style="margin:0;font-size:24px;font-weight:500;color:#A8ADB8">${recLine(r['rec'+side])}</p></div>
       <p class="bb" style="margin:0;font-size:150px;color:${lost ? '#7C808A' : '#fff'}">${esc(r['score'+side])}</p></div>`; };
   return `<div class="g full"><div class="pad">${head('MATCH RECAP', `${s.league} · ${s.week}`)}
-  <div class="pn" style="display:flex;flex-direction:column;gap:22px;padding:34px 40px">${team('A')}
-    <div style="display:flex;align-items:center;gap:18px"><span style="flex:1;height:3px;background:#2A2A30"></span><div class="cB" style="transform:skewX(-16deg);padding:4px 22px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:34px;letter-spacing:.12em">FINAL</p></div><span style="flex:1;height:3px;background:#2A2A30"></span></div>
+  <div class="pn"${sec('main','Score panel')} style="display:flex;flex-direction:column;gap:22px;padding:34px 40px">${team('A')}
+    <div style="display:flex;align-items:center;gap:18px"><span style="flex:1;height:3px;background:#2A2A30"></span><div class="cB"${sec('final','FINAL tag')} style="transform:skewX(-16deg);padding:4px 22px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:34px;letter-spacing:.12em">FINAL</p></div><span style="flex:1;height:3px;background:#2A2A30"></span></div>
     ${team('B')}</div>
   <div data-part="maps" data-pn="Map scores" style="display:${nMaps ? 'flex' : 'none'};flex-direction:column;gap:12px">${[[1,'#D52B1E'],[2,'#0A3161'],[3,'#006847']].slice(0, nMaps).map(([i, c]) => `<div class="pn" style="border-left:6px solid ${c};padding:12px 26px;display:flex;justify-content:space-between;align-items:center"><p class="bb" style="margin:0;font-size:40px">${esc(r['map'+i])}</p><p class="bb" style="margin:0;font-size:46px">${esc(r['map'+i+'Score'])}</p></div>`).join('')}</div>
   <div class="pn" data-part="potm" data-pn="Player of the Match bar" style="flex:1;display:flex;flex-direction:column;min-height:0">
-    <div class="cR" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">PLAYER OF THE MATCH</p></div>
+    <div class="cR"${sec('potmtag','Player of the Match label')} style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">PLAYER OF THE MATCH</p></div>
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px 30px">
-      <div style="display:flex;align-items:center;gap:26px">${potmPic}<div style="min-width:0"><p class="bb fit" style="margin:0;font-size:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.potm)}</p><p class="lb" style="margin:6px 0 0;font-size:20px">${esc(r.potmTeam)}</p></div></div>
+      <div style="display:flex;align-items:center;gap:26px">${potmPic.replace('<div ', `<div${sec('potmpic','Player photo')} `)}<div style="min-width:0"><p class="bb fit" style="margin:0;font-size:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.potm)}</p><p class="lb"${sec('potmteam','Player team')} style="margin:6px 0 0;font-size:20px">${esc(r.potmTeam)}</p></div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px 30px">${stat('K / D / A', r.kda)}${stat('ADR', r.adr)}${stat('Multi-kills', r.multi)}${stat('KAST', r.kast)}</div></div></div>
   ${vBug()}</div></div>`; };
 RV.gtw = () => { const t = D.gtw;
   const side = (s, A) => `<div class="pn" style="flex:1;border-${A ? 'top' : 'bottom'}:8px solid ${A ? '#D52B1E' : '#006847'};padding:30px 40px;display:flex;align-items:center;gap:30px;min-height:0">
     ${badge(t['team'+s], t['logo'+s], 200)}<div style="min-width:0;display:flex;flex-direction:column;gap:12px"><p class="bb fit" style="margin:0;font-size:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t['team'+s])}</p>
-    <p style="margin:0;font-size:26px;font-weight:500;color:#A8ADB8">${recLine(t['rec'+s], t['seed'+s])}</p>
-    <p style="margin:0;font-size:24px;font-weight:600;background:#26262A;padding:10px 16px"><span class="lb" style="font-size:16px;margin-right:10px">Key stat</span>${esc(t['stat'+s])}</p></div></div>`;
+    <p${sec('rec','Records and seeds')} style="margin:0;font-size:26px;font-weight:500;color:#A8ADB8">${recLine(t['rec'+s], t['seed'+s])}</p>
+    <p${sec('key','Key stats')} style="margin:0;font-size:24px;font-weight:600;background:#26262A;padding:10px 16px"><span class="lb" style="font-size:16px;margin-right:10px">Key stat</span>${esc(t['stat'+s])}</p></div></div>`;
   return `<div class="g full"><div class="pad">${head('GAME TO WATCH', `${t.league || D.show.league} · ${t.week || D.show.week}`)}
   <div style="flex:1;position:relative;display:flex;flex-direction:column;gap:24px;min-height:0">${side('A', true)}${side('B', false)}
-    <div class="cB sh" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-16deg);padding:12px 40px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:100px">VS</p></div></div>
-  <div class="pn" data-part="bar" data-pn="Watch live bar" style="display:flex;flex-direction:column"><div class="cR" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">WATCH LIVE</p></div>
-    <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb" style="margin:0;font-size:44px">${esc(t.when)} · ${esc(t.where)}</p>${bug(46,20)}</div></div>
+    <div class="cB sh"${sec('vs','VS tag')} style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) skewX(-16deg);padding:12px 40px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:100px">VS</p></div></div>
+  <div class="pn" data-part="bar" data-pn="Watch live bar" style="display:flex;flex-direction:column"><div class="cR"${sec('watch','Watch live label')} style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">WATCH LIVE</p></div>
+    <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb"${sec('when','Day, time and place')} style="margin:0;font-size:44px">${esc(t.when)} · ${esc(t.where)}</p>${bug(46,20)}</div></div>
   </div></div>`; };
 RV.predictions = () => { const p = D.pred, H = D.hosts.slice(0, 4), cols = ['#D52B1E','#0A3161','#006847','#A8ADB8'], n = Math.max(H.length, 1), ph = n <= 2 ? 170 : 130;
   return `<div class="g full"><div class="pad">${headV('PREDICTIONS', '')}
-  <div style="display:flex;align-items:center;gap:20px"><p class="bb" style="margin:0;font-size:60px">${esc(p.teamA)}</p><div class="cB" style="transform:skewX(-16deg);padding:2px 14px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:38px">VS</p></div><p class="bb" style="margin:0;font-size:60px">${esc(p.teamB)}</p></div>
+  <div${sec('matchup','Matchup')} style="display:flex;align-items:center;gap:20px"><p class="bb" style="margin:0;font-size:60px">${esc(p.teamA)}</p><div class="cB" style="transform:skewX(-16deg);padding:2px 14px"><p class="bb" style="margin:0;transform:skewX(16deg);font-size:38px">VS</p></div><p class="bb" style="margin:0;font-size:60px">${esc(p.teamB)}</p></div>
   <div style="flex:1;display:grid;grid-template-rows:repeat(${n},minmax(0,1fr));gap:18px;min-height:0">
     ${H.map((h, i) => `<div class="pn" style="border-left:8px solid ${cols[i]};padding:20px 30px;display:flex;align-items:center;gap:28px;min-height:0">
-      ${pic(h.photo, ph, ph, {radius: 'round'}) || `<div class="badge" style="width:${ph}px;height:${ph}px;border-radius:50%;flex:none"><span class="bb" style="font-size:${ph * .45}px;color:#C8CBD2;padding-top:8px">${esc(initials(h.name))}</span></div>`}
-      <div style="flex:1;min-width:0"><p class="bb fit" style="margin:0;font-size:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.name)}</p><p class="lb" style="margin:4px 0 0;font-size:17px">Picks</p><p class="bb fit" style="margin:0;font-size:${n <= 2 ? 90 : 70}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.pick)}</p></div>
-      <p class="bb" style="margin:0;font-size:52px;padding:4px 20px;background:${cols[i] === '#A8ADB8' ? '#26262A' : cols[i]}">${esc(h.score)}</p></div>`).join('')}</div>
-  <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;flex-direction:column"><div class="cB" style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">CONSENSUS</p></div>
-    <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb" style="margin:0;font-size:46px">${esc(p.consensus)}</p>${bug(46,20)}</div></div>
+      ${(pic(h.photo, ph, ph, {radius: 'round'}) || `<div class="badge" style="width:${ph}px;height:${ph}px;border-radius:50%;flex:none"><span class="bb" style="font-size:${ph * .45}px;color:#C8CBD2;padding-top:8px">${esc(initials(h.name))}</span></div>`).replace('<div ', `<div${sec('photos','Host photos')} `)}
+      <div style="flex:1;min-width:0"><p class="bb fit"${sec('names','Host names')} style="margin:0;font-size:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.name)}</p><p class="lb"${sec('pickslabel','Picks label')} style="margin:4px 0 0;font-size:17px">Picks</p><p class="bb fit" style="margin:0;font-size:${n <= 2 ? 90 : 70}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(h.pick)}</p></div>
+      <p class="bb"${sec('scores','Predicted scores')} style="margin:0;font-size:52px;padding:4px 20px;background:${cols[i] === '#A8ADB8' ? '#26262A' : cols[i]}">${esc(h.score)}</p></div>`).join('')}</div>
+  <div class="pn" data-part="bar" data-pn="Consensus bar" style="display:flex;flex-direction:column"><div class="cB"${sec('constag','Consensus label')} style="padding:10px 26px"><p class="bb" style="margin:0;font-size:38px">CONSENSUS</p></div>
+    <div style="padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:20px"><p class="bb"${sec('cons','Consensus text')} style="margin:0;font-size:46px">${esc(p.consensus)}</p>${bug(46,20)}</div></div>
   </div></div>`; };
 RV.leaders = () => { const L = leaderRows(), top = L[0] || {player: 'PLAYER', team: '', value: '0', photo: ''}, rest = L.slice(1), s = D.leadset;
+  const shot = h => h.replace('<div ', `<div${sec('photos','Player photos')} `);
   const heroPic = pic(top.photo || playerPhoto(top.player), 300, 300, {radius: 12}) || `<div class="badge" style="width:300px;height:300px;border-radius:12px;flex:none"><span class="bb" style="font-size:140px;color:#C8CBD2;padding-top:14px">${esc(initials(top.player))}</span></div>`;
   return `<div class="g full"><div class="pad">${head('STAT LEADERS', s.subtitle)}
-  <div class="cR" style="padding:10px 26px;align-self:flex-start"><p class="bb" style="margin:0;font-size:44px;letter-spacing:.04em">${esc(s.stat)}</p></div>
-  <div class="pn" style="border-top:8px solid #D52B1E;padding:30px 34px;display:flex;align-items:center;gap:30px">${heroPic}
-    <div style="min-width:0;display:flex;flex-direction:column;gap:6px"><p class="lb" style="margin:0;font-size:20px">#1</p><p class="bb fit" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(top.player)}</p><p class="lb" style="margin:0;font-size:19px;color:#C8CBD2">${esc(top.team)}</p><p class="bb" style="margin:6px 0 0;font-size:130px">${esc(top.value)}</p></div></div>
-  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0">
+  <div class="cR"${sec('stattag','Stat label')} style="padding:10px 26px;align-self:flex-start"><p class="bb" style="margin:0;font-size:44px;letter-spacing:.04em">${esc(s.stat)}</p></div>
+  <div class="pn"${sec('top','Number 1 panel')} style="border-top:8px solid #D52B1E;padding:30px 34px;display:flex;align-items:center;gap:30px">${shot(heroPic)}
+    <div style="min-width:0;display:flex;flex-direction:column;gap:6px"><p class="lb" style="margin:0;font-size:20px">#1</p><p class="bb fit" style="margin:0;font-size:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(top.player)}</p><p class="lb"${sec('teams','Player teams')} style="margin:0;font-size:19px;color:#C8CBD2">${esc(top.team)}</p><p class="bb" style="margin:6px 0 0;font-size:130px">${esc(top.value)}</p></div></div>
+  <div${sec('rest','Places 2 to 5')} style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px;min-height:0">
     ${rest.map((r, i) => `<div class="pn" style="display:flex;align-items:center;gap:22px;padding:14px 26px;border-left:6px solid ${['#0A3161','#006847','#3A3A40','#3A3A40'][i]}">
       <p class="bb" style="margin:0;width:40px;font-size:50px;color:#A8ADB8">${i + 2}</p>
-      ${pic(r.photo || playerPhoto(r.player), 100, 100, {radius: 8}) || `<div class="badge" style="width:100px;height:100px;border-radius:8px;flex:none"><span class="bb" style="font-size:46px;color:#C8CBD2;padding-top:6px">${esc(initials(r.player))}</span></div>`}
-      <div style="flex:1;min-width:0"><p class="bb fit" style="margin:0;font-size:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.player)}</p><p class="lb" style="margin:2px 0 0;font-size:16px">${esc(r.team)}</p></div>
+      ${shot(pic(r.photo || playerPhoto(r.player), 100, 100, {radius: 8}) || `<div class="badge" style="width:100px;height:100px;border-radius:8px;flex:none"><span class="bb" style="font-size:46px;color:#C8CBD2;padding-top:6px">${esc(initials(r.player))}</span></div>`)}
+      <div style="flex:1;min-width:0"><p class="bb fit" style="margin:0;font-size:54px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(r.player)}</p><p class="lb"${sec('teams','Player teams')} style="margin:2px 0 0;font-size:16px">${esc(r.team)}</p></div>
       <p class="bb" style="margin:0;font-size:70px">${esc(r.value)}</p></div>`).join('')}</div>
   ${vBug()}</div></div>`; };
 for (const k of Object.keys(RV)){ const h = R[k]; R[k] = (...a) => V_() ? RV[k](...a) : h(...a); }
@@ -895,17 +909,20 @@ const posParam = () => Object.entries(DATA.layout || {}).filter(([, v]) => Strin
 function fitText(g){ for (const el of g.querySelectorAll('.fit')){ const base = +(el.dataset.fs ??= parseFloat(el.style.fontSize)); let z = base; el.style.fontSize = z + 'px';
   while (el.scrollWidth > el.clientWidth + 1 && z > base * .45) el.style.fontSize = (z = Math.max(base * .45, Math.min(z - 1, z * el.clientWidth / el.scrollWidth))) + 'px'; } }
 let fontReady = !document.fonts; const fontLoad = document.fonts ? document.fonts.load("40px 'Bebas Neue'").then(() => { fontReady = true; }, () => { fontReady = true; }) : null;
+/* switches off the sections hidden on the Layout tab */
+const cutSecs = (root, id) => { for (const el of root.querySelectorAll('[data-sec]')){ el.dataset.key = id + '.' + el.dataset.sec; if (isOff(el.dataset.key)) el.dataset.off = ''; } };
 function compose(box, view, i, n = 0, ov = []){
   D = resolve(n);
   const own = OVERLAYS.includes(view);
   box.innerHTML = own ? R.blank() : R[view](i);
   const g = box.firstElementChild; g.classList.toggle('v', V_()); let k = 0;
+  cutSecs(g, view);
   for (const el of g.querySelectorAll('[data-part]')){ const key = view + '.' + el.dataset.part, p = posOf(key), bt = getComputedStyle(el).transform;
     el.dataset.key = key; el.dataset.bt = bt === 'none' ? '' : bt;
-    if (p.hide) el.style.display = 'none'; else if (p.x || p.y) el.style.transform = `translate(${p.x}px,${p.y}px) ${el.dataset.bt}`; }
+    if (p.hide) el.dataset.off = ''; else if (p.x || p.y) el.style.transform = `translate(${p.x}px,${p.y}px) ${el.dataset.bt}`; }
   const list = own ? [{id: view, i}, ...ov.filter(o => o.id !== view)] : ov.filter(o => o.id !== view);
   for (const o of list){ if (!R[o.id]) continue;
-    const tmp = document.createElement('div'); tmp.innerHTML = R[o.id](o.i || 0); const og = tmp.firstElementChild;
+    const tmp = document.createElement('div'); tmp.innerHTML = R[o.id](o.i || 0); const og = tmp.firstElementChild; cutSecs(og, o.id);
     const p = posOf(o.id), dy = o.id === 'ticker' ? 0 : -k * 150; if (o.id !== 'ticker') k++;
     og.dataset.ov = o.id; og.dataset.k = dy; og.style.transform = `translate(${p.x}px,${p.y + dy}px)`;
     og.style.zIndex = 5; og.classList.toggle('v', V_()); g.appendChild(og); }
@@ -1115,11 +1132,13 @@ if (P.has('program')){
     cur = draw($('stage'), view, idx, $('stagebox'), cIdx(), ovFor());
     $('ovs').innerHTML = OVERLAYS.filter(id => id !== view && (used(id) || ovFor().some(o => o.id === id))).map(id => { const on = ovFor().find(o => o.id === id);
       return `<span class="chip" data-on="${!!on}"><button type="button" data-ov="${id}" aria-pressed="${!!on}">${on ? '✓ ' : '+ '}${esc(NAMES[id])}</button>${on && INDEXED.has(id) ? `<select data-ovi="${id}" aria-label="Host for ${esc(NAMES[id])}">${DATA.hosts.map((h, i) => `<option value="${i}" ${i === on.i ? 'selected' : ''}>${esc(h.name || 'Host ' + (i+1))}</option>`).join('')}</select>` : ''}</span>`; }).join('')
-      + `<span class="grow"></span><button type="button" id="posreset">Reset this screen</button><button type="button" id="poscopy">Copy positions for Sheet</button>`;
-    const pts = [...new Map([...cur.g.querySelectorAll(':scope > * [data-part], :scope > [data-part], [data-part]')].map(el => [el.dataset.key, el])).values()];
-    $('partrow').hidden = !tools || !pts.length;
-    $('parts').innerHTML = pts.map(el => { const on = el.style.display !== 'none'; return `<span class="chip" data-on="${on}"><button type="button" data-pt="${el.dataset.key}" aria-pressed="${on}">${on ? '✓ ' : '+ '}${esc(el.dataset.pn)}</button></span>`; }).join('')
-      + `<span class="grow"></span><span class="hint">Click to hide or show. Drag on the preview to move.</span>`;
+      + `<span class="grow"></span><button type="button" id="posreset">Reset this screen</button>`;
+    const groups = [[null, cur.g], ...[...cur.g.querySelectorAll(':scope > [data-ov]')].map(og => [og.dataset.ov, og])].map(([id, root]) => [id, [...new Map([...root.querySelectorAll('[data-part],[data-sec]')]
+      .filter(el => (id || !el.closest('[data-ov]')) && !el.parentElement.closest('[data-off]') && ('off' in el.dataset || getComputedStyle(el).display !== 'none') && (id === 'ticker' || el.textContent.trim() || el.querySelector('img,i'))).map(el => [el.dataset.key, el])).values()]]).filter(x => x[1].length);
+    const isShown = el => !('off' in el.dataset);
+    $('partrow').hidden = !groups.length;
+    $('parts').innerHTML = groups.map(([id, els]) => (id && id !== view ? `<span class="lbl">${esc(NAMES[id])}</span>` : '') + els.map(el => { const on = isShown(el); return `<span class="chip" data-on="${on}"><button type="button" data-pt="${el.dataset.key}" aria-pressed="${on}">${on ? '✓ ' : '+ '}${esc(el.dataset.pn || el.dataset.sn)}</button></span>`; }).join('')).join('')
+      + `<span class="grow"></span>${groups.some(x => !x[1].every(isShown)) ? '<button type="button" id="ptall">Put all back</button>' : ''}<button type="button" id="poscopy">Copy positions for Sheet</button>`;
     $('obslink').value = obsUrl();
     if (rebuildForms) editors();
     if (selFor !== view + FMT){ selFor = view + FMT; SEL.clear(); } paintSel();
@@ -1149,7 +1168,7 @@ if (P.has('program')){
   const SEL = new Set(), past = [], future = [];
   const pieces = () => { if (!cur) return []; const out = [];
     for (const og of cur.g.querySelectorAll(':scope > [data-ov]')) out.push({key: og.dataset.ov, name: NAMES[og.dataset.ov], el: og, box: og.firstElementChild, f: 1, tf: (x, y) => `translate(${x}px,${y + (+og.dataset.k || 0)}px)`});
-    for (const el of cur.g.querySelectorAll('[data-part]')){ if (el.style.display === 'none') continue; const pad = el.closest('.pad'), t = pad && getComputedStyle(pad).transform;
+    for (const el of cur.g.querySelectorAll('[data-part]')){ if ('off' in el.dataset || el.style.display === 'none') continue; const pad = el.closest('.pad'), t = pad && getComputedStyle(pad).transform;
       out.push({key: el.dataset.key, name: el.dataset.pn, el, box: el, f: t && t !== 'none' ? new DOMMatrix(t).a : 1, tf: (x, y) => `translate(${x}px,${y}px) ${el.dataset.bt || ''}`}); }
     return out.filter(p => p.box && p.box.getBoundingClientRect().width); };
   const gScale = () => cur.g.getBoundingClientRect().width / dims()[0];
@@ -1174,7 +1193,10 @@ if (P.has('program')){
   const undo = () => step(past, future, 'Last move undone.'), redo = () => step(future, past, 'Move put back.');
   /* kept moves win until that cell on the Layout tab changes */
   const keepPos = N => { const L = readLS(LPOS), M = readLS(LMOV); rawLay = {...N.layout};
-    for (const k in N.layout){ const v = String(N.layout[k] || ''); if (M[k] && M[k].was === v) N.layout[k] = M[k].v; else if (!v.trim() && L[k]) N.layout[k] = L[k]; } return N; };
+    for (const k of new Set([...Object.keys(N.layout), ...Object.keys(L), ...Object.keys(M)])){ const v = String(N.layout[k] || ''); if (M[k] && M[k].was === v) N.layout[k] = M[k].v; else if (!v.trim() && L[k]) N.layout[k] = L[k]; } return N; };
+  /* the Layout tab from cell B2 down, then one last cell for the sections that are switched off */
+  const layoutText = () => { const rows = SCHEMA.fields.layout.rows.map(r => r[0]), off = Object.keys(DATA.layout).filter(k => !rows.includes(k) && parseXY(DATA.layout[k]).hide).sort();
+    return [...rows.map(k => DATA.layout[k] || ''), 'Removed: ' + (off.join(', ') || 'none')].join('\n'); };
   const lim = (v, m) => Math.max(-m, Math.min(m, v));
   const spot = (p, x, y) => fmtXY({...posOf(p.key), x: lim(x, dims()[0]), y: lim(y, dims()[1])});
   const movedNote = list => setStatus(`${list.length === 1 ? list[0].name : list.length + ' pieces'} moved. ${list.some(p => !p.key.includes('.')) ? 'Lower thirds sit in the same spot on every screen. ' : ''}For OBS, press Copy positions for Sheet and paste into the Layout tab, cell B2.`, 'ok');
@@ -1214,8 +1236,15 @@ if (P.has('program')){
       return [p.key + '_' + FMT, spot(p, q.x + dx / p.f, q.y + dy / p.f)]; })));
     if (ok){ refresh(false); movedNote(list); } });
   addEventListener('resize', () => requestAnimationFrame(paintSel)); document.fonts?.ready.then(() => paintSel());
-  $('parts').addEventListener('click', e => { const b = e.target.closest('[data-pt]'); if (!b) return; const k = b.dataset.pt + '_' + FMT, p = parseXY(DATA.layout[k]);
-    p.hide = !p.hide; change({[k]: fmtXY(p)}); refresh(false); });
+  $('parts').addEventListener('click', async e => {
+    if (e.target.closest('#poscopy')){ const txt = layoutText();
+      try { await navigator.clipboard.writeText(txt); setStatus('Positions and removed sections copied. In the Sheet, click cell B2 on the Layout tab and paste.', 'ok'); }
+      catch(err){ $('obslink').hidden = false; $('obslink').value = txt.replace(/\n/g, ' / '); setStatus('Could not copy. Type the positions into the Layout tab by hand.', 'err'); } return; }
+    const all = e.target.closest('#ptall'), b = e.target.closest('[data-pt]'); if (!all && !b) return; const vals = {};
+    for (const x of all ? $('parts').querySelectorAll('[data-pt][aria-pressed=false]') : [b]){ const p = posOf(x.dataset.pt); p.hide = !p.hide; vals[x.dataset.pt + '_' + FMT] = fmtXY(p); }
+    const key = b?.dataset.pt, name = b?.textContent.slice(2), was = b?.getAttribute('aria-pressed') === 'true'; change(vals); refresh(false);
+    if (key) $('parts').querySelector(`[data-pt="${key}"]`)?.focus({preventScroll: true});
+    setStatus(`${all ? 'Every section is back' : name + (was ? ' removed' : ' is back')}. For OBS, press Copy positions for Sheet and paste into the Layout tab, cell B2.`, 'ok'); });
   /* pictures picked in the kit stay when the Sheet reloads, until that cell in the Sheet changes. Remembered by team or person, not by row. */
   const LPIC = 'na-report-pics-v1';
   const loadPics = () => { try { return JSON.parse(localStorage.getItem(LPIC)) || {}; } catch(e){ return {}; } };
@@ -1229,10 +1258,8 @@ if (P.has('program')){
   $('ovs').addEventListener('click', async e => {
     if (e.target.closest('#posreset')){ const ids = [...new Set([view, ...ovFor().map(o => o.id)])].filter(id => OVERLAYS.includes(id));
       const vals = {}; ids.forEach(id => { vals[id + '_' + FMT] = ''; });
-      for (const k in DATA.layout) if (k.startsWith(view + '.') && k.endsWith('_' + FMT)) vals[k] = ''; change(vals); refresh(false); setStatus('Everything on this screen is back in its normal spot and showing. If the Layout tab has entries for them, clear those cells too.', 'ok'); }
-    if (e.target.closest('#poscopy')){ const txt = SCHEMA.fields.layout.rows.map(r => DATA.layout[r[0]] || '').join('\n');
-      try { await navigator.clipboard.writeText(txt); setStatus('Positions copied. In the Sheet, click cell B2 on the Layout tab and paste.', 'ok'); }
-      catch(err){ $('obslink').hidden = false; $('obslink').value = txt.replace(/\n/g, ' / '); setStatus('Could not copy. Type the positions into the Layout tab by hand.', 'err'); } } });
+      for (const k in DATA.layout) if ([view, ...ids].some(id => k.startsWith(id + '.')) && k.endsWith('_' + FMT)) vals[k] = ''; change(vals); refresh(false); setStatus('Everything on this screen is back in its normal spot and showing. If the Layout tab has entries for them, clear those cells too.', 'ok'); }
+  });
 
   $('sheet').value = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : '';
   const syncOpen = () => { $('openSheet').href = sheetId ? `https://docs.google.com/spreadsheets/d/${sheetId}/edit` : 'https://sheets.google.com'; };
@@ -1290,7 +1317,8 @@ if (P.has('program')){
   async function renderPng(v, i, n, ov){
     const [W, H] = dims(), host = document.createElement('div'); host.style.cssText = `position:fixed;left:-20000px;top:0;width:${W}px;height:${H}px`;
     document.body.appendChild(host); compose(host, v, i, n, ov);
-    if (host.querySelector('[data-ticker]')){ startTicker(host); await new Promise(r => setTimeout(r, 60)); cancelAnimationFrame(tk?.raf); tk = null;
+    if (host.querySelector('[data-ticker]')){ host.querySelector('.tk .lg').style.transition = 'none'; startTicker(host);   // or the league colour is caught halfway through its fade
+      await new Promise(r => setTimeout(r, 60)); cancelAnimationFrame(tk?.raf); tk = null;
       const trk = host.querySelector('.trk'); if (trk) trk.style.transform = 'translateX(40px)'; }
     // put files from the images folder inside the PNG; one that can't be read (not there, or the kit was opened as a file) leaves its frame empty
     const missing = [];
@@ -1344,7 +1372,7 @@ if (P.has('program')){
       const {el, lg, cr, trk} = st, tb = el.querySelector('.tb'), bugEl = el.querySelector('.bug'), BH = el.offsetHeight;
       const still = document.createElement('style'); still.textContent = '.tkrec *{transition:none!important;animation:none!important}'; host.appendChild(still); el.classList.add('tkrec');
       const fontEmbedCSS = await htmlToImage.getFontEmbedCSS(el);
-      const shot = (node, w, h, style = {}) => htmlToImage.toCanvas(node, {width: w, height: h, pixelRatio: 1, fontEmbedCSS, style: {position: 'static', margin: '0', ...style}});
+      const shot = async (node, w, h, style = {}) => !w || !node.offsetWidth ? Object.assign(document.createElement('canvas'), {width: 1, height: 1}) : htmlToImage.toCanvas(node, {width: w, height: h, pixelRatio: 1, fontEmbedCSS, style: {position: 'static', margin: '0', ...style}});
       const box = n => ({x: n.offsetLeft, w: n.offsetWidth});
       const dots = !!st.groups.find(g => g.items.some(r => /^live$/i.test(String(r.tag || '').trim()))), scenes = [];
       for (const [i, g] of st.groups.entries()){ say(`Drawing ${i + 1} of ${st.groups.length}: ${g.league}…`); st.show(g);
@@ -1371,8 +1399,8 @@ if (P.has('program')){
         const m = q.createLinearGradient(0, 0, C.w, 0); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(40 / C.w, '#000'); m.addColorStop(1 - 30 / C.w, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
         q.globalCompositeOperation = 'destination-in'; q.fillStyle = m; q.fillRect(0, 0, W, BH);
         c.drawImage(side, 0, 0, C.w, BH, C.x, 0, C.w, BH);
-        const shape = (b, cut, fill, draw) => { c.save(); c.beginPath(); c.moveTo(b.x + cut, 0); c.lineTo(b.x + b.w, 0); c.lineTo(b.x + b.w - 16, BH); c.lineTo(b.x, BH); c.closePath(); c.fillStyle = fill; c.fill(); c.clip(); c.globalAlpha = alpha; draw(); c.restore(); };
-        shape(T, 16, '#1C1C1E', () => { c.drawImage(S.name, T.x, dy * S.rise[1]); c.drawImage(S.marks, T.x, dy * S.rise[2]); });
+        const shape = (b, cut, fill, draw) => { if (!b.w) return; c.save(); c.beginPath(); c.moveTo(b.x + cut, 0); c.lineTo(b.x + b.w, 0); c.lineTo(b.x + b.w - 16, BH); c.lineTo(b.x, BH); c.closePath(); c.fillStyle = fill; c.fill(); c.clip(); c.globalAlpha = alpha; draw(); c.restore(); };
+        shape(T, L.w ? 16 : 0, '#1C1C1E', () => { c.drawImage(S.name, T.x, dy * S.rise[1]); c.drawImage(S.marks, T.x, dy * S.rise[2]); });
         shape(L, 0, `rgb(${S.rgb.map((v, i) => Math.round(from[i] + (v - from[i]) * mix)).join()})`, () => c.drawImage(S.lg, L.x, dy * S.rise[0]));
         c.drawImage(bugPic, B.x, 0); };
       const total = scenes.reduce((a, x) => a + x.dur + OUT + IN, 0), frames = Math.round(total * FPS);

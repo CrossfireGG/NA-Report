@@ -232,10 +232,10 @@ To move or hide things, click a graphic in the kit and press **Move things** abo
 - **Moving:** drag any selected piece and they all move together. They snap to a grid; hold **Shift** while dragging for no snap. The arrow keys move them 1 pixel, or 10 with **Shift**. A lower third sits in the same spot on every screen.
 - **Lining up:** use **Left**, **Center**, **Right**, **Top** and **Bottom** under the preview. One piece lines up with the screen; several line up with each other.
 - **Made a mistake?** Press **Undo** or **Ctrl + Z**.
-- **Built-in parts:** pieces like the Player of the Match bar or the score bug can be dragged too. Click their name under **Built-in parts of this graphic** to hide or show them.
+- **Removing a section:** under every graphic, **Sections on this graphic** lists its pieces, like **NA Report logo**, **Title** or **Team logos**. Click one to remove it, and click it again to bring it back. **Put all back** restores everything. You don't need **Move things** for this. Lower thirds and the ticker have their own lists, and a change to one of them shows on every screen.
 - **TV and vertical are separate:** moving or hiding something in 16:9 doesn't change it in 9:16.
-- **Make it stick for OBS:** press **Copy positions for Sheet**, then click cell **B2** on the **Layout** tab and paste. Do this every time you move or hide something.
-- **Reset this screen** puts everything back in the kit. If you already pasted positions into the **Layout** tab, clear the cells for those pieces too, or they'll move again.
+- **Make it stick for OBS:** press **Copy positions for Sheet**, then click cell **B2** on the **Layout** tab and paste. Do this every time you move, remove or bring back something. Removed sections go in the last cell, as a line starting with **Removed:**.
+- **Reset this screen** puts everything back in the kit. If you already pasted positions into the **Layout** tab, press **Copy positions for Sheet** and paste again, or OBS will keep the old ones.
 
 ---
 
