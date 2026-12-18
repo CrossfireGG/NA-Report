@@ -14,6 +14,10 @@ if "[hidden]{display:none!important}" not in s:
 js = lambda f: open(os.path.join(HERE, f), encoding="utf-8").read()
 s = s.replace("/*__BRACKET_CORE__*/", js("bracket_core.js")).replace("/*__BRACKET_VIEW__*/", js("bracket_view.js"))
 s = s.replace("__SCHEMA__", schema_json()).replace("__SHEET__", "1bo8C4uiZdS1gwt7K56No2wsklTcpiKLMcvrP6KkiqQo")
+import base64
+s = s.replace("<!--__TOPPLAYS__-->", js("topplays.html"))
+for k, f, mime in (("__HOME_NA__", "home-na-report.png", "image/png"), ("__HOME_TWO__", "home-top-plays.png", "image/png"), ("__HOP_OUT__", "hop-out.wav", "audio/wav"), ("__HOP_IN__", "hop-in.wav", "audio/wav")):
+    s = s.replace(k, "data:" + mime + ";base64," + base64.b64encode(open(os.path.join(HERE, f), "rb").read()).decode())
 assert "__" + "SCHEMA" not in s
 open(os.path.join(HERE, "..", "index.html"), "w", encoding="utf-8", newline="\n").write(s)
 print("built", len(s))

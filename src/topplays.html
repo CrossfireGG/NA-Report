@@ -1,0 +1,767 @@
+<style>
+/* Crossfire Top Plays */
+#tp{min-height:100%;display:flex;flex-direction:column}
+.tpbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:10px 18px;background:#111113;border-bottom:1px solid #222226;position:sticky;top:0;z-index:20}
+.tpbar .tplogo{height:40px;width:auto;display:block}
+.tpgrow{flex:1}
+.tpseg{display:inline-flex;border:1px solid #3A3A40;border-radius:8px;overflow:hidden}.tpseg button{border:0;border-radius:0;margin:0}.tpseg button[aria-pressed=true]{background:#0A3161;color:#fff}
+.tpgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);gap:18px;padding:18px;align-items:start}
+@media (max-width:1000px){.tpgrid{grid-template-columns:minmax(0,1fr)}}
+.tpleft{display:flex;flex-direction:column;gap:12px;position:sticky;top:78px}
+@media (max-width:1000px){.tpleft{position:static}}
+.tpstage{background:#000;border:1px solid #25252B;border-radius:10px;overflow:hidden;display:flex;justify-content:center}
+.tpstage canvas{display:block;width:100%;height:auto}
+.tpstage.tpv canvas{width:auto;height:62vh;max-width:100%}
+.tptrans{display:flex;align-items:center;gap:10px}
+.tptrans button{min-width:84px}
+.tptrans input{flex:1;padding:0;border:0;background:none;min-height:24px}
+.tptime{font-variant-numeric:tabular-nums;font-size:13px;color:#C8CBD2;white-space:nowrap}
+.tpmsg{margin:0;font-size:13px;min-height:19px;color:#C8CBD2}.tpmsg.err{color:#FF8A80}.tpmsg.ok{color:#6FD08C}
+.tpbox{background:#131316;border:1px solid #24242A;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.tpbox h2{margin:0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8D919B;font-weight:600}
+.tprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tprow > label, .tprow > .tplab{font-size:13px;color:#C8CBD2;display:flex;align-items:center;gap:8px}
+.tprow select{width:auto}
+.tprow input[type=checkbox]{width:auto;min-height:auto}
+.tprow input[type=range]{width:140px;padding:0;border:0;background:none;min-height:24px}
+.tpnote{font-size:12px;color:#8D919B;margin:0}
+.tphead{display:flex;align-items:center;gap:10px}.tphead h2{margin:0;font:400 30px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.04em;color:#fff}
+.tpdrop{border:2px dashed #34343A;border-radius:12px;padding:34px 16px;text-align:center;color:#8D919B}
+.tpright{display:flex;flex-direction:column;gap:12px}
+.tpright.tpover .tpdrop,.tpright.tpover .tplist{outline:2px solid #5B8CFF;outline-offset:2px}
+.tplist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.tpclip{background:#131316;border:1px solid #24242A;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.tpclip.tpon{border-color:#D52B1E}
+.tpc1{display:flex;align-items:center;gap:10px}.tpbody{display:flex;flex-direction:column;gap:10px}.tpfold{width:32px;padding:4px 0!important;font-size:16px!important;flex:none}.tpfile b{color:#E8E9EC;font-weight:600}
+.tpnum{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:8px;background:#fff;color:#0B0B0C;border:0;font:italic 900 26px/1 Inter,system-ui,sans-serif}
+.tpnum:hover{background:#E8E9EC}
+.tpfile{font-size:12px;color:#8D919B;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.tpc1 button.tpsm,.tpc3 button.tpsm{min-height:32px;padding:4px 10px;font-size:13px}
+.tpc2{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.tpc2 label{display:flex;flex-direction:column;gap:4px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8D919B}
+.tpc2 label.tpchk{flex-direction:row;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:13px;color:#C8CBD2;min-height:38px}
+.tpc2 label.tpchk input{width:auto;min-height:auto}
+.tptrim{position:relative;height:30px}
+.tptrim .tptrk{position:absolute;left:0;right:0;top:11px;height:8px;background:#2A2A31;border-radius:4px}
+.tptrim .tpsel{position:absolute;top:11px;height:8px;background:#D52B1E;border-radius:4px}
+.tptrim input{position:absolute;left:0;top:0;width:100%;height:30px;margin:0;padding:0;border:0;background:none;min-height:0;pointer-events:none;-webkit-appearance:none;appearance:none}
+.tptrim input::-webkit-slider-runnable-track{background:none;height:30px}
+.tptrim input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:14px;height:30px;border-radius:4px;background:#fff;border:2px solid #D52B1E;cursor:ew-resize}
+.tptrim input::-moz-range-track{background:none}
+.tptrim input::-moz-range-thumb{pointer-events:auto;width:10px;height:26px;border-radius:4px;background:#fff;border:2px solid #D52B1E;cursor:ew-resize}
+.tptrim input:focus-visible{outline:none}.tptrim input:focus-visible::-webkit-slider-thumb{outline:2px solid #5B8CFF;outline-offset:2px}
+.tptagbar .tpsel{background:#E8E9EC}.tptagbar input::-webkit-slider-thumb{border-color:#E8E9EC;background:#0A3161}
+.tptimes{display:flex;justify-content:space-between;font-size:12px;color:#C8CBD2;font-variant-numeric:tabular-nums}
+.tpc3{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tpc3 .tplab{font-size:13px;color:#C8CBD2;display:flex;align-items:center;gap:8px}
+.tpc3 input[type=range]{width:120px;padding:0;border:0;background:none;min-height:24px}
+.tpcrop{width:96px;height:96px;flex:none;border-radius:6px;border:1px solid #34343A;cursor:grab;touch-action:none;background:#26262c}.tpcrop:focus-visible{outline:2px solid #5B8CFF;outline-offset:2px}.tpcroprow{align-items:flex-start;flex-wrap:nowrap}.tpcropside{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.tpcropside .tpnote{flex-basis:100%}
+.tpc3 select{width:auto}.tpc3 .tpfile{flex:0 1 auto;max-width:170px}
+.tpc3 button[aria-pressed=true]{background:#0A3161;border-color:#0A3161;color:#fff}
+.tpvhead{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8D919B;height:34px}
+.tpvhead [data-o=pt]{letter-spacing:0;text-transform:none;font-size:12px;color:#C8CBD2;font-variant-numeric:tabular-nums}
+.tpvol{position:relative;height:60px;margin:6px 7px 8px;background:#1B1B20;border:1px solid #2A2A31;border-radius:6px;cursor:crosshair;touch-action:none}
+.tpvol svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.tpvline{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}.tpvfill{fill:rgba(213,43,30,.35);stroke:none}
+.tpvcut{position:absolute;top:0;bottom:0;background:rgba(11,11,12,.72);pointer-events:none}.tpvcut.tpvl{left:0;border-radius:5px 0 0 5px}.tpvcut.tpvr{right:0;border-radius:0 5px 5px 0}
+#tp button.tpvpt{position:absolute;width:16px;height:16px;min-height:0;padding:0;border-radius:50%;background:#fff;border:3px solid #D52B1E;transform:translate(-50%,-50%);cursor:grab;touch-action:none}
+#tp button:disabled{opacity:.45;cursor:default}
+.tpgrip{flex:none;width:18px;text-align:center;color:#6E727C;cursor:grab;font-size:18px;line-height:1;user-select:none}.tpgrip:active{cursor:grabbing}
+.tpclip.tpdb{box-shadow:0 -3px 0 0 #5B8CFF}.tpclip.tpda{box-shadow:0 3px 0 0 #5B8CFF}.tpclip.tpdrag{opacity:.5}
+.tpnum.tpsame{background:#3A3A42;color:#E8E9EC}
+.tptimes{align-items:center;gap:6px}.tptimes .tpnud{display:inline-flex;align-items:center;gap:4px}
+#tp button.tpstep{min-height:26px;width:26px;padding:0;font-size:11px;line-height:1}
+.tprpbar .tpsel{background:#F2B33D}.tprpbar input::-webkit-slider-thumb{border-color:#F2B33D}
+.tpwave{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.tpalert{border-color:#F2B33D}.tpalert ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px;font-size:13px}.tpalert li{display:flex;align-items:center;gap:10px}.tpalert li span{flex:1}
+.tpbar button.tpsm,.tpalert button.tpsm,.tprow button.tpsm{min-height:32px;padding:4px 10px;font-size:13px}
+.tpchk2{display:flex;align-items:center;gap:6px;font-size:13px;color:#C8CBD2}.tpchk2 input{width:auto;min-height:auto}
+.tptabs{display:flex;gap:4px;border-bottom:1px solid #2A2A31;padding-bottom:8px}
+#tp .tptabs button{min-height:34px;padding:5px 14px;font-size:13px;font-weight:600;background:none;border-color:transparent;color:#B4B8C2}
+#tp .tptabs button:hover{background:#1F1F23}#tp .tptabs button[aria-pressed=true]{background:#0A3161;border-color:#0A3161;color:#fff}
+.tppane{display:flex;flex-direction:column;gap:10px}
+.tpthumb{flex:none;width:64px;height:36px;border-radius:4px;background:#000;object-fit:cover;border:1px solid #2A2A31}
+#tp button.tphelp{position:relative;flex:none;width:20px;height:20px;min-height:0;padding:0;border-radius:50%;font-size:12px;font-weight:700;line-height:1;color:#B4B8C2;background:#1F1F23;border:1px solid #3A3A40;letter-spacing:0;text-transform:none;cursor:help}
+#tp button.tphelp:hover::after,#tp button.tphelp:focus::after{content:attr(data-tip);position:absolute;left:-8px;top:calc(100% + 8px);z-index:30;width:280px;padding:10px 12px;border-radius:8px;background:#26262C;border:1px solid #3A3A40;color:#E8E9EC;font:400 13px/1.4 Inter,system-ui,sans-serif;text-align:left;white-space:normal;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.tpstrip{position:relative;flex:1;height:36px;border-radius:6px;background:#1B1B20;overflow:hidden}.tpstrip:focus-within{outline:2px solid #5B8CFF;outline-offset:2px}
+.tpblocks{position:absolute;inset:0;display:flex}
+.tpblocks span{flex-basis:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 12px/1 Inter,system-ui,sans-serif;color:#fff;white-space:nowrap;box-shadow:inset -1px 0 0 #0B0B0C}
+.tpb-intro{background:#0A3161}.tpb-clip{background:#B5231A}.tpb-clip.tpalt{background:#8A1B14}.tpb-replay{background:#8F640F}.tpb-outro{background:#006847}.tpb-hop{background:#3A3A42}
+.tptrans .tpstrip input{position:absolute;inset:0;width:100%;height:36px;margin:0;flex:none;min-height:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
+.tptrans .tpstrip input:focus-visible{outline:none}
+.tpstrip input::-webkit-slider-runnable-track{background:none;height:36px}
+.tpstrip input::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:36px;border-radius:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.7)}
+.tpstrip input::-moz-range-track{background:none}.tpstrip input::-moz-range-thumb{width:4px;height:36px;border:0;border-radius:2px;background:#fff}
+.tpkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:#8D919B;margin:0}.tpkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.tpbox h3{margin:6px 0 0;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8D919B;font-weight:600;border-top:1px solid #24242A;padding-top:12px}.tpbox h3:first-child{border-top:0;padding-top:0;margin-top:0}
+.tpsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px;text-align:left;max-width:360px;margin:0 auto}
+.tpsteps li{display:grid;grid-template-columns:34px 1fr;column-gap:12px;align-items:center;color:#E8E9EC;font-weight:600;font-size:15px}
+.tpsteps b{grid-row:span 2;width:34px;height:34px;border-radius:50%;background:#26262C;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+.tpsteps span{font-weight:400;font-size:13px;color:#8D919B}
+#tp #tpadd{border-color:#E8E9EC;color:#fff;font-weight:600}
+</style>
+<div id="tp" hidden>
+  <header class="tpbar">
+    <button id="tphome">&larr; All shows</button>
+    <img class="tplogo" id="tplogo" alt="Crossfire Top Plays">
+    <span class="tpgrow"></span>
+    <button id="tpundo" disabled title="Undo (Ctrl+Z)">Undo</button><button id="tpredo" disabled title="Redo (Ctrl+Y)">Redo</button>
+    <button id="tpprojsave" title="Saves the names, trims, settings and pictures in one file">Save project</button><button id="tpprojopen">Open project</button><input type="file" id="tpprojfile" accept=".json,application/json" hidden>
+    <div class="tpseg" role="group" aria-label="Video shape"><button type="button" data-tpfmt="h" aria-pressed="true">16:9 YouTube</button><button type="button" data-tpfmt="v" aria-pressed="false">9:16 Shorts</button></div>
+    <button class="pri" id="tpexport">Download video</button><button id="tpexport2">Download both shapes</button>
+  </header>
+  <div class="tpgrid">
+    <section class="tpleft" aria-label="Preview">
+      <div class="tpstage" id="tpstage"><canvas id="tpcv" width="1920" height="1080"></canvas></div>
+      <div class="tptrans"><button id="tpplay">Play</button><div class="tpstrip"><div class="tpblocks" id="tpblocks" aria-hidden="true"></div><input type="range" id="tpscrub" min="0" max="0" step="1" value="0" aria-label="Position in the video"></div><span class="tptime" id="tptime">0:00 / 0:00</span></div>
+      <p class="tpkey" aria-hidden="true"><span><i style="background:#0A3161"></i>Intro</span><span><i style="background:#B5231A"></i>Plays, with their number</span><span><i style="background:#8F640F"></i>Replay</span><span><i style="background:#006847"></i>Outro</span><span><i style="background:#3A3A42"></i>Screen hop</span></p>
+      <p class="tpnote" id="tphint">To move the name tag, drag it in the preview.</p>
+      <p class="tpmsg" id="tpmsg" role="status"></p>
+      <div class="tpbox tpalert" id="tpcheck" hidden>
+        <h2>Before you download</h2>
+        <ul id="tpchecklist"></ul>
+        <div class="tprow"><button class="pri" id="tpcheckgo">Download anyway</button><button id="tpcheckback">Go back and fix</button></div>
+      </div>
+      <div class="tpbox tpalert" id="tpproj" hidden>
+        <h2>Open project</h2>
+        <p class="tpnote" id="tpprojnote"></p>
+        <div class="tprow"><button id="tpprojpick">Choose the clip files</button><button id="tpprojcancel">Cancel</button><input type="file" id="tpprojfiles" accept="video/*" multiple hidden></div>
+      </div>
+      <div class="tpbox">
+        <h3>Intro and outro</h3>
+        <div class="tprow">
+          <label><input type="checkbox" id="tpintro" checked> Start with the intro</label>
+          <button class="tpsm" id="tpintrobtn">Choose intro video</button><input type="file" id="tpintrofile" accept="video/*" hidden>
+          <span class="tpnote" id="tpintronote"></span>
+        </div>
+        <div class="tprow">
+          <label><input type="checkbox" id="tpoutro" checked> End with an outro</label>
+          <button class="tpsm" id="tpoutrobtn">Choose outro video</button><input type="file" id="tpoutrofile" accept="video/*" hidden>
+          <span class="tpnote" id="tpoutronote"></span><button class="tpsm" id="tpoutrodel" hidden>Remove outro</button>
+        </div>
+        <h3>Look</h3>
+        <div class="tprow">
+          <label>Between clips <select id="tptrans"><option value="fade">Fade</option><option value="hop">Screen hop</option></select></label><button type="button" class="tphelp" aria-label="Help: Screen hop: the camera pulls out of the clip to a wall of screens, then dives into the next clip, with a whoosh sound." data-tip="Screen hop: the camera pulls out of the clip to a wall of screens, then dives into the next clip, with a whoosh sound.">?</button>
+          <label id="tpfadewrap">Fade length <select id="tpfade"><option value="0">None</option><option value="0.4">Short</option><option value="0.8">Medium</option><option value="1.4">Long</option></select></label>
+          </div>
+        <div class="tprow" id="tphandwrap" hidden>
+          <label>Cut the intro at <input type="number" id="tphand" min="0.5" max="60" step="0.1" value="4.6" style="width:84px"> seconds</label><button type="button" class="tphelp" aria-label="Help: With Screen hop the intro stops where its camera lands in the first screen, and your first clip starts right there. 4.6 fits the Crossfire intro." data-tip="With Screen hop the intro stops where its camera lands in the first screen, and your first clip starts right there. 4.6 fits the Crossfire intro.">?</button>
+        </div>
+        <div class="tprow">
+          <label><input type="checkbox" id="tpdown" checked> Count down (the last play is number 1)</label>
+        </div>
+        <div class="tprow" id="tpfitwrap" hidden>
+          <label>Wide clips in 9:16 <select id="tpfit"><option value="blur">Whole clip, blurred edges</option><option value="crop">Fill the screen (crops the sides)</option></select></label>
+        </div>
+        <h3>Sound</h3>
+        <div class="tprow">
+          <button class="tpsm" id="tpmusicbtn">Add background music</button><input type="file" id="tpmusicfile" accept="audio/*,video/mp4" hidden>
+          <span class="tpnote" id="tpmusicname"></span>
+          <label id="tpmvolwrap" hidden>Music volume <input type="range" id="tpmvol" min="0" max="100" step="1" value="25"></label>
+          <button class="tpsm" id="tpmusicdel" hidden>Remove music</button>
+        </div>
+        <div class="tprow">
+          <button class="tpsm" id="tpeven" title="Turns the louder clips down to match the quietest">Make all clips equally loud</button>
+          <label><input type="checkbox" id="tploop"> Repeat when playing one clip</label>
+          <label id="tpsfxwrap" hidden>Hop sound <input type="range" id="tpsfx" min="0" max="100" step="1" value="100"></label>
+        </div>
+      </div>
+    </section>
+    <section class="tpright" id="tpright" aria-label="Clips">
+      <div class="tphead"><h2>Clips</h2><span class="tpgrow"></span><button id="tpadd">+ Add clips</button><input type="file" id="tpfiles" accept="video/*" multiple hidden><input type="file" id="tppicfile" accept="image/*" hidden></div>
+      <div class="tpdrop" id="tpdrop"><ol class="tpsteps"><li><b>1</b>Add clips<span>Drop video files here, or press + Add clips.</span></li><li><b>2</b>Trim and name them<span>Cut each clip and type the player's name.</span></li><li><b>3</b>Download<span>Press the red Download video button at the top.</span></li></ol></div>
+      <ol class="tplist" id="tplist"></ol>
+      <datalist id="tproster"></datalist>
+    </section>
+  </div>
+</div>
+<script>
+window.TopPlays = (() => {
+  const $ = id => document.getElementById(id);
+  const KEY = 'top-plays-v1', RKEY = 'top-plays-roster-v1', FPS = 30, SR = 48000, MINLEN = 0.5, STEP = 1 / 30;
+  const S = {fmt: 'h', fit: 'blur', intro: true, outro: true, fade: 0.8, down: true, musicVol: 0.25, loop: false, trans: 'fade', handoff: 4.6, sfxVol: 1, clips: []};
+  const SET = ['fmt', 'fit', 'intro', 'outro', 'fade', 'down', 'musicVol', 'loop', 'trans', 'handoff', 'sfxVol'];
+  const META = ['id', 'fk', 'name', 'in', 'out', 'vol', 'mute', 'player', 'label', 'tag', 'cont', 'pts', 'open', 'tagIn', 'tagOut', 'pos', 'picZ', 'picX', 'picY', 'rp', 'rpIn', 'rpOut', 'rpRate', 'vz', 'vx', 'vy', 'tab'];
+  let intro = null, outro = null, music = null, T = 0, playing = false, cur = null, A = [], raf = 0, ready = null, busy = false, cancel = false, uid = 1, solo = null, hopT0 = 0, showTok = 0, hopView = true;
+  let tagBox = null, lastLocal = 0, drag = false, picFor = 0, dragId = 0, last = null, lastAll = [], pending = null, want = [], lastSnap = null;
+  const hist = [], fut = [], stored = new Set(), storedPics = new Map(), rosterPics = new Map();
+  let roster = {}; try { roster = JSON.parse(localStorage.getItem(RKEY)) || {}; } catch(e){}
+  const cv = $('tpcv'), cx = cv.getContext('2d'), mEl = new Audio(); mEl.loop = true;
+  const clamp = x => Math.min(1, Math.max(0, x)), lim = (v, lo, hi) => hi < lo ? lo : Math.min(hi, Math.max(lo, v)), sleep = ms => new Promise(r => setTimeout(r, ms));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const mmss = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 9.95 ? '0' : '') + s.toFixed(1); };
+  const fine = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 9.995 ? '0' : '') + s.toFixed(2); };
+  const msg = (t, kind) => { const e = $('tpmsg'); e.textContent = t || ''; e.className = 'tpmsg' + (kind ? ' ' + kind : ''); };
+
+  /* ---- saved work: settings in localStorage, the files in IndexedDB. Every save() is also one Undo step ---- */
+  const db = () => new Promise(res => { try { const r = indexedDB.open('crossfire-top-plays', 1); r.onupgradeneeded = () => r.result.createObjectStore('f'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch(e){ res(null); } });
+  const idb = async (mode, fn) => { const d = await db(); if (!d) return null; return new Promise(res => { try { const tx = d.transaction('f', mode), q = fn(tx.objectStore('f')); tx.oncomplete = () => res(q ? q.result : null); tx.onerror = tx.onabort = () => res(null); } catch(e){ res(null); } }); };
+  const put = (k, v) => idb('readwrite', s => s.put(v, k)), get = k => idb('readonly', s => s.get(k)), del = k => idb('readwrite', s => s.delete(k));
+  const metaOf = c => { const m = {}; for (const k of META) m[k] = c[k]; m.pic = c.pic ? c.pic.name : ''; return m; };
+  const state = () => ({...Object.fromEntries(SET.map(k => [k, S[k]])), uid, music: music ? music.name : '', clips: S.clips.map(metaOf)});
+  const undoKey = st => JSON.stringify({...st, fmt: 0, uid: 0, music: 0, clips: st.clips.map(m => ({...m, open: 0, tab: 0}))});   // opening a clip or switching shape is not an Undo step
+  const snap = () => { const st = state(); return {j: JSON.stringify(st), u: undoKey(st), rt: new Map(S.clips.map(c => [c.id, {blob: c.blob, v: c.v, dur: c.dur, pic: c.pic}]))}; };
+  function syncFiles(){ const need = new Map(S.clips.map(c => [c.fk, c.blob]));
+    for (const k of [...stored]) if (!need.has(k)){ del(k); stored.delete(k); }
+    for (const [k, b] of need) if (!stored.has(k)){ put(k, b); stored.add(k); }
+    const ids = new Set(S.clips.map(c => c.id));
+    for (const id of [...storedPics.keys()]) if (!ids.has(id)){ del('p' + id); storedPics.delete(id); }
+    for (const c of S.clips){ const had = storedPics.get(c.id) || null; if (had !== (c.pic || null)){ if (c.pic){ put('p' + c.id, c.pic.blob); storedPics.set(c.id, c.pic); } else { del('p' + c.id); storedPics.delete(c.id); } } } }
+  const undoUI = () => { $('tpundo').disabled = busy || !hist.length; $('tpredo').disabled = busy || !fut.length; };
+  function save(){ const now = snap(); try { localStorage.setItem(KEY, now.j); } catch(e){}
+    if (lastSnap && lastSnap.u !== now.u){ hist.push(lastSnap); if (hist.length > 80) hist.shift(); fut.length = 0; }
+    lastSnap = now; syncFiles(); learn(); undoUI(); }
+  function applySnap(sn){ const st = JSON.parse(sn.j); for (const k of SET) if (k !== 'fmt' && k in st) S[k] = st[k];
+    S.clips = st.clips.map(m => ({...m, ...sn.rt.get(m.id)})); lastSnap = snap(); try { localStorage.setItem(KEY, lastSnap.j); } catch(e){}
+    syncFiles(); syncControls(); render(); T = Math.min(T, segs().total); show(); undoUI(); }
+  function undo(){ if (busy || !hist.length) return; pause(); fut.push(lastSnap); applySnap(hist.pop()); msg('Undone.'); }
+  function redo(){ if (busy || !fut.length) return; pause(); hist.push(lastSnap); applySnap(fut.pop()); msg('Redone.'); }
+
+  /* ---- remembered players: a name that had a picture gets the same picture next time ---- */
+  function learn(){ let ch = false;
+    for (const c of S.clips){ const k = c.player.trim().toUpperCase(); if (!k || !c.pic) continue; const o = roster[k];
+      if (!o || o.label !== c.label || o.pic !== c.pic.name || o.z !== c.picZ || o.x !== c.picX || o.y !== c.picY){ roster[k] = {label: c.label, pic: c.pic.name, z: c.picZ, x: c.picX, y: c.picY, at: Date.now()}; ch = true; }
+      if (rosterPics.get(k) !== c.pic.blob){ rosterPics.set(k, c.pic.blob); put('r:' + k, c.pic.blob); } }
+    if (!ch) return; const ks = Object.keys(roster); if (ks.length > 300) for (const k of ks.sort((a, b) => roster[a].at - roster[b].at).slice(0, ks.length - 300)){ delete roster[k]; del('r:' + k); }
+    try { localStorage.setItem(RKEY, JSON.stringify(roster)); } catch(e){} rosterList(); }
+  const rosterList = () => { $('tproster').innerHTML = Object.keys(roster).sort().map(k => `<option value="${esc(k)}"></option>`).join(''); };
+  async function recall(c){ const k = c.player.trim().toUpperCase(), e = roster[k]; if (!e || c.pic) return false; const b = await get('r:' + k); if (!b || c.pic) return false;
+    try { c.pic = {blob: b, name: e.pic || 'picture', img: await loadImg(b)}; } catch(err){ return false; } rosterPics.set(k, b); c.picZ = e.z || 1; c.picX = e.x || 0; c.picY = e.y || 0; if (!c.label.trim() && e.label) c.label = e.label; return true; }
+
+  const mkVideo = blob => new Promise((ok, bad) => { const v = document.createElement('video'); v.preload = 'auto'; v.playsInline = true; const url = URL.createObjectURL(blob);
+    const fail = () => { URL.revokeObjectURL(url); bad(new Error('cannot open')); };
+    v.onloadedmetadata = () => { if (!v.videoWidth || !isFinite(v.duration) || v.duration <= 0) fail(); else ok(v); }; v.onerror = fail; v.src = url; });
+  const loadImg = blob => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error('picture')); im.src = URL.createObjectURL(blob); });
+  function mkClip(m, blob, v){ const d = v.duration, num = (x, def) => x != null && isFinite(+x) ? +x : def;
+    const c = {id: m.id, fk: m.fk || 'c' + m.id, name: m.name || 'clip', blob, v, dur: d, in: lim(num(m.in, 0), 0, d), out: Math.min(d, num(m.out, d) || d), vol: clamp(num(m.vol, 1)), mute: !!m.mute, player: String(m.player || ''), label: String(m.label == null ? '' : m.label), tag: m.tag !== false, cont: !!m.cont,
+      pts: (Array.isArray(m.pts) ? m.pts : []).filter(p => p && isFinite(p.t) && isFinite(p.v)).map(p => ({t: lim(+p.t, 0, d), v: clamp(+p.v)})).sort((a, b) => a.t - b.t),
+      pos: m.pos && typeof m.pos === 'object' ? m.pos : {}, picZ: num(m.picZ, 1) || 1, picX: num(m.picX, 0), picY: num(m.picY, 0), pic: null, open: m.open !== false, tagIn: num(m.tagIn, 0.4), tagOut: num(m.tagOut, 4.4),
+      rp: !!m.rp, rpIn: m.rpIn == null ? null : num(m.rpIn, null), rpOut: m.rpOut == null ? null : num(m.rpOut, null), rpRate: +m.rpRate === 0.25 ? 0.25 : 0.5, vz: num(m.vz, 1) || 1, vx: num(m.vx, 0), vy: num(m.vy, 0), tab: ['trim', 'tag', 'sound', 'extra'].includes(m.tab) ? m.tab : 'trim'};
+    if (c.out - c.in < MINLEN){ c.in = 0; c.out = d; } return c; }
+
+  /* ---- sound: each file is decoded once, for the wave picture, the loudness button and the download ---- */
+  const AB = new WeakMap(), PK = new WeakMap(); let aq = Promise.resolve();
+  const audioOf = blob => { if (!AB.has(blob)) AB.set(blob, aq = aq.then(async () => { if (blob.size > 7e8) return null; try { return await new OfflineAudioContext(2, 1, SR).decodeAudioData(await blob.arrayBuffer()); } catch(e){ return null; } })); return AB.get(blob); };
+  const peaksOf = blob => { if (!PK.has(blob)) PK.set(blob, audioOf(blob).then(b => { if (!b) return null; const N = 600, d = b.getChannelData(0), n = Math.floor(d.length / N) || 1, o = new Float32Array(N); let mx = 0;
+      for (let i = 0; i < N; i++){ let m = 0; for (let j = i * n, e = Math.min(d.length, j + n); j < e; j += 8){ const a = Math.abs(d[j]); if (a > m) m = a; } o[i] = m; if (m > mx) mx = m; }
+      if (mx > 0) for (let i = 0; i < N; i++) o[i] /= mx; return o; })); return PK.get(blob); };
+
+  /* ---- the running order ---- */
+  function nums(){ const m = new Map(), plays = S.clips.filter((c, i) => i === 0 || !c.cont).length; let n = 0;
+    S.clips.forEach((c, i) => { const p = i === 0 || !c.cont; if (p) n++; m.set(c.id, {num: S.down ? plays - n + 1 : n, play: p}); }); return m; }
+  // slow-motion replay: a piece of the file, by default the last 3 seconds of the kept part
+  function rpWin(c){ const a = lim(c.rpIn == null ? Math.max(c.in, c.out - 3) : c.rpIn, 0, c.dur - 0.3), b = lim(c.rpOut == null ? c.out : c.rpOut, a + 0.3, c.dur); return [a, b]; }
+  function segs(){ let a = []; const N = nums(), hop = S.trans === 'hop'; let t = 0;
+    if (S.intro && intro) a.push({k: 'intro', v: intro.v, blob: intro.blob, in: 0, out: hop ? Math.min(intro.v.duration, Math.max(0.5, +S.handoff || 4.6)) : intro.v.duration, rate: 1, vol: 1, mute: false});
+    for (const c of S.clips){ const num = N.get(c.id).num; a.push({k: 'clip', c, v: c.v, blob: c.blob, in: c.in, out: c.out, rate: 1, vol: c.vol, mute: c.mute, num});
+      if (c.rp){ const [ri, ro] = rpWin(c); a.push({k: 'replay', c, v: c.v, blob: c.blob, in: ri, out: ro, rate: c.rpRate || 0.5, vol: 0, mute: true, num}); } }
+    if (S.outro && outro) a.push({k: 'outro', v: outro.v, blob: outro.blob, in: 0, out: outro.v.duration, rate: 1, vol: 1, mute: false});
+    for (const s of a) s.len = Math.max(0.05, (s.out - s.in) / s.rate);
+    if (hop){ const w = wallPlan(), b = [];   // a hop goes in front of every new play, except the first clip after the intro
+      a.forEach((s, i) => { b.push(s); const n = a[i + 1]; if (!n || n.k !== 'clip' || n.c.cont || !s.c || s.v === n.v) return; const sa = w.m.get(s.c.id), sb = w.m.get(n.c.id); if (sa === sb) return;
+        const h = {k: 'hop', from: s, to: n, v: n.v, blob: n.blob, in: n.in, out: n.in, rate: 1, vol: 0, mute: true, len: HOPLEN, sa, sb, plan: w.plan, pull: Math.min(PULL, s.len / 2)}; s.hopOut = h; b.push(h); });
+      a = b; a.hop = true; a.plan = w.plan; }
+    // fi/fo: the picture fades from and to black. afi/afo: the same for the sound
+    a.forEach((s, i) => { s.fi = s.fo = s.afi = s.afo = 0; if (s.k === 'hop') return; const n = a[i + 1], p = a[i - 1];
+      if (!hop){ const f = Math.min(S.fade / 2, s.len / 2); s.fo = s.afo = f; s.fi = s.afi = i ? f : 0; return; }
+      const f = Math.min(0.4, s.len / 2); if (s.k === 'intro' && n) s.afo = Math.min(0.25, s.len / 2); if (s.hopOut) s.afo = s.hopOut.pull; if (p && p.k === 'hop') s.afi = Math.min(0.15, s.len / 2);
+      if (!n || n.k === 'outro') s.fo = s.afo = f; if (s.k === 'outro') s.fi = s.afi = f; });
+    a.forEach((s, i) => { s.i = i; s.start = t; t += s.len; }); a.total = t; return a; }
+  const segAt = (a, t) => { for (const s of a) if (t < s.start + s.len) return s; return a[a.length - 1]; };
+  const srcT = (s, local) => s.k === 'hop' ? s.in : s.in + local * s.rate;
+  const endT = s => srcT(s, s.len - 0.5 / FPS);
+  const ramp = (s, local, i, o) => { let a = 1; if (o) a = Math.min(a, (s.len - local) / o); if (i) a = Math.min(a, local / i); return clamp(a); };
+  const env = (s, local) => ramp(s, local, s.fi, s.fo), aenv = (s, local) => ramp(s, local, s.afi, s.afo);
+  // volume through the clip: points of {t: seconds into the file, v: 0..1}, joined by straight lines
+  const curve = (P, t) => { if (!P || !P.length) return 1; if (t <= P[0].t) return P[0].v; for (let i = 1; i < P.length; i++) if (t <= P[i].t){ const a = P[i - 1], b = P[i]; return a.v + (b.v - a.v) * (t - a.t) / Math.max(1e-6, b.t - a.t); } return P[P.length - 1].v; };
+  const gain = (s, local) => s.mute ? 0 : s.vol * (s.c ? curve(s.c.pts, srcT(s, local)) : 1) * aenv(s, local);
+  const musicSpan = a => { const f = a[0], l = a[a.length - 1]; return [f && f.k === 'intro' ? f.len : 0, l && l.k === 'outro' ? l.start : a.total]; };   // music plays under the clips, not the intro or outro
+
+  /* ---- screen hop: the camera pulls out of one clip to a wall of 20 screens, drifts, and dives into the next clip ---- */
+  const PULL = 0.45, TRAVEL = 0.4, PUNCH = 0.45, HOPLEN = TRAVEL + PUNCH;
+  const BRIGHT = Array.from({length: 20}, (_, i) => { const x = Math.sin(i * 12.9898 + 4.1) * 43758.5453; return 0.82 + 0.18 * (x - Math.floor(x)); });
+  // 16:9 uses 5 columns by 4 rows of 560x315 screens; 9:16 turns the same wall on its side so each screen is 315x560
+  const wallDim = v => v ? {ww: 1390, wh: 2956, sw: 315, sh: 560} : {ww: 2956, wh: 1390, sw: 560, sh: 315};
+  const scrXY = (i, v) => { const col = i % 5, row = Math.floor(i / 5); return v ? [26 + row * 341, 26 + col * 586] : [26 + col * 586, 26 + row * 341]; };
+  const sCol = i => i % 5, sRow = i => Math.floor(i / 5), sAdj = (a, b) => Math.abs(sCol(a) - sCol(b)) + Math.abs(sRow(a) - sRow(b)) <= 1;
+  // which screen each play lives on: the last play is near the centre, and plays next to each other in the order are never on neighbouring screens
+  function screens(){ const plays = S.clips.filter((c, i) => i === 0 || !c.cont).length, out = new Array(plays); let used = new Set();
+    for (let i = plays - 1; i >= 0; i--){ if (i === plays - 1) out[i] = 7; else { if (used.size >= 20) used = new Set(); const nx = out[i + 1]; let best = -1, bd = -1;
+        for (let s = 0; s < 20; s++){ if (used.has(s) || sAdj(s, nx)) continue; const d = Math.hypot(sCol(s) - sCol(nx), sRow(s) - sRow(nx)); if (d > bd + 1e-9){ bd = d; best = s; } } out[i] = best < 0 ? (nx + 7) % 20 : best; }
+      used.add(out[i]); }
+    const m = new Map(); let p = -1; S.clips.forEach((c, i) => { if (i === 0 || !c.cont) p++; m.set(c.id, out[p]); }); return m; }
+  function wallPlan(){ const m = screens(), plan = new Array(20).fill(null), n = S.clips.length, fr = [0.2, 0.8, 0.35, 0.65, 0.5, 0.1, 0.9]; let k = 0;
+    for (const c of S.clips){ const s = m.get(c.id); if (!plan[s]) plan[s] = {c, t: (c.in + c.out) / 2}; }
+    for (let s = 0; s < 20; s++) if (!plan[s] && n){ const c = S.clips[(k + 1) % n], f = fr[Math.floor(k / n) % fr.length]; plan[s] = {c, t: c.in + (c.out - c.in) * f}; k++; }
+    return {m, plan}; }
+  // a still picture for each screen that is not playing
+  const WS = new Map(), WSP = new Map(); let wq = Promise.resolve();
+  const wkey = p => p.c.fk + '|' + p.t.toFixed(1);
+  const wallStill = p => { const key = wkey(p), src = p.c.v.src, at = lim(p.t, 0, p.c.dur - 0.05);
+    if (!WSP.has(key)){ if (WSP.size > 300){ WSP.clear(); WS.clear(); } WSP.set(key, wq = wq.then(async () => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = src; let k = null;
+      try { await new Promise(ok => { v.onloadeddata = ok; v.onerror = ok; setTimeout(ok, 5000); }); await seekTo(v, at);
+        if (v.videoWidth){ k = document.createElement('canvas'); k.width = 640; k.height = 360; const sc = Math.max(640 / v.videoWidth, 360 / v.videoHeight); k.getContext('2d').drawImage(v, (640 - v.videoWidth * sc) / 2, (360 - v.videoHeight * sc) / 2, v.videoWidth * sc, v.videoHeight * sc); }
+      } catch(e){ k = null; } finally { v.removeAttribute('src'); v.load(); } WS.set(key, k); })); }
+    return WSP.get(key); };
+  const wallLoad = a => { const ps = (a.plan || []).filter(p => p && !WS.has(wkey(p))); if (!ps.length) return Promise.resolve(); return Promise.all(ps.map(wallStill)).then(() => { if (!playing && !busy && cur && (cur.k === 'hop' || cur.hopOut)) show(); }); };
+  // the camera: slightly more than the frame, the left side a little further away, with a slow handheld drift. Returns wall point -> frame point
+  function camera(t, W, H, v){ const {ww, wh} = wallDim(v), sc = Math.min(W / ww, H / wh) * 1.22, mx = ww / 2 + 14 * Math.sin(t * 0.9) + 6 * Math.sin(t * 2.3 + 1), my = wh / 2 + 9 * Math.sin(t * 1.3 + 2) + 4 * Math.sin(t * 3.1), hw = W / 2 / sc, hh = H / 2 / sc;
+    const x0 = mx - hw * 1.06, y0 = my - hh * 1.10, x1 = mx + hw * 0.98, y1 = my - hh * 0.96, x2 = x1, y2 = my + hh * 0.96, x3 = x0, y3 = my + hh * 1.10;
+    const dx1 = x1 - x2, dx2 = x3 - x2, sx = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, sy = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, c = x0, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3, f = y0;   // unit square -> the camera's piece of wall; inverted below
+    const A = e - f * h, B = c * h - b, C = b * f - c * e, D = f * g - d, E = a - c * g, F = c * d - a * f, G = d * h - e * g, I = b * g - a * h, J = a * e - b * d;
+    return (x, y) => { const w = G * x + I * y + J; return [(A * x + B * y + C) / w * W, (D * x + E * y + F) / w * H]; }; }
+  const easeIO = t => { t = clamp(t); return t * t * (3 - 2 * t); };
+  const layers = new Map(), layer = (W, H, n) => { const k = n + W + 'x' + H; if (!layers.has(k)){ const c = document.createElement('canvas'); c.width = W; c.height = H; layers.set(k, c.getContext('2d')); } return layers.get(k); };
+  // th: seconds into the hop (0 to 1.3). t: place in the whole video, which drives the drift. fromLocal: where the outgoing clip is
+  function hopDraw(g, h, th, t, fromLocal){ const W = g.canvas.width, H = g.canvas.height, v = W < H, {sw, sh} = wallDim(v), P = camera(t, W, H, v), fa = layer(W, H, 'a'), fb = layer(W, H, 'b');
+    frame(fa, h.from, fromLocal); frame(fb, h.to, 0);
+    const Q = []; for (let i = 0; i < 20; i++){ const [x, y] = scrXY(i, v), p0 = P(x, y), p1 = P(x + sw, y), p2 = P(x + sw, y + sh), p3 = P(x, y + sh);
+      Q.push({cx: (p0[0] + p1[0] + p2[0] + p3[0]) / 4, cy: (p0[1] + p1[1] + p2[1] + p3[1]) / 4, ux: (p1[0] - p0[0] + p2[0] - p3[0]) / 2, uy: (p1[1] - p0[1] + p2[1] - p3[1]) / 2, vx: (p3[0] - p0[0] + p2[0] - p1[0]) / 2, vy: (p3[1] - p0[1] + p2[1] - p1[1]) / 2}); }
+    const qa = Q[h.sa], qb = Q[h.sb], full = q => Math.max(W / Math.hypot(q.ux, q.uy), H / Math.hypot(q.vx, q.vy)) * 1.03, lx = -(qb.cx - qa.cx) * 0.07, ly = -(qb.cy - qa.cy) * 0.07;
+    let z = 1, zx = W / 2, zy = H / 2, ox = 0, oy = 0, mix = 0, flat = null, fz = 1, blur = false;   // a frame point f goes to zx + (f - zx) * z + ox
+    if (th < PULL){ const e = easeIO(th / PULL), za = full(qa); z = za + (1 - za) * e; zx = qa.cx; zy = qa.cy; ox = (W / 2 - zx) * (1 - e); oy = (H / 2 - zy) * (1 - e); if (e < 0.15){ mix = 1 - e / 0.15; flat = fa; fz = z / za; } }
+    else if (th < PULL + TRAVEL){ const e = easeIO((th - PULL) / TRAVEL); ox = lx * e; oy = ly * e; }
+    else { const e = easeIO((th - PULL - TRAVEL) / PUNCH), zb = full(qb); z = 1 + (zb - 1) * e; zx = qb.cx; zy = qb.cy; ox = (W / 2 - zx) * e + lx * (1 - e); oy = (H / 2 - zy) * e + ly * (1 - e); blur = e > 0.3; if (e > 0.85){ mix = (e - 0.85) / 0.15; flat = fb; fz = z / zb; } }
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#060606'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 20; i++){ const q = Q[i], mx = zx + (q.cx - zx) * z + ox, my = zy + (q.cy - zy) * z + oy, ux = q.ux * z, uy = q.uy * z, vx = q.vx * z, vy = q.vy * z, rx = (Math.abs(ux) + Math.abs(vx)) * 0.56, ry = (Math.abs(uy) + Math.abs(vy)) * 0.56;
+      if (mx + rx < 0 || mx - rx > W || my + ry < 0 || my - ry > H) continue;
+      g.setTransform(ux / sw, uy / sw, vx / sh, vy / sh, mx - ux / 2 - vx / 2, my - uy / 2 - vy / 2);
+      g.fillStyle = '#161616'; g.fillRect(-10, -10, sw + 20, sh + 20); g.fillStyle = '#28282C'; g.fillRect(-2, -2, sw + 4, sh + 4);
+      const live = i === h.sa ? fa : i === h.sb ? fb : null, p = h.plan[i], st = !live && p ? WS.get(wkey(p)) : null;
+      if (live) g.drawImage(live.canvas, 0, 0, sw, sh);
+      else if (st){ const cw = Math.min(640, 360 * sw / sh); g.drawImage(st, (640 - cw) / 2, 0, cw, 360, 0, 0, sw, sh); }
+      else { g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, sw, sh); }
+      if (!live){ g.fillStyle = `rgba(0,0,0,${(1 - BRIGHT[i]).toFixed(3)})`; g.fillRect(0, 0, sw, sh); } }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (blur){ g.globalAlpha = 0.4; g.drawImage(g.canvas, -W * 0.015, -H * 0.015, W * 1.03, H * 1.03); g.globalAlpha = 1; }
+    if (flat && mix > 0){ g.globalAlpha = mix; g.drawImage(flat.canvas, zx + ox - W * fz / 2, zy + oy - H * fz / 2, W * fz, H * fz); g.globalAlpha = 1; }
+    g.restore(); }
+  // every video that has to sit on the right frame before this moment can be drawn
+  function needs(s, local, plain){ if (s.k === 'hop') return [[s.from.v, endT(s.from)], [s.to.v, s.to.in]];
+    const o = [[s.v, srcT(s, local)]], h = !plain && s.hopOut; if (h && local > s.len - h.pull) o.push([h.to.v, h.to.in]); return o; }
+  // the two hop sounds, kept inside the page
+  const SFX = {out: '__HOP_OUT__', in: '__HOP_IN__'}, sfxEl = {out: new Audio(SFX.out), in: new Audio(SFX.in)}, SB = {};
+  const sfxBuf = n => SB[n] || (SB[n] = (async () => { try { const bin = atob(SFX[n].split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return await new OfflineAudioContext(2, 1, SR).decodeAudioData(u.buffer); } catch(e){ return null; } })());
+  const ring = n => { const el = sfxEl[n]; el.volume = clamp(S.sfxVol); try { el.currentTime = 0; } catch(e){} el.play().catch(() => {}); };
+  function sfx(s, local){ if (solo || S.sfxVol <= 0) return; const h = s.k === 'hop' ? s : s.hopOut; if (!h) return; const th = s.k === 'hop' ? h.pull + local : local - (s.len - h.pull); if (th < 0) return;
+    if (h.p1 == null){ h.p1 = th > 0.2; h.p2 = th > h.pull + 0.3; }   // started in the middle of a hop: skip a sound that is already past
+    if (!h.p1){ h.p1 = true; ring('out'); } if (!h.p2 && th >= h.pull + 0.05){ h.p2 = true; ring('in'); } }
+
+  /* ---- drawing one frame ---- */
+  // In 9:16 each clip has its own zoom (vz) and position (vx, vy, in screens); anything not covered gets a blurred copy behind it.
+  function vidGeom(c, vw, vh, W, H){ const cover = Math.max(W / vw, H / vh), contain = Math.min(W / vw, H / vh), tall = W < H, z = tall && c ? lim(c.vz || 1, 1, 4) : 1, sc = (tall && S.fit === 'crop' ? cover : contain) * z, w = vw * sc, h = vh * sc, mx = Math.abs(w - W) / 2, my = Math.abs(h - H) / 2;
+    let ox = 0, oy = 0; if (tall && c){ ox = lim((c.vx || 0) * W, -mx, mx); oy = lim((c.vy || 0) * H, -my, my); c.vx = ox / W; c.vy = oy / H; }
+    return {x: (W - w) / 2 + ox, y: (H - h) / 2 + oy, w, h, cover}; }
+  function drawVid(g, s, W, H){ const v = s.v, vw = v.videoWidth, vh = v.videoHeight; if (!vw) return; const q = vidGeom(s.c, vw, vh, W, H);
+    if (W < H && (q.x > 0.5 || q.y > 0.5 || q.x + q.w < W - 0.5 || q.y + q.h < H - 0.5)){ const k = q.cover * 1.1; g.save(); g.filter = 'blur(36px) brightness(0.5)'; g.drawImage(v, (W - vw * k) / 2, (H - vh * k) / 2, vw * k, vh * k); g.restore(); }
+    g.drawImage(v, q.x, q.y, q.w, q.h); }
+  const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+  const tagAnim = (t, d) => { const k = Math.min(t, d - t); return {n: ease(k / 0.25), w: ease((k - 0.15) / 0.25), r: ease((k - 0.3) / 0.25)}; };
+  // where the picture sits inside its square: zoom 1 shows all of it, more zoom crops; picX/picY slide it (in squares)
+  function picGeom(c, size){ const im = c.pic.img, iw = im.naturalWidth || 1, ih = im.naturalHeight || 1, z = lim(c.picZ || 1, 1, 5), sc = Math.min(size / iw, size / ih) * z, w = iw * sc, h = ih * sc, mx = Math.abs(w - size) / 2, my = Math.abs(h - size) / 2;
+    const ox = lim((c.picX || 0) * size, -mx, mx), oy = lim((c.picY || 0) * size, -my, my); c.picX = ox / size; c.picY = oy / size; return {x: (size - w) / 2 + ox, y: (size - h) / 2 + oy, w, h}; }
+  // The name tag, in 1920x1080 units. Number: Inter Display Black Italic 300. Name: Inter Black 36, 2px spacing. Label: Inter Bold 17, 4px spacing.
+  function drawTag(g, num, c, a){ const W = g.canvas.width, H = g.canvas.height, v = W < H, k = v ? 1.6 : 1, tx = v ? 70 - 132 * 1.6 : 0, ty = v ? H - 300 - 971 * 1.6 : 0, P = (c.pos && c.pos[v ? 'v' : 'h']) || {x: 0, y: 0};
+    g.save(); g.translate(P.x + tx, P.y + ty); g.scale(k, k);
+    g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+    const s = String(num); g.font = "italic 900 300px Inter, sans-serif"; g.letterSpacing = '0px'; const m = g.measureText(s), nx = 132 + m.actualBoundingBoxLeft, right = nx + m.actualBoundingBoxRight;
+    g.save(); g.globalAlpha = a.n; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.shadowOffsetX = -4; g.shadowOffsetY = 12; g.fillStyle = '#fff'; g.fillText(s, nx - 60 * (1 - a.n), 951); g.restore();
+    const name = String(c.player || '').trim().toUpperCase(), label = String(c.label || '').trim().toUpperCase(), pic = c.pic && c.pic.img;
+    g.font = '900 36px Inter, sans-serif'; g.letterSpacing = '2px'; const nw = g.measureText(name).width; g.font = '700 17px Inter, sans-serif'; g.letterSpacing = '4px'; const lw = g.measureText(label).width;
+    const bx = Math.round(right - 18), w = Math.ceil(Math.max(266, nw + 31 + 36, lw + 22 + 22)), ly = name ? 868 : 820, bars = name || label, px = bars ? bx + w + 6 : bx + 24;
+    if (name && a.w > 0){ g.save(); g.beginPath(); g.rect(bx, 782, w * a.w, 81); g.clip(); g.fillStyle = '#fff'; g.fillRect(bx, 782, w, 81); g.fillStyle = '#0D0D0E'; g.font = '900 36px Inter, sans-serif'; g.letterSpacing = '2px'; g.fillText(name, bx + 31, 837); g.restore(); }
+    if (label && a.r > 0){ g.save(); g.beginPath(); g.rect(bx, ly, w * a.r, 35); g.clip(); g.fillStyle = '#E31E24'; g.fillRect(bx, ly, w, 35); g.fillStyle = '#fff'; g.font = '700 17px Inter, sans-serif'; g.letterSpacing = '4px'; g.fillText(label, bx + 22, ly + 24); g.restore(); }
+    // logo or player picture: a square the height of the two bars, on their right, with no backing
+    if (pic && a.r > 0){ const q = picGeom(c, 121); g.save(); g.beginPath(); g.rect(px, 782, 121 * a.r, 121); g.clip(); g.drawImage(pic, px + q.x, 782 + q.y, q.w, q.h); g.restore(); }
+    g.restore();
+    const x1 = pic ? px + 121 : bars ? bx + w : right, bx0 = tx + k * 132, by0 = ty + k * 733;
+    return {x: P.x + bx0, y: P.y + by0, w: k * (x1 - 132), h: k * (951 - 733), bx0, by0}; }
+  function drawReplay(g, t, d){ const W = g.canvas.width, H = g.canvas.height, v = W < H, k = v ? 1.6 : 1, a = ease(Math.min(t, d - t) / 0.25); if (a <= 0) return;
+    g.save(); g.translate(v ? 70 : 132, v ? 240 : 96); g.scale(k, k); g.font = '700 17px Inter, sans-serif'; g.letterSpacing = '4px'; g.textBaseline = 'alphabetic'; g.textAlign = 'left'; const w = Math.ceil(g.measureText('REPLAY').width + 40);
+    g.beginPath(); g.rect(0, 0, w * a, 35); g.clip(); g.fillStyle = '#E31E24'; g.fillRect(0, 0, w, 35); g.fillStyle = '#fff'; g.fillText('REPLAY', 22, 24); g.restore(); }
+  // when the name tag is on screen, in seconds after the kept part of the clip starts
+  function tagWin(c){ const len = Math.max(0.05, c.out - c.in), a = Math.min(Math.max(0, c.tagIn == null ? 0.4 : c.tagIn), Math.max(0, len - 1)), b = Math.min(len, Math.max(a + 1, c.tagOut == null ? 4.4 : c.tagOut)); return [a, b]; }
+  function frame(g, s, local){ const W = g.canvas.width, H = g.canvas.height; g.fillStyle = '#000'; g.fillRect(0, 0, W, H); drawVid(g, s, W, H);
+    if (s.k === 'clip' && s.c.tag){ const [t0, t1] = tagWin(s.c), d = t1 - t0, t = local - t0; if (d > 0.9 && t > 0 && t < d){ const box = drawTag(g, s.num, s.c, tagAnim(t, d)); if (g === cx) tagBox = box; } }
+    if (s.k === 'replay') drawReplay(g, local, s.len); }
+  /* still: a paused look at one frame, drawn without the fade, so trimming never shows black. plain: no screen hop either */
+  function paint(g, s, local, still, plain){ const W = g.canvas.width, H = g.canvas.height; if (g === cx){ tagBox = null; lastLocal = local; } if (!s){ g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return; }
+    if (s.k === 'hop'){ hopDraw(g, s, PULL + local, s.start + local, s.from.len - 0.5 / FPS); return; }
+    const h = !plain && s.hopOut, pl = h ? local - (s.len - h.pull) : -1; if (pl > 0){ hopDraw(g, h, pl / h.pull * PULL, s.start + local, local); return; }
+    frame(g, s, local); const a = still ? 1 : env(s, local); if (a < 1){ g.fillStyle = `rgba(0,0,0,${1 - a})`; g.fillRect(0, 0, W, H); } }
+
+  /* ---- preview ---- */
+  function size(){ const v = S.fmt === 'v'; cv.width = v ? 1080 : 1920; cv.height = v ? 1920 : 1080; $('tpstage').classList.toggle('tpv', v); $('tpfitwrap').hidden = !v;
+    $('tphint').textContent = v ? 'Drag the name tag to move it. Drag anywhere else on the picture to move the clip.' : 'To move the name tag, drag it in the preview.';
+    for (const b of document.querySelectorAll('[data-tpfmt]')) b.setAttribute('aria-pressed', b.dataset.tpfmt === S.fmt); }
+  function clock(total){ $('tptime').textContent = mmss(T) + ' / ' + mmss(total); const sc = $('tpscrub'); sc.max = Math.round(total * 100); sc.value = Math.round(T * 100); $('tpplay').textContent = playing ? 'Pause' : 'Play';
+    const on = cur && cur.c ? cur.c.id : 0; for (const li of $('tplist').children) li.classList.toggle('tpon', +li.dataset.id === on); }
+  function show(){ const a = segs(), plain = !hopView; strip(a); if (!a.length){ cur = null; T = 0; paint(cx, null); clock(0); return; }
+    T = Math.min(Math.max(0, T), a.total); const s = segAt(a, T), local = Math.max(0, Math.min(T - s.start, s.len - 0.02)), tok = ++showTok; cur = s;
+    const nd = needs(s, local, plain), draw = () => { if (!playing && tok === showTok) paint(cx, s, local, true, plain); }, off = nd.filter(([v, t]) => Math.abs(v.currentTime - t) > 0.015 || v.readyState < 2);
+    if (off.length){ Promise.all(off.map(([v, t]) => seekTo(v, t))).then(draw); if (nd.every(([v]) => v.readyState >= 2)) draw(); } else draw();
+    if (a.hop) wallLoad(a); clock(a.total); }
+  async function begin(s, local){ cur = s; if (s.k === 'hop'){ hopT0 = performance.now() - local * 1000; s.to.v.pause(); s.from.v.pause(); return; }
+ s.v.muted = s.mute; s.v.playbackRate = s.rate; s.v.volume = clamp(gain(s, local)); s.v.currentTime = srcT(s, local); try { await s.v.play(); } catch(e){}
+    const n = A[s.i + 1]; if (n && n.v !== s.v){ n.v.pause(); n.v.currentTime = n.in; } }
+  function tick(){ if (!playing) return; const s = cur, hp = s.k === 'hop', local = hp ? (performance.now() - hopT0) / 1000 : Math.max(0, (s.v.currentTime - s.in) / s.rate);
+    if (local >= s.len - 0.02 || (!hp && s.v.ended)){ if (!hp) s.v.pause(); const n = A[s.i + 1];
+      if (solo && (!n || n.c !== solo)){ const f = A.find(x => x.c === solo); if (S.loop && f){ T = f.start; begin(f, 0); } else { pause(); return; } }
+      else if (!n){ T = A.total; pause(); return; } else { T = n.start; begin(n, 0); } }
+    else { T = s.start + local; if (!hp) s.v.volume = clamp(gain(s, local)); paint(cx, s, local, false, !!solo); sfx(s, local); }
+    if (music){ const [ms, me] = musicSpan(A); if (T >= ms && T < me){ if (mEl.paused && mEl.duration){ mEl.currentTime = (T - ms) % mEl.duration; mEl.play().catch(() => {}); } mEl.volume = clamp(S.musicVol * Math.min(1, me - T)); } else if (!mEl.paused) mEl.pause(); }
+    clock(A.total); raf = requestAnimationFrame(tick); }
+  async function play(only){ if (busy) return; hopView = true; A = segs(); if (!A.length) return; if (A.hop) wallLoad(A); solo = only || null;
+    if (solo){ const f = A.find(x => x.c === solo); if (!f){ solo = null; return; } T = f.start; } else if (T >= A.total - 0.05) T = 0;
+    playing = true; const s = segAt(A, T); await begin(s, Math.max(0, T - s.start)); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  function pause(){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur){ cur.v.pause(); cur.v.playbackRate = 1; } mEl.pause(); sfxEl.out.pause(); sfxEl.in.pause(); show(); }
+
+  /* ---- the clip list ---- */
+  const bar = (cls, f1, f2, l1, l2) => `<div class="tptrim ${cls}"><div class="tptrk"></div><div class="tpsel"></div><input type="range" data-f="${f1}" min="0" max="1" step="0.01" value="0" aria-label="${l1}"><input type="range" data-f="${f2}" min="0" max="1" step="0.01" value="1" aria-label="${l2}"></div>`;
+  const setBar = (li, cls, a, b, max) => { const q = s => li.querySelector('.' + cls + ' ' + s), i = q('input:nth-of-type(1)'), o = q('input:nth-of-type(2)'), sel = q('.tpsel'); i.max = o.max = max; i.value = a; o.value = b; sel.style.left = (a / max * 100) + '%'; sel.style.width = (Math.max(0, b - a) / max * 100) + '%'; };
+  const nud = (w, what) => `<span class="tpnud"><button class="tpstep" data-act="nudge" data-w="${w}" data-d="-1" title="One frame earlier" aria-label="${what} one frame earlier">&#9664;</button><button class="tpstep" data-act="nudge" data-w="${w}" data-d="1" title="One frame later" aria-label="${what} one frame later">&#9654;</button></span>`;
+  const tip = t => `<button type="button" class="tphelp" aria-label="Help: ${esc(t)}" data-tip="${esc(t)}">?</button>`;
+  const TABS = [['trim', 'Trim'], ['tag', 'Name tag'], ['sound', 'Sound'], ['extra', 'Extras']];
+  const openOnly = c => { for (const x of S.clips) x.open = x === c; };   // one clip open at a time keeps the list short
+  function row(c, i, n, N){ const {num, play: isPlay} = N.get(c.id), open = c.open !== false, tab = c.tab || 'trim', pane = k => `class="tppane" data-pane="${k}"${tab === k ? '' : ' hidden'}`;
+    return `<li class="tpclip" data-id="${c.id}">
+      <div class="tpc1"><span class="tpgrip" draggable="true" title="Drag to move this clip" aria-hidden="true">&#10303;</span><button class="tpsm tpfold" data-act="fold" aria-expanded="${open}" aria-label="${open ? 'Close' : 'Open'} clip ${num}" title="Open or close this clip">${open ? '&#9662;' : '&#9656;'}</button><button class="tpnum${isPlay ? '' : ' tpsame'}" data-act="show" title="Show this clip in the preview" aria-label="Play number ${num}${isPlay ? '' : ', continued'}: show in the preview">${num}</button><img class="tpthumb" data-o="thumb" alt=""><span class="tpfile" title="${esc(c.name)}"><b data-o="sum"></b>${esc(c.name)}</span>
+        <button class="tpsm" data-act="up" ${i ? '' : 'disabled'} aria-label="Move up">&#9650;</button><button class="tpsm" data-act="down" ${i < n - 1 ? '' : 'disabled'} aria-label="Move down">&#9660;</button><button class="tpsm" data-act="del">Remove</button></div>
+      <div class="tpbody"${open ? '' : ' hidden'}>
+      <div class="tptabs" role="group" aria-label="What to change on this clip">${TABS.map(([k, t]) => `<button type="button" data-act="tab" data-t="${k}" aria-pressed="${tab === k}">${t}</button>`).join('')}</div>
+      <div ${pane('trim')}>
+        <div><div class="tpvhead"><span>Keep this part</span>${tip('Drag the two handles to cut the start and the end. The small arrows move one frame at a time.')}</div>
+          ${bar('tptrimbar', 'in', 'out', 'Start of the clip', 'End of the clip')}
+          <div class="tptimes">${nud('in', 'Start')}<span data-o="in"></span><span class="tpgrow"></span><span data-o="len"></span><span class="tpgrow"></span><span data-o="out"></span>${nud('out', 'End')}</div></div>
+        <div class="tpc3"><button class="tpsm" data-act="solo">Play this clip</button><button class="tpsm" data-act="split">Split at the preview position</button>${tip('Split cuts this clip in two where the preview is. Move the preview to the spot first.')}</div>
+      </div>
+      <div ${pane('tag')}>
+        <div class="tpc2"><label>Player name<input data-f="player" value="${esc(c.player)}" placeholder="KORR" maxlength="24" list="tproster" autocomplete="off"></label><label>Red label<input data-f="label" value="${esc(c.label)}" maxlength="34"></label><label class="tpchk"><input type="checkbox" data-f="tag" ${c.tag ? 'checked' : ''}> Name tag</label></div>
+        <div class="tpc3"><button class="tpsm" data-act="pic">${c.pic ? 'Change picture' : 'Add logo or player picture'}</button>${c.pic ? `<span class="tpfile" title="${esc(c.pic.name)}">${esc(c.pic.name)}</span><button class="tpsm" data-act="picdel">Remove picture</button>` : ''}
+          <span data-o="posrow" hidden><button class="tpsm" data-act="posreset">Put the tag back</button> <button class="tpsm" data-act="posall">Use this tag position on every clip</button></span></div>
+        ${c.pic ? `<div class="tpc3 tpcroprow"><canvas class="tpcrop" data-crop width="192" height="192" tabindex="0" role="img" aria-label="The part of the picture that shows. Drag it, or use the arrow keys, to move the picture."></canvas><div class="tpcropside"><span class="tplab">Zoom <input type="range" data-f="picZ" min="100" max="500" step="1" value="${Math.round((c.picZ || 1) * 100)}" aria-label="Picture zoom"></span><span class="tplab" data-o="picz"></span><button class="tpsm" data-act="piccenter">Center</button><button class="tpsm" data-act="picfit">Fit to box</button>${tip('Drag the picture in the square to choose the part that shows. Zoom in to crop it.')}</div></div>` : ''}
+        <div data-o="tagrow"><div class="tpvhead"><span>On screen</span>${tip('Drag the two handles to set when the name tag comes on and goes off. The bar is the part of the clip you kept.')}<span data-o="tagt"></span><span class="tpgrow"></span><button class="tpsm" data-act="tagwhole">Whole clip</button><button class="tpsm" data-act="tagall">Use on every clip</button></div>
+          ${bar('tptagbar', 'tagIn', 'tagOut', 'When the name tag comes on', 'When the name tag goes off')}</div>
+      </div>
+      <div ${pane('sound')}>
+        <div><div class="tpvhead"><span>Volume through the clip</span>${tip("The grey shape is the clip's sound. Click in the box to add a point, then drag it: up is louder, down is quieter. Add more points to change the volume during the clip. Double-click a point to remove it.")}<span data-o="pt"></span><span class="tpgrow"></span><button class="tpsm" data-act="ptclear" hidden>Reset</button></div>
+          <div class="tpvol" data-lane><canvas class="tpwave" width="600" height="60" aria-hidden="true"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="tpvfill"></polygon><polyline class="tpvline"></polyline></svg><div class="tpvcut tpvl"></div><div class="tpvcut tpvr"></div></div></div>
+        <div class="tpc3"><span class="tplab">Overall volume <input type="range" data-f="vol" min="0" max="100" step="1" value="${Math.round(c.vol * 100)}" aria-label="Clip volume"></span><span class="tplab" data-o="vol"></span><button class="tpsm" data-act="mute" aria-pressed="${c.mute}">${c.mute ? 'Muted' : 'Mute'}</button></div>
+      </div>
+      <div ${pane('extra')}>
+        ${i ? `<label class="tpchk2"><input type="checkbox" data-f="cont" ${c.cont ? 'checked' : ''}> Same play as the clip above (keeps the same number)</label>` : ''}
+        <div><div class="tpc3"><label class="tpchk2"><input type="checkbox" data-f="rp" ${c.rp ? 'checked' : ''}> Slow-motion replay after this clip</label>${tip('The replay plays right after the clip, with a REPLAY label and no clip sound.')}</div>
+          ${c.rp ? `<div class="tpvhead"><span>Replay this part</span><span data-o="rpt"></span><span class="tpgrow"></span><select data-f="rpRate" aria-label="Replay speed" style="width:auto"><option value="0.5"${c.rpRate === 0.25 ? '' : ' selected'}>Half speed</option><option value="0.25"${c.rpRate === 0.25 ? ' selected' : ''}>Quarter speed</option></select></div>${bar('tprpbar', 'rpIn', 'rpOut', 'Start of the replay', 'End of the replay')}` : ''}</div>
+        <div data-o="vrow" hidden><div class="tpc3"><span class="tplab">9:16 zoom <input type="range" data-f="vz" min="100" max="400" step="1" value="${Math.round((c.vz || 1) * 100)}" aria-label="Clip zoom in 9:16"></span><span class="tplab" data-o="vz"></span><button class="tpsm" data-act="vcenter">Center the clip</button>${tip('Zoom in, then drag the picture in the preview to choose the part of the clip that shows.')}</div></div>
+        <p class="tpnote" data-o="vnote">To zoom and move this clip for Shorts, switch to 9:16 Shorts at the top.</p>
+      </div>
+      </div>
+    </li>`; }
+  function fill(li, c){ const q = s => li.querySelector(s), len = c.out - c.in;
+    q('[data-o=in]').textContent = 'Start ' + fine(c.in); q('[data-o=out]').textContent = 'End ' + fine(c.out); q('[data-o=len]').textContent = 'Keeps ' + mmss(len) + ' of ' + mmss(c.dur);
+    q('[data-o=vol]').textContent = c.mute ? 'Muted' : Math.round(c.vol * 100) + '%'; setBar(li, 'tptrimbar', c.in, c.out, c.dur); lane(li, c); crop(li, c);
+    const [a, b] = tagWin(c); setBar(li, 'tptagbar', a, b, len); q('[data-o=tagt]').textContent = b - a > 0.9 ? `On at ${mmss(a)}, off at ${mmss(b)} (${(b - a).toFixed(1)} s)` : 'The clip is too short for the tag'; q('[data-o=tagrow]').hidden = !c.tag;
+    if (c.rp && q('.tprpbar')){ const [ri, ro] = rpWin(c); setBar(li, 'tprpbar', ri, ro, c.dur); q('[data-o=rpt]').textContent = `${fine(ri)} to ${fine(ro)}, lasts ${((ro - ri) / (c.rpRate || 0.5)).toFixed(1)} s`; }
+    q('[data-o=vrow]').hidden = S.fmt !== 'v'; q('[data-o=vnote]').hidden = S.fmt === 'v'; q('[data-o=vz]').textContent = Math.round((c.vz || 1) * 100) + '%';
+    q('[data-o=sum]').textContent = (c.player.trim() ? c.player.trim().toUpperCase() + ' · ' : '') + mmss(len) + (c.rp ? ' + replay' : '') + ' · '; const o = c.pos && c.pos[S.fmt]; q('[data-o=posrow]').hidden = !(o && (o.x || o.y)); }
+  function wave(li, c){ const k = li.querySelector('.tpwave'); if (!k || k.dataset.w) return; k.dataset.w = '1';
+    peaksOf(c.blob).then(p => { if (!p || !k.isConnected) return; const g = k.getContext('2d'), W = k.width, H = k.height, bw = W / p.length; g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.3)'; for (let i = 0; i < p.length; i++){ const h = Math.max(1, p[i] * H); g.fillRect(i * bw, (H - h) / 2, Math.max(1, bw), h); } }); }
+  function lane(li, c, focus){ const L = li.querySelector('[data-lane]'), P = c.pts, x = t => +(t / c.dur * 100).toFixed(3), y = v => +((1 - v) * 100).toFixed(2);
+    const line = P.length ? [[0, y(P[0].v)], ...P.map(p => [x(p.t), y(p.v)]), [100, y(P[P.length - 1].v)]] : [[0, 0], [100, 0]], str = a => a.map(p => p.join(',')).join(' ');
+    L.querySelector('.tpvline').setAttribute('points', str(line)); L.querySelector('.tpvfill').setAttribute('points', str(line.concat([[100, 100], [0, 100]])));
+    L.querySelector('.tpvl').style.width = x(c.in) + '%'; L.querySelector('.tpvr').style.width = (100 - x(c.out)) + '%';
+    for (const e of L.querySelectorAll('.tpvpt')) e.remove();
+    P.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tpvpt'; b.dataset.pi = i; b.style.left = x(p.t) + '%'; b.style.top = y(p.v) + '%';
+      b.setAttribute('aria-label', `Volume point at ${mmss(p.t)}: ${Math.round(p.v * 100)} percent. Arrow keys move it, Delete removes it.`); L.appendChild(b); if (i === focus) b.focus({preventScroll: true}); });
+    li.querySelector('[data-act=ptclear]').hidden = !P.length; li.querySelector('[data-o=pt]').textContent = focus != null && P[focus] ? `${mmss(P[focus].t)} · ${Math.round(P[focus].v * 100)}%` : '';
+    if (c.open !== false) wave(li, c); }
+  function crop(li, c){ const k = li.querySelector('[data-crop]'); if (!k || !c.pic) return; const g = k.getContext('2d'), n = k.width; g.clearRect(0, 0, n, n);
+    for (let y = 0; y < n; y += 16) for (let x = 0; x < n; x += 16){ g.fillStyle = (x + y) / 16 % 2 ? '#2E2E35' : '#3A3A42'; g.fillRect(x, y, 16, 16); }
+    const q = picGeom(c, n); g.drawImage(c.pic.img, q.x, q.y, q.w, q.h); li.querySelector('[data-o=picz]').textContent = Math.round((c.picZ || 1) * 100) + '%'; }
+  // a small picture of each clip for its top line, taken half a second into the kept part
+  const TH = new Map(); let tq = Promise.resolve();
+  const thumbOf = c => { const key = c.fk + '|' + c.in.toFixed(1), src = c.v.src, at = Math.min(c.dur - 0.05, c.in + 0.5);
+    if (!TH.has(key)) TH.set(key, tq = tq.then(async () => { const v = document.createElement('video'); v.muted = true; v.preload = 'auto'; v.src = src;
+      try { await new Promise(ok => { v.onloadeddata = ok; v.onerror = ok; setTimeout(ok, 5000); }); await seekTo(v, at); if (!v.videoWidth) return '';
+        const k = document.createElement('canvas'); k.width = 128; k.height = 72; const g = k.getContext('2d'), sc = Math.max(128 / v.videoWidth, 72 / v.videoHeight); g.drawImage(v, (128 - v.videoWidth * sc) / 2, (72 - v.videoHeight * sc) / 2, v.videoWidth * sc, v.videoHeight * sc); return k.toDataURL('image/jpeg', 0.7);
+      } catch(e){ return ''; } finally { v.removeAttribute('src'); v.load(); } }));
+    return TH.get(key); };
+  const thumb = (li, c) => { const im = li.querySelector('[data-o=thumb]'); if (im) thumbOf(c).then(u => { if (u && im.isConnected) im.src = u; }); };
+  // the whole video as coloured blocks under the preview; the slider sits on top of it
+  let stripKey = '';
+  function strip(a){ const key = a.map(s => s.k + s.len.toFixed(2) + (s.num || '')).join('|'); if (key === stripKey) return; stripKey = key; let n = 0;
+    $('tpblocks').innerHTML = a.map(s => `<span class="tpb-${s.k}${s.k === 'clip' && n++ % 2 ? ' tpalt' : ''}" style="flex-grow:${s.len.toFixed(3)}">${s.k === 'clip' ? s.num : s.k === 'replay' ? 'Replay' : s.k === 'intro' ? 'Intro' : s.k === 'hop' ? '' : 'Outro'}</span>`).join(''); }
+  const liOf = c => $('tplist').querySelector(`li[data-id="${c.id}"]`);
+  const clipOf = li => S.clips.find(c => c.id === +li.dataset.id);
+  const startOf = c => { const s = segs().find(x => x.c === c); return s ? s.start : 0; };
+  const tagTime = c => { const s = segs().find(x => x.c === c); if (!s) return 0; const [a, b] = tagWin(c); return s.start + Math.min(s.len - 0.03, b - a > 0.9 ? a + Math.min(1.1, (b - a) / 2) : Math.min(1.5, s.len / 2)); };
+  const picMoved = (li, c) => { crop(li, c); T = tagTime(c); show(); };
+  const peek = (c, t) => { T = startOf(c) + Math.min(Math.max(0, t - c.in), Math.max(0, c.out - c.in - 0.03)); show(); };
+  const peekRp = (c, t) => { const s = segs().find(x => x.c === c && x.k === 'replay'); if (s){ T = s.start + lim((t - s.in) / s.rate, 0, s.len - 0.03); show(); } };
+  function syncControls(){ $('tpintro').checked = S.intro; $('tpoutro').checked = S.outro; $('tpfade').value = String(S.fade); $('tptrans').value = S.trans === 'hop' ? 'hop' : 'fade'; $('tphand').value = S.handoff; $('tpsfx').value = Math.round(S.sfxVol * 100); $('tpdown').checked = S.down; $('tpfit').value = S.fit; $('tpmvol').value = Math.round(S.musicVol * 100); $('tploop').checked = S.loop; }
+  function render(){ const L = $('tplist'), n = S.clips.length, N = nums(); L.innerHTML = S.clips.map((c, i) => row(c, i, n, N)).join(''); [...L.children].forEach((li, i) => { fill(li, S.clips[i]); thumb(li, S.clips[i]); }); $('tpdrop').hidden = n > 0; undoUI();
+    { const hop = S.trans === 'hop'; $('tpfadewrap').hidden = hop; $('tphandwrap').hidden = !hop; $('tpsfxwrap').hidden = !hop; }
+    $('tpintronote').textContent = intro ? 'Intro: ' + mmss(intro.v.duration) : 'No intro video chosen yet.'; $('tpintrobtn').textContent = intro ? 'Change intro video' : 'Choose intro video';
+    $('tpoutronote').textContent = outro ? 'Outro: ' + mmss(outro.v.duration) : 'No outro video chosen yet.'; $('tpoutrobtn').textContent = outro ? 'Change outro video' : 'Choose outro video'; $('tpoutrodel').hidden = !outro;
+    $('tpmusicname').textContent = music ? music.name : ''; $('tpmusicbtn').textContent = music ? 'Change music' : 'Add background music'; $('tpmvolwrap').hidden = $('tpmusicdel').hidden = !music; }
+  const refocus = (c, sel) => { const li = liOf(c), e = li && li.querySelector(sel); if (e) e.focus({preventScroll: true}); };
+  async function addFiles(files){ if (busy) return; pause(); const failed = []; let first = null; msg('Opening the clips…');
+    for (const f of files){ try { const v = await mkVideo(f), l = S.clips[S.clips.length - 1], id = uid++;
+        const c = mkClip({id, name: f.name, label: l ? l.label : 'CROSSFIRE ARENA', tagIn: l ? l.tagIn : 0.4, tagOut: l ? l.tagOut : 4.4, pos: l ? JSON.parse(JSON.stringify(l.pos || {})) : {}}, f, v); S.clips.push(c); first = first || c; }
+      catch(e){ failed.push(f.name); } }
+    if (first) openOnly(first); save(); render(); if (first) T = tagTime(first); show();
+    msg(failed.length ? 'Could not open: ' + failed.join(', ') + '. Use MP4 files.' : '', failed.length ? 'err' : ''); }
+  async function split(c){ const s = cur && cur.k === 'clip' && cur.c === c ? cur : null, t = s ? c.in + lim(T - s.start, 0, s.len) : -1;
+    if (!s || t < c.in + MINLEN || t > c.out - MINLEN){ msg('Move the preview to the spot where you want to cut, inside this clip and at least half a second from each end. Then press Split.', 'err'); return; }
+    let v; try { v = await mkVideo(c.blob); } catch(e){ msg('Could not split this clip.', 'err'); return; }
+    const m = JSON.parse(JSON.stringify(metaOf(c))), b = mkClip({...m, id: uid++, in: t, out: c.out, cont: true, tag: false, open: true}, c.blob, v); b.pic = c.pic; b.rp = c.rp; c.rp = false; c.out = t;
+    S.clips.splice(S.clips.indexOf(c) + 1, 0, b); openOnly(b); save(); render(); T = startOf(b); show(); msg('Split in two. The second part counts as the same play; untick that on the clip if it is a new play.', 'ok'); refocus(b, '[data-act=show]'); }
+  async function evenOut(){ if (busy) return; pause(); msg('Listening to the clips…'); const rows = [];
+    for (const c of S.clips){ if (c.mute) continue; const b = await audioOf(c.blob); if (!b) continue; const d = b.getChannelData(0), e = Math.min(d.length, Math.floor(c.out * b.sampleRate)); let s = 0, n = 0; for (let i = Math.floor(c.in * b.sampleRate); i < e; i += 4){ s += d[i] * d[i]; n++; } const r = n ? Math.sqrt(s / n) : 0; if (r > 0.003) rows.push([c, r]); }
+    if (rows.length < 2){ msg('This needs at least two clips that have sound and are not muted.', 'err'); return; }
+    const target = Math.min(...rows.map(r => r[1])); for (const [c, r] of rows) c.vol = Math.max(0.05, Math.round(target / r * 100) / 100);
+    save(); render(); show(); msg(`Evened out ${rows.length} clips: the louder ones were turned down to match the quietest. Undo puts the old volumes back.`, 'ok'); }
+
+  $('tplist').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || busy) return; const li = b.closest('li'), i = S.clips.findIndex(c => c.id === +li.dataset.id), c = S.clips[i], act = b.dataset.act; if (!c) return;
+    if (act === 'tab'){ c.tab = b.dataset.t; for (const x of li.querySelectorAll('[data-act=tab]')) x.setAttribute('aria-pressed', x === b); for (const x of li.querySelectorAll('[data-pane]')) x.hidden = x.dataset.pane !== c.tab; if (c.tab === 'tag' && !playing){ T = tagTime(c); show(); } save(); return; }
+    if (act === 'fold'){ if (c.open === false) openOnly(c); else c.open = false; save(); render(); refocus(c, '[data-act=fold]'); return; }
+    const wasSolo = playing && solo === c; if (act !== 'split') pause(); else if (playing){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur) cur.v.pause(); mEl.pause(); clock(segs().total); }
+    if (act === 'show'){ T = tagTime(c); show(); return; }
+    if (act === 'solo'){ if (!wasSolo) play(c); return; }
+    if (act === 'split'){ split(c); return; }
+    if (act === 'nudge'){ setTimeout(() => thumb(li, c), 0); const d = +b.dataset.d * STEP, st = startOf(c); if (b.dataset.w === 'in'){ c.in = lim(c.in + d, 0, c.out - MINLEN); T = st; } else { c.out = lim(c.out + d, c.in + MINLEN, c.dur); T = st + (c.out - c.in) - 0.03; } fill(li, c); show(); save(); return; }
+    if (act === 'vcenter'){ c.vx = c.vy = 0; c.vz = 1; li.querySelector('[data-f=vz]').value = 100; fill(li, c); T = Math.max(startOf(c), Math.min(T, startOf(c) + c.out - c.in - 0.03)); show(); save(); return; }
+    if (act === 'piccenter' || act === 'picfit'){ if (!c.pic) return; c.picX = c.picY = 0; if (act === 'picfit'){ c.picZ = 1; li.querySelector('[data-f=picZ]').value = 100; } picMoved(li, c); save(); return; }
+    if (act === 'tagwhole'){ c.tagIn = 0; c.tagOut = 9999; save(); fill(li, c); T = tagTime(c); show(); return; }
+    if (act === 'tagall'){ const [a] = tagWin(c), o = c.tagOut == null ? 4.4 : c.tagOut; for (const x of S.clips){ x.tagIn = a; x.tagOut = o; } save(); render(); msg('Every clip now uses this name tag timing.', 'ok'); refocus(c, '[data-act=tagall]'); return; }
+    if (act === 'pic'){ picFor = c.id; $('tppicfile').click(); return; }
+    if (act === 'picdel'){ c.pic = null; save(); render(); T = tagTime(c); show(); refocus(c, '[data-act=pic]'); return; }
+    if (act === 'posreset'){ if (c.pos) delete c.pos[S.fmt]; save(); fill(li, c); T = tagTime(c); show(); li.querySelector('[data-act=show]').focus(); return; }
+    if (act === 'posall'){ const o = c.pos && c.pos[S.fmt]; for (const x of S.clips) x.pos = {...x.pos, [S.fmt]: o ? {...o} : undefined}; save(); render(); msg('Every clip now uses this tag position.', 'ok'); refocus(c, '[data-act=posall]'); return; }
+    if (act === 'ptclear'){ c.pts = []; lane(li, c); save(); return; }
+    if (act === 'mute'){ c.mute = !c.mute; b.setAttribute('aria-pressed', c.mute); b.textContent = c.mute ? 'Muted' : 'Mute'; fill(li, c); save(); return; }
+    if (act === 'del') S.clips.splice(i, 1);
+    else if (act === 'up' && i > 0) S.clips.splice(i - 1, 0, S.clips.splice(i, 1)[0]);
+    else if (act === 'down' && i < S.clips.length - 1) S.clips.splice(i + 1, 0, S.clips.splice(i, 1)[0]);
+    else return;
+    save(); render(); if (act !== 'del') T = startOf(c); show();
+    if (act === 'del') msg('Clip removed. Undo brings it back.'); else { const nb = liOf(c).querySelector(`[data-act=${act}]`); (nb.disabled ? liOf(c).querySelector('[data-act=show]') : nb).focus(); } });
+  $('tplist').addEventListener('input', e => { const f = e.target.dataset.f; if (!f || busy) return; const li = e.target.closest('li'), c = clipOf(li); if (!c) return; if (playing) pause(); const st = startOf(c), len = c.out - c.in;
+    if (f === 'player' || f === 'label'){ c[f] = e.target.value; const [a, b] = tagWin(c); if (T < st + a + 0.56 || T > st + b - 0.56) T = tagTime(c); }
+    else if (f === 'tag'){ c.tag = e.target.checked; T = tagTime(c); }
+    else if (f === 'cont' || f === 'rp' || f === 'rpRate'){ if (f === 'cont') c.cont = e.target.checked; else if (f === 'rp') c.rp = e.target.checked; else c.rpRate = +e.target.value === 0.25 ? 0.25 : 0.5;
+      save(); render(); if (f === 'cont') T = tagTime(c); else peekRp(c, rpWin(c)[0]); show(); refocus(c, `[data-f=${f}]`); return; }
+    else if (f === 'rpIn' || f === 'rpOut'){ const [a, b] = rpWin(c), v = +e.target.value; if (f === 'rpIn'){ c.rpIn = lim(v, 0, b - 0.3); c.rpOut = b; } else { c.rpIn = a; c.rpOut = lim(v, a + 0.3, c.dur); } fill(li, c); peekRp(c, f === 'rpIn' ? c.rpIn : c.rpOut - 0.03); return; }
+    else if (f === 'tagIn' || f === 'tagOut'){ const [a, b] = tagWin(c), v = +e.target.value;
+      if (f === 'tagIn'){ c.tagIn = Math.max(0, Math.min(v, b - 1)); c.tagOut = b >= len - 0.01 && c.tagOut > len ? c.tagOut : b; T = st + Math.min(len - 0.03, c.tagIn + 0.56); }
+      else { c.tagIn = a; c.tagOut = Math.max(v, a + 1); T = st + Math.max(0, Math.min(len - 0.03, Math.min(c.tagOut, len) - 0.56)); } }
+    else if (f === 'picZ'){ c.picZ = +e.target.value / 100; T = tagTime(c); }
+    else if (f === 'vz'){ c.vz = +e.target.value / 100; if (!cur || cur.c !== c) T = st + Math.min(1, len / 2); }
+    else if (f === 'vol') c.vol = +e.target.value / 100;
+    else if (f === 'in'){ c.in = Math.min(+e.target.value, c.out - MINLEN); T = st; }
+    else if (f === 'out'){ c.out = Math.max(+e.target.value, c.in + MINLEN); T = st + (c.out - c.in) - 0.03; }
+    fill(li, c); show(); });
+  $('tplist').addEventListener('change', e => { const li = e.target.closest('li'), c = li && clipOf(li);
+    if (c && e.target.dataset.f === 'player' && !c.pic) recall(c).then(ok => { if (!ok) return; save(); render(); T = tagTime(c); show(); msg(`Used the saved picture for ${c.player.trim().toUpperCase()}.`, 'ok'); });
+    if (c && e.target.dataset.f === 'in') thumb(li, c);
+    save(); });
+  $('tplist').addEventListener('pointerdown', e => { const L = e.target.closest('[data-lane]'); if (!L || busy || e.button) return; const li = L.closest('li'), c = clipOf(li); if (!c) return; e.preventDefault(); if (playing) pause();
+    const r = L.getBoundingClientRect(), at = ev => ({t: clamp((ev.clientX - r.left) / r.width) * c.dur, v: Math.round(clamp(1 - (ev.clientY - r.top) / r.height) * 100) / 100});
+    let i = e.target.dataset.pi != null ? +e.target.dataset.pi : -1;
+    if (i < 0){ const p = at(e); c.pts.push(p); c.pts.sort((a, b) => a.t - b.t); i = c.pts.indexOf(p); lane(li, c, i); peek(c, p.t); } else li.querySelector('[data-o=pt]').textContent = `${mmss(c.pts[i].t)} · ${Math.round(c.pts[i].v * 100)}%`;
+    try { L.setPointerCapture(e.pointerId); } catch(err){}
+    const move = ev => { const p = at(ev), lo = i > 0 ? c.pts[i - 1].t + 0.02 : 0, hi = i < c.pts.length - 1 ? c.pts[i + 1].t - 0.02 : c.dur; c.pts[i].t = Math.min(hi, Math.max(lo, p.t)); c.pts[i].v = p.v; lane(li, c, i); peek(c, c.pts[i].t); };
+    const up = () => { L.removeEventListener('pointermove', move); L.removeEventListener('pointerup', up); L.removeEventListener('pointercancel', up); save(); };
+    L.addEventListener('pointermove', move); L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up); });
+  $('tplist').addEventListener('pointerdown', e => { const k = e.target.closest('[data-crop]'); if (!k || busy || e.button) return; const li = k.closest('li'), c = clipOf(li); if (!c || !c.pic) return; e.preventDefault(); if (playing) pause(); k.focus({preventScroll: true});
+    const r = k.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, ox = c.picX || 0, oy = c.picY || 0; try { k.setPointerCapture(e.pointerId); } catch(err){} k.style.cursor = 'grabbing';
+    const move = ev => { c.picX = ox + (ev.clientX - x0) / r.width; c.picY = oy + (ev.clientY - y0) / r.height; picMoved(li, c); };
+    const up = () => { k.style.cursor = ''; k.removeEventListener('pointermove', move); k.removeEventListener('pointerup', up); k.removeEventListener('pointercancel', up); save(); };
+    k.addEventListener('pointermove', move); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); });
+  $('tplist').addEventListener('keydown', e => { const k = e.target.closest('[data-crop]'), d = {ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02]}[e.key]; if (!k || !d || busy) return; const li = k.closest('li'), c = clipOf(li); if (!c || !c.pic) return;
+    e.preventDefault(); if (playing) pause(); c.picX = (c.picX || 0) + d[0]; c.picY = (c.picY || 0) + d[1]; picMoved(li, c); save(); });
+  const dropPt = (li, c, i) => { c.pts.splice(i, 1); lane(li, c, Math.min(i, c.pts.length - 1)); save(); };
+  $('tplist').addEventListener('dblclick', e => { const L = e.target.closest('[data-lane]'); if (!L || busy) return; const li = L.closest('li'), c = clipOf(li); if (!c) return;   // the lane holds the pointer, so find the point by where the click landed
+    let best = -1, bd = 15; L.querySelectorAll('.tpvpt').forEach(b => { const q = b.getBoundingClientRect(), d = Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2); if (d < bd){ bd = d; best = +b.dataset.pi; } });
+    if (best >= 0) dropPt(li, c, best); });
+  $('tplist').addEventListener('keydown', e => { const b = e.target.closest('.tpvpt'); if (!b || busy) return; const li = b.closest('li'), c = clipOf(li), i = +b.dataset.pi, p = c && c.pts[i]; if (!p) return;
+    const d = {ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05]}[e.key];
+    if (d){ e.preventDefault(); if (playing) pause(); const lo = i > 0 ? c.pts[i - 1].t + 0.02 : 0, hi = i < c.pts.length - 1 ? c.pts[i + 1].t - 0.02 : c.dur; p.t = Math.min(hi, Math.max(lo, p.t + d[0])); p.v = Math.round(clamp(p.v + d[1]) * 100) / 100; lane(li, c, i); peek(c, p.t); save(); }
+    else if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); dropPt(li, c, i); } });
+  /* drag a clip by its grip to reorder */
+  const unmark = () => { for (const li of $('tplist').children) li.classList.remove('tpdb', 'tpda', 'tpdrag'); };
+  $('tplist').addEventListener('dragstart', e => { const gp = e.target.closest('.tpgrip'); if (!gp || busy){ e.preventDefault(); return; } const li = gp.closest('li'); dragId = +li.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId)); try { e.dataTransfer.setDragImage(li, 20, 20); } catch(err){} li.classList.add('tpdrag'); });
+  $('tplist').addEventListener('dragover', e => { if (!dragId) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'move'; const li = e.target.closest('li'); for (const x of $('tplist').children) x.classList.remove('tpdb', 'tpda'); if (!li || +li.dataset.id === dragId) return; const r = li.getBoundingClientRect(); li.classList.add(e.clientY < r.top + r.height / 2 ? 'tpdb' : 'tpda'); });
+  $('tplist').addEventListener('drop', e => { if (!dragId) return; e.preventDefault(); e.stopPropagation(); const li = e.target.closest('li'), c = S.clips.find(x => x.id === dragId); dragId = 0; unmark(); if (!li || !c || +li.dataset.id === c.id) return;
+    const r = li.getBoundingClientRect(), after = e.clientY >= r.top + r.height / 2; pause(); S.clips.splice(S.clips.indexOf(c), 1); const j = S.clips.findIndex(x => x.id === +li.dataset.id); S.clips.splice(j + (after ? 1 : 0), 0, c); save(); render(); T = startOf(c); show(); });
+  $('tplist').addEventListener('dragend', () => { dragId = 0; unmark(); });
+
+  /* ---- controls ---- */
+  $('tppicfile').addEventListener('change', async e => { const f = e.target.files[0], c = S.clips.find(c => c.id === picFor); e.target.value = ''; if (!f || !c) return; pause();
+    try { c.pic = {blob: f, name: f.name, img: await loadImg(f)}; c.picZ = 1; c.picX = c.picY = 0; save(); render(); T = tagTime(c); show(); msg(''); } catch(err){ msg('Could not open that picture. Use a PNG or JPG file.', 'err'); } });
+  /* in the preview: drag the name tag to move it (kept per clip and per shape); in 9:16, drag anywhere else to move the clip */
+  const toCv = e => { const r = cv.getBoundingClientRect(); return {x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height}; };
+  const onTag = p => tagBox && !playing && !busy && p.x >= tagBox.x - 12 && p.x <= tagBox.x + tagBox.w + 12 && p.y >= tagBox.y - 12 && p.y <= tagBox.y + tagBox.h + 12;
+  const canPan = () => S.fmt === 'v' && !playing && !busy && cur && cur.c;
+  cv.style.touchAction = 'none';
+  cv.addEventListener('pointermove', e => { if (!drag) cv.style.cursor = onTag(toCv(e)) ? 'move' : canPan() ? 'grab' : ''; });
+  cv.addEventListener('pointerdown', e => { const p = toCv(e); if (e.button || !cur || !cur.c) return; const tagHit = cur.k === 'clip' && onTag(p); if (!tagHit && !canPan()) return; e.preventDefault(); const s = cur, c = s.c, f = S.fmt, local = lastLocal; drag = true;
+    try { cv.setPointerCapture(e.pointerId); } catch(err){}
+    let move;
+    if (tagHit){ const b = tagBox, o = (c.pos && c.pos[f]) || {x: 0, y: 0}; move = ev => { const q = toCv(ev); c.pos = {...c.pos, [f]: {x: Math.round(lim(o.x + q.x - p.x, -b.bx0, cv.width - b.w - b.bx0)), y: Math.round(lim(o.y + q.y - p.y, -b.by0, cv.height - b.h - b.by0))}}; if (cur === s && !playing) paint(cx, s, local, true); }; }
+    else { const ox = c.vx || 0, oy = c.vy || 0; cv.style.cursor = 'grabbing'; move = ev => { const q = toCv(ev); c.vx = ox + (q.x - p.x) / cv.width; c.vy = oy + (q.y - p.y) / cv.height; if (cur === s && !playing) paint(cx, s, local, true); }; }
+    const up = () => { drag = false; cv.style.cursor = ''; cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); save(); const li = liOf(c); if (li) fill(li, c); };
+    cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); });
+  $('tpplay').addEventListener('click', () => playing ? pause() : play());
+  $('tpscrub').addEventListener('input', e => { if (busy) return; if (playing){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur) cur.v.pause(); mEl.pause(); sfxEl.out.pause(); sfxEl.in.pause(); } hopView = true; T = +e.target.value / 100; show(); });
+  // while a clip is being worked on in the list, the preview shows the plain frame, not the wall
+  for (const ev of ['input', 'pointerdown', 'keydown']) $('tplist').addEventListener(ev, () => { hopView = false; }, true);
+  $('tpundo').addEventListener('click', undo); $('tpredo').addEventListener('click', redo);
+  $('tpadd').addEventListener('click', () => $('tpfiles').click());
+  $('tpfiles').addEventListener('change', e => { const f = [...e.target.files]; e.target.value = ''; if (f.length) addFiles(f); });
+  const R = $('tpright');
+  R.addEventListener('dragover', e => { if (dragId) return; e.preventDefault(); R.classList.add('tpover'); });
+  R.addEventListener('dragleave', e => { if (!R.contains(e.relatedTarget)) R.classList.remove('tpover'); });
+  R.addEventListener('drop', e => { if (dragId) return; e.preventDefault(); R.classList.remove('tpover'); const f = [...e.dataTransfer.files].filter(x => x.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(x.name)); if (f.length) addFiles(f); });
+  for (const b of document.querySelectorAll('[data-tpfmt]')) b.addEventListener('click', () => { if (busy) return; pause(); S.fmt = b.dataset.tpfmt; size(); save(); render(); show(); });
+  const opt = (id, key, conv) => $(id).addEventListener('change', e => { if (busy) return; pause(); S[key] = conv(e.target); save(); render(); show(); });
+  opt('tpintro', 'intro', t => t.checked); opt('tpoutro', 'outro', t => t.checked); opt('tpfade', 'fade', t => +t.value); opt('tpdown', 'down', t => t.checked); opt('tpfit', 'fit', t => t.value); opt('tploop', 'loop', t => t.checked); opt('tptrans', 'trans', t => t.value); opt('tphand', 'handoff', t => { const x = lim(+t.value || 4.6, 0.5, 60); t.value = x; return x; });
+  $('tpsfx').addEventListener('input', e => { S.sfxVol = +e.target.value / 100; }); $('tpsfx').addEventListener('change', save);
+  $('tpintrobtn').addEventListener('click', () => $('tpintrofile').click());
+  $('tpintrofile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; pause();
+    try { const v = await mkVideo(f); intro = {v, blob: f}; put('intro', f); S.intro = true; syncControls(); save(); render(); T = 0; show(); msg(''); } catch(err){ msg('Could not open that intro video. Use an MP4 file.', 'err'); } });
+  $('tpoutrobtn').addEventListener('click', () => $('tpoutrofile').click());
+  $('tpoutrofile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; pause();
+    try { const v = await mkVideo(f); outro = {v, blob: f}; put('outro', f); S.outro = true; syncControls(); save(); render(); const a = segs(); T = a[a.length - 1].start; show(); msg(''); } catch(err){ msg('Could not open that outro video. Use an MP4 file.', 'err'); } });
+  $('tpoutrodel').addEventListener('click', () => { pause(); outro = null; del('outro'); save(); render(); show(); $('tpoutrobtn').focus(); });
+  $('tpmusicbtn').addEventListener('click', () => $('tpmusicfile').click());
+  const setMusic = (blob, name) => new Promise(res => { const url = URL.createObjectURL(blob), a = new Audio(); a.onloadedmetadata = () => { if (music) URL.revokeObjectURL(mEl.src); music = {blob, name}; mEl.src = url; res(true); }; a.onerror = () => { URL.revokeObjectURL(url); res(false); }; a.src = url; });
+  $('tpmusicfile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; pause();
+    if (await setMusic(f, f.name)){ put('music', f); save(); render(); msg(''); } else msg('Could not open that music file. Use MP3, WAV or M4A.', 'err'); });
+  $('tpmusicdel').addEventListener('click', () => { pause(); if (music) URL.revokeObjectURL(mEl.src); music = null; mEl.removeAttribute('src'); del('music'); save(); render(); $('tpmusicbtn').focus(); });
+  $('tpmvol').addEventListener('input', e => { S.musicVol = +e.target.value / 100; mEl.volume = clamp(S.musicVol); }); $('tpmvol').addEventListener('change', save);
+  $('tpeven').addEventListener('click', evenOut);
+  addEventListener('keydown', e => { if ($('tp').hidden) return; const tag = e.target.tagName, typing = tag === 'TEXTAREA' || (tag === 'INPUT' && !/^(range|checkbox|file)$/.test(e.target.type));
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key)){ if (typing) return; e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); return; }
+    if (e.code !== 'Space' || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag)) return; e.preventDefault(); playing ? pause() : play(); });
+
+  /* ---- project file: the settings, names, trims and pictures in one file. The clips themselves are picked again when it is opened ---- */
+  const dataUrl = blob => new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(''); f.readAsDataURL(blob); });
+  const saveAs = (blob, name) => { const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); };
+  $('tpprojsave').addEventListener('click', async () => { if (busy) return; if (!S.clips.length){ msg('There is nothing to save yet. Add a clip first.', 'err'); return; }
+    const pics = {}, files = {}; for (const c of S.clips){ files[c.fk] = c.name; if (c.pic) pics[c.id] = await dataUrl(c.pic.blob); }
+    saveAs(new Blob([JSON.stringify({app: 'crossfire-top-plays', version: 1, state: state(), files, pics})], {type: 'application/json'}), 'top-plays-project.json');
+    msg('Saved top-plays-project.json to your Downloads folder. Whoever opens it also needs the clip files.', 'ok'); });
+  $('tpprojopen').addEventListener('click', () => { if (!busy) $('tpprojfile').click(); });
+  $('tpprojfile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j = null; try { j = JSON.parse(await f.text()); } catch(err){}
+    if (!j || j.app !== 'crossfire-top-plays' || !j.state || !Array.isArray(j.state.clips)){ msg('That is not a Top Plays project file.', 'err'); return; }
+    pending = j; const names = [...new Set(j.state.clips.map(m => (j.files && j.files[m.fk]) || m.name))];
+    $('tpprojnote').textContent = `This project uses ${names.length} clip file${names.length === 1 ? '' : 's'}: ${names.join(', ')}. Choose ${names.length === 1 ? 'it' : 'them'} from your computer. Your current clips will be replaced; Undo brings them back.`; $('tpproj').hidden = false; $('tpprojpick').focus(); });
+  $('tpprojpick').addEventListener('click', () => $('tpprojfiles').click());
+  $('tpprojcancel').addEventListener('click', () => { pending = null; $('tpproj').hidden = true; $('tpprojopen').focus(); });
+  $('tpprojfiles').addEventListener('change', async e => { const fs = [...e.target.files]; e.target.value = ''; const j = pending; if (!fs.length || !j || busy) return; pause(); msg('Opening the project…');
+    const by = new Map(fs.map(f => [f.name.toLowerCase(), f])), out = [], missing = new Set(), fk = new Map();
+    for (const m of j.state.clips){ const nm = (j.files && j.files[m.fk]) || m.name, f = by.get(String(nm).toLowerCase()); if (!f){ missing.add(nm); continue; }
+      try { const v = await mkVideo(f), id = uid++; if (!fk.has(m.fk)) fk.set(m.fk, 'c' + id); const c = mkClip({...m, id, fk: fk.get(m.fk), name: f.name}, f, v);
+        const d = j.pics && j.pics[m.id]; if (d) try { const b = await (await fetch(d)).blob(); c.pic = {blob: b, name: m.pic || 'picture', img: await loadImg(b)}; } catch(err){}
+        out.push(c); } catch(err){ missing.add(nm); } }
+    if (!out.length){ msg('None of the files you chose match this project. It needs: ' + [...missing].join(', ') + '.', 'err'); return; }
+    for (const k of SET) if (k in j.state) S[k] = j.state[k]; S.clips = out; openOnly(out.find(c => c.open !== false) || out[0]); pending = null; $('tpproj').hidden = true; syncControls(); size(); save(); render(); T = 0; show();
+    msg(missing.size ? 'Project opened, but these clips were left out because their files were not chosen: ' + [...missing].join(', ') + '.' : 'Project opened.', missing.size ? 'err' : 'ok'); });
+
+  /* ---- download: every frame is drawn and encoded here, the sound is mixed separately ---- */
+  const addScript = src => new Promise((ok, bad) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); bad(new Error('Could not load the video tool. Check the internet connection')); }; document.head.appendChild(e); });
+  const seekTo = (v, t) => new Promise(res => { if (Math.abs(v.currentTime - t) < 0.001 && v.readyState >= 2 && !v.seeking) return res();
+    let done = false; const fin = () => { if (done) return; done = true; v.removeEventListener('seeked', fin); clearTimeout(to); res(); }, to = setTimeout(fin, 4000); v.addEventListener('seeked', fin); v.currentTime = t; });
+  async function mixAudio(a){ const off = new OfflineAudioContext(2, Math.ceil(a.total * SR), SR), quiet = []; let any = false;
+    for (const s of a){ if (s.mute || s.vol <= 0) continue; const b = await audioOf(s.blob); if (!b){ if (s.k === 'clip') quiet.push(s.c.name); continue; } any = true;
+      const src = off.createBufferSource(), g = off.createGain(), fi = s.afi, fo = s.afo, end = s.start + s.len; src.buffer = b;
+      if (fi || fo){ g.gain.setValueAtTime(fi ? 0 : s.vol, s.start); if (fi) g.gain.linearRampToValueAtTime(s.vol, s.start + fi); if (fo){ g.gain.setValueAtTime(s.vol, Math.max(s.start + fi, end - fo)); g.gain.linearRampToValueAtTime(0, end); } } else g.gain.value = s.vol;
+      let node = src; const P = s.c && s.c.pts;
+      if (P && P.length){ const k = off.createGain(); k.gain.setValueAtTime(curve(P, s.in), s.start); for (const p of P) if (p.t > s.in && p.t < s.out) k.gain.linearRampToValueAtTime(p.v, s.start + p.t - s.in); k.gain.linearRampToValueAtTime(curve(P, s.out), end); src.connect(k); node = k; }
+      node.connect(g).connect(off.destination); src.start(s.start, s.in, s.len); }
+    if (music){ const b = await audioOf(music.blob), [ms, me] = musicSpan(a); if (b && me > ms){ any = true; const src = off.createBufferSource(), g = off.createGain(); src.buffer = b; src.loop = true;
+        g.gain.setValueAtTime(S.musicVol, ms); g.gain.setValueAtTime(S.musicVol, Math.max(ms, me - 1)); g.gain.linearRampToValueAtTime(0, me); src.connect(g).connect(off.destination); src.start(ms); src.stop(me); } }
+    if (S.sfxVol > 0) for (const h of a) if (h.k === 'hop') for (const [n, at] of [['out', h.start - h.pull], ['in', h.start + 0.05]]){ const b = await sfxBuf(n); if (!b) continue; any = true; const src = off.createBufferSource(), g = off.createGain(); src.buffer = b; g.gain.value = S.sfxVol; src.connect(g).connect(off.destination); src.start(Math.max(0, at)); }
+    return {buf: any ? await off.startRendering() : null, quiet}; }
+  async function build(fmt, note){ const a = segs(), v = fmt === 'v', W = v ? 1080 : 1920, H = v ? 1920 : 1080, N = Math.max(1, Math.round(a.total * FPS));
+    if (!window.Mp4Muxer) await addScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js');
+    msg(note + 'Getting the sound ready…'); const {buf, quiet} = await mixAudio(a); if (a.hop) await wallLoad(a);
+    let cfg = null; for (const codec of ['avc1.64002a', 'avc1.4d002a', 'avc1.42002a']) for (const hardwareAcceleration of ['prefer-hardware', 'prefer-software', 'no-preference']){ if (cfg) break; const x = {width: W, height: H, bitrate: 12e6, framerate: FPS, codec, hardwareAcceleration}; try { if ((await VideoEncoder.isConfigSupported(x)).supported) cfg = x; } catch(e){} }
+    if (!cfg) throw new Error('This browser cannot make MP4 videos. Use Chrome or Edge');
+    let acfg = null, aname = ''; if (buf) for (const [codec, name] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]){ const x = {codec, sampleRate: SR, numberOfChannels: 2, bitrate: 192000}; try { if ((await AudioEncoder.isConfigSupported(x)).supported){ acfg = x; aname = name; break; } } catch(e){} }
+    const mux = new Mp4Muxer.Muxer({target: new Mp4Muxer.ArrayBufferTarget(), video: {codec: 'avc', width: W, height: H, frameRate: FPS}, ...(acfg ? {audio: {codec: aname, numberOfChannels: 2, sampleRate: SR}} : {}), fastStart: 'in-memory'});
+    const ec = document.createElement('canvas'); ec.width = W; ec.height = H; const g = ec.getContext('2d'); let bad = null, enc = null, ae = null;
+    try {
+      enc = new VideoEncoder({output: (k, m) => mux.addVideoChunk(k, m), error: e => { bad = e; }}); enc.configure(cfg);
+      for (let f = 0; f < N; f++){ if (bad) throw bad; if (cancel) throw new Error('cancelled');
+        const t = f / FPS, s = segAt(a, t), local = Math.min(Math.max(0, t - s.start), s.len - 0.5 / FPS); for (const [vv, tt] of needs(s, local)) await seekTo(vv, tt); paint(g, s, local);
+        const fr = new VideoFrame(ec, {timestamp: Math.round(f * 1e6 / FPS), duration: Math.round(1e6 / FPS)}); enc.encode(fr, {keyFrame: f % (FPS * 2) === 0}); fr.close();
+        while (enc.encodeQueueSize > 8 && !bad) await sleep(4);
+        if (f % 10 === 0){ msg(`${note}Making the video: ${Math.round(f / N * 100)}%. Keep this tab open and in front.`); if (ec.width === cv.width) cx.drawImage(ec, 0, 0); } }
+      await enc.flush(); if (bad) throw bad;
+      if (acfg){ ae = new AudioEncoder({output: (k, m) => mux.addAudioChunk(k, m), error: e => { bad = e; }}); ae.configure(acfg);
+        const L = buf.getChannelData(0), Rr = buf.numberOfChannels > 1 ? buf.getChannelData(1) : L, CH = 4800;
+        for (let o = 0; o < buf.length; o += CH){ if (bad) throw bad; const n = Math.min(CH, buf.length - o), d = new Float32Array(n * 2); d.set(L.subarray(o, o + n), 0); d.set(Rr.subarray(o, o + n), n);
+          const ad = new AudioData({format: 'f32-planar', sampleRate: SR, numberOfFrames: n, numberOfChannels: 2, timestamp: Math.round(o * 1e6 / SR), data: d}); ae.encode(ad); ad.close(); while (ae.encodeQueueSize > 30 && !bad) await sleep(2); }
+        await ae.flush(); if (bad) throw bad; }
+      mux.finalize(); return {blob: new Blob([mux.target.buffer], {type: 'video/mp4'}), secs: a.total, sound: !!acfg, quiet, w: W, h: H};
+    } finally { for (const x of [enc, ae]) if (x && x.state !== 'closed') try { x.close(); } catch(e){} } }
+  // things worth a second look before a long export
+  async function issues(){ const out = [], N = nums();
+    if (S.intro && !intro) out.push({t: 'No intro video is chosen, so the video will start without one.'});
+    if (S.outro && !outro) out.push({t: 'No outro video is chosen, so the video will end without one.'});
+    for (const c of S.clips){ const n = N.get(c.id), who = `Play ${n.num}${n.play ? '' : ' (continued)'}, ${c.name}`, len = c.out - c.in, [a, b] = tagWin(c);
+      if (c.tag && !c.player.trim()) out.push({t: `${who}: the name tag has no player name.`, id: c.id});
+      if (c.tag && b - a <= 0.9) out.push({t: `${who}: too short to show the name tag.`, id: c.id});
+      if (len < 1.5) out.push({t: `${who}: only ${len.toFixed(1)} seconds long.`, id: c.id});
+      if (c.mute) out.push({t: `${who}: muted.`, id: c.id});
+      else if (!(await audioOf(c.blob))) out.push({t: `${who}: no sound could be read from this file.`, id: c.id}); }
+    return out; }
+  async function runExport(fmts){ if (busy) return; busy = true; cancel = false; $('tpcheck').hidden = true; $('tpexport').textContent = 'Cancel';
+    for (const e of $('tp').querySelectorAll('button,input,select')) if (e.id !== 'tpexport' && e.id !== 'tphome'){ e.dataset.was = e.disabled ? '1' : ''; e.disabled = true; }
+    const done = []; lastAll = [];
+    try { await fonts();
+      for (let i = 0; i < fmts.length; i++){ const r = await build(fmts[i], fmts.length > 1 ? `Video ${i + 1} of ${fmts.length}. ` : ''), name = `crossfire-top-plays-${fmts[i] === 'v' ? '9x16' : '16x9'}.mp4`; saveAs(r.blob, name); last = r; lastAll.push(r); done.push(`${name} (${mmss(r.secs)}, ${Math.round(r.blob.size / 1048576)} MB${r.sound ? '' : ', no sound'})`); if (i < fmts.length - 1) await sleep(800); }
+      msg(`Saved to your Downloads folder: ${done.join(' and ')}.` + (last.quiet.length ? ' No sound could be read from: ' + last.quiet.join(', ') + '.' : '') + (fmts.length > 1 ? ' If only one file arrived, allow this page to download more than one file.' : ''), 'ok'); }
+    catch(err){ msg((err.message === 'cancelled' ? 'Stopped.' : 'Could not make the video: ' + err.message + '.') + (done.length ? ' Already saved: ' + done.join(', ') + '.' : ' No video was saved.'), 'err'); }
+    busy = false; $('tpexport').textContent = 'Download video'; for (const e of $('tp').querySelectorAll('button,input,select')) if ('was' in e.dataset){ e.disabled = e.dataset.was === '1'; delete e.dataset.was; }
+    undoUI(); show(); }
+  async function askExport(fmts){ if (busy){ cancel = true; return; } pause();
+    if (!S.clips.length){ msg('Add at least one clip first.', 'err'); return; }
+    if (!window.VideoEncoder || !window.AudioEncoder || !window.OfflineAudioContext){ msg('This browser cannot make videos. Open the app in Chrome or Edge.', 'err'); return; }
+    msg('Checking the clips…'); const list = await issues(); msg('');
+    if (!list.length) return runExport(fmts);
+    want = fmts; $('tpchecklist').innerHTML = list.map(x => `<li><span>${esc(x.t)}</span>${x.id ? `<button class="tpsm" data-goto="${x.id}">Show</button>` : ''}</li>`).join(''); $('tpcheck').hidden = false; $('tpcheckgo').focus(); $('tpcheck').scrollIntoView({block: 'nearest'}); }
+  $('tpexport').addEventListener('click', () => askExport([S.fmt]));
+  $('tpexport2').addEventListener('click', () => askExport(['h', 'v']));
+  $('tpcheckgo').addEventListener('click', () => runExport(want));
+  $('tpcheckback').addEventListener('click', () => { $('tpcheck').hidden = true; $('tpexport').focus(); });
+  $('tpchecklist').addEventListener('click', e => { const b = e.target.closest('[data-goto]'), c = b && S.clips.find(c => c.id === +b.dataset.goto); if (!c || busy) return; pause(); openOnly(c); c.tab = 'tag'; save(); render(); T = tagTime(c); show(); const li = liOf(c); li.scrollIntoView({block: 'nearest'}); li.querySelector('[data-f=player]').focus({preventScroll: true}); });
+
+  /* ---- start up ---- */
+  const fonts = () => Promise.all(["italic 900 300px Inter", "900 36px Inter", "700 17px Inter"].map(f => document.fonts.load(f, '7KORR').catch(() => {})));
+  async function restore(){ let j = null; try { j = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
+    if (j){ for (const k of SET) if (k in j) S[k] = j[k]; uid = Math.max(uid, +j.uid || 1); }
+    syncControls(); size(); rosterList();
+    let ib = null; if (/^https?:$/.test(location.protocol)) try { const r = await fetch('topplays/intro.mp4'); if (r.ok) ib = await r.blob(); } catch(e){}
+    const own = await get('intro'); if (own) ib = own;
+    if (ib) try { intro = {v: await mkVideo(ib), blob: ib}; } catch(e){}
+    const ob = await get('outro'); if (ob) try { outro = {v: await mkVideo(ob), blob: ob}; } catch(e){}
+    const blobs = new Map();
+    for (const m of (j && j.clips) || []){ const fk = m.fk || 'c' + m.id; if (!blobs.has(fk)) blobs.set(fk, await get(fk)); const blob = blobs.get(fk); if (!blob) continue;
+      try { const c = mkClip(m, blob, await mkVideo(blob)); uid = Math.max(uid, c.id + 1); stored.add(c.fk);
+        const pb = m.pic ? await get('p' + c.id) : null; if (pb) try { c.pic = {blob: pb, name: m.pic, img: await loadImg(pb)}; storedPics.set(c.id, c.pic); } catch(e){}
+        S.clips.push(c); } catch(e){} }
+    { const o = S.clips.find(c => c.open !== false) || S.clips[0]; if (o) openOnly(o); }
+    const mb = await get('music'); if (mb) await setMusic(mb, (j && j.music) || 'Music');
+    await fonts(); lastSnap = snap(); render(); show(); }
+  return {
+    open(){ $('tp').hidden = false; if (!$('tplogo').src) $('tplogo').src = document.querySelector('#home1 img').src; document.title = 'Crossfire Top Plays'; if (!ready) ready = restore(); else show(); },
+    close(){ if (playing) pause(); if (busy) cancel = true; $('tp').hidden = true; document.title = 'NA Report Graphics Kit'; },
+    _tag: (g, num, name, label) => drawTag(g, num, {player: name, label}, {n: 1, w: 1, r: 1}),
+    _state: () => ({S, T, tag: !!tagBox, cur: cur ? cur.k : '', rate: cur ? cur.v.playbackRate : 1, vol: cur ? cur.v.volume : null, playing, busy, intro: !!intro, outro: !!outro, music: !!music, total: segs().total, segs: segs().map(s => s.k + ':' + s.len.toFixed(2)), nums: [...nums().values()].map(n => n.num + (n.play ? '' : '+')), hist: hist.length, fut: fut.length, roster: Object.keys(roster), last, lastAll})
+  };
+})();
+</script>

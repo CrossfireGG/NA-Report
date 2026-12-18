@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link crossorigin="anonymous" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap">
+<link crossorigin="anonymous" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,900;1,14..32,900&display=swap">
 <style>
 /* App shell */
 *{box-sizing:border-box;min-width:0}
@@ -18,6 +19,15 @@ button{background:#1F1F23;border:1px solid #34343A;border-radius:8px;padding:9px
 button:hover{background:#2A2A30}button.pri{background:#D52B1E;border-color:#D52B1E;color:#fff;font-weight:600}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #5B8CFF;outline-offset:2px}
 input,select{background:#151518;border:1px solid #34343A;border-radius:7px;padding:8px 10px;width:100%;min-height:38px}
+#home{position:fixed;inset:0;z-index:1000;background:#0B0B0C;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:24px;overflow:auto}
+#home h1{margin:0;font:400 54px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.04em;color:#fff}
+#home .cards{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;width:100%;max-width:820px}
+#home .card{flex:1 1 300px;max-width:390px;min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#17171B;border:2px solid #2A2A31;border-radius:16px;padding:24px;font-size:15px;color:#C8CBD2}
+#home .card:not(:disabled):hover{border-color:#D52B1E;background:#1D1D22}
+#home .card:disabled{cursor:default;border-style:dashed}#home .card.hpic .hlogo{width:330px;height:119px;flex:none;object-fit:contain;margin:0}#home .card .soon{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#9A9DA6}
+#home .card .big{font:400 40px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.06em;color:#fff}
+#home .card.hpic{padding:0;overflow:hidden;background:#111}#home .card.hpic img{display:block;width:340px;height:340px;max-width:100%;margin:0 auto;object-fit:cover}
+#homebtn{min-height:32px;padding:5px 10px;font-size:13px;align-self:flex-start;color:#C8CBD2}
 #app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100%}
 #side{background:#111113;border-right:1px solid #222226;padding:16px 12px;display:flex;flex-direction:column;gap:10px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .sidebox{display:flex;flex-direction:column;gap:8px;background:#17171B;border:1px solid #25252B;border-radius:10px;padding:10px}
@@ -177,8 +187,17 @@ body.obs #app{display:none}
 </style>
 </head>
 <body>
+<div id="home" hidden>
+  <h1>Pick a show</h1>
+  <div class="cards">
+    <button class="card hpic" id="home1" aria-label="Crossfire Top Plays: open the video maker"><img class="hlogo" alt="" src="__HOME_TWO__"></button>
+    <button class="card hpic" id="home2" aria-label="NA Report: open the graphics kit"><img alt="" src="__HOME_NA__"></button>
+  </div>
+</div>
+<!--__TOPPLAYS__-->
 <div id="app">
   <aside id="side">
+    <button id="homebtn">&larr; All shows</button>
     <div class="brandrow" aria-label="NA Report"><span class="na">NA</span><span class="rep"><span>REPORT</span></span></div>
 
     <div class="steps3" aria-label="Steps">
@@ -1061,7 +1080,15 @@ if (P.has('program')){
   $('toolsopen').addEventListener('click', () => { location.hash = view; setTools(true); });
   $('movebtn').addEventListener('click', () => setTools(!tools));
   $('toolsdone').addEventListener('click', () => setTools(false));
+  const showHome = on => { $('home').hidden = !on; if (on) $('home2').focus(); };
+  $('home2').addEventListener('click', () => { location.hash = page || view; showHome(false); });
+  $('homebtn').addEventListener('click', () => { location.hash = 'home'; showHome(true); });
+  const showTP = on => { if ($('tp').hidden === !on) return; $('app').hidden = on; on ? TopPlays.open() : TopPlays.close(); };
+  $('home1').addEventListener('click', () => { location.hash = 'topplays'; });
+  $('tphome').addEventListener('click', () => { location.hash = 'home'; });
+  showHome(!location.hash.slice(1) || location.hash === '#home'); showTP(location.hash === '#topplays');
   addEventListener('hashchange', () => { const h = location.hash.slice(1);
+    showHome(!h || h === 'home'); showTP(h === 'topplays');
     if (PAGES.includes(h)) { if (page !== h) showPage(h); }
     else if (h in NAMES && (h !== view || page)){ view = h; showPage(null); refresh(); } });
 
