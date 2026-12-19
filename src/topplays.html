@@ -22,6 +22,11 @@
 .tprow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tprow > label, .tprow > .tplab{font-size:13px;color:#C8CBD2;display:flex;align-items:center;gap:8px}
 .tprow select{width:auto}
+.tprow input[type=text]{width:230px}
+.tppd summary{font-size:13px;color:#C8CBD2;cursor:pointer;margin:6px 0}
+#tpmore > summary{font-weight:600;color:#E8E9EC;margin-top:10px}
+#tpmore h3{margin-top:14px}
+.tppd input[type=number]{width:74px}
 .tprow input[type=checkbox]{width:auto;min-height:auto}
 .tprow input[type=range]{width:140px;padding:0;border:0;background:none;min-height:24px}
 .tpnote{font-size:12px;color:#8D919B;margin:0}
@@ -60,7 +65,7 @@
 .tpc3 button[aria-pressed=true]{background:#0A3161;border-color:#0A3161;color:#fff}
 .tpvhead{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8D919B;height:34px}
 .tpvhead [data-o=pt]{letter-spacing:0;text-transform:none;font-size:12px;color:#C8CBD2;font-variant-numeric:tabular-nums}
-.tpvol{position:relative;height:60px;margin:6px 7px 8px;background:#1B1B20;border:1px solid #2A2A31;border-radius:6px;cursor:crosshair;touch-action:none}
+.tpvol{position:relative;height:60px;margin:6px 7px 8px;background:#1B1B20;border:1px solid #2A2A31;border-radius:6px}
 .tpvol svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
 .tpvline{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke}.tpvfill{fill:rgba(213,43,30,.35);stroke:none}
 .tpvcut{position:absolute;top:0;bottom:0;background:rgba(11,11,12,.72);pointer-events:none}.tpvcut.tpvl{left:0;border-radius:5px 0 0 5px}.tpvcut.tpvr{right:0;border-radius:0 5px 5px 0}
@@ -86,7 +91,7 @@
 .tpstrip{position:relative;flex:1;height:36px;border-radius:6px;background:#1B1B20;overflow:hidden}.tpstrip:focus-within{outline:2px solid #5B8CFF;outline-offset:2px}
 .tpblocks{position:absolute;inset:0;display:flex}
 .tpblocks span{flex-basis:0;min-width:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font:700 12px/1 Inter,system-ui,sans-serif;color:#fff;white-space:nowrap;box-shadow:inset -1px 0 0 #0B0B0C}
-.tpb-intro{background:#0A3161}.tpb-clip{background:#B5231A}.tpb-clip.tpalt{background:#8A1B14}.tpb-replay{background:#8F640F}.tpb-outro{background:#006847}.tpb-hop{background:#3A3A42}
+.tpb-intro{background:#0A3161}.tpb-clip{background:#B5231A}.tpb-clip.tpalt{background:#8A1B14}.tpb-replay{background:#8F640F}.tpb-outro,.tpb-pd{background:#006847}.tpb-hop{background:#3A3A42}
 .tptrans .tpstrip input{position:absolute;inset:0;width:100%;height:36px;margin:0;flex:none;min-height:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer}
 .tptrans .tpstrip input:focus-visible{outline:none}
 .tpstrip input::-webkit-slider-runnable-track{background:none;height:36px}
@@ -108,68 +113,106 @@
     <button id="tpundo" disabled title="Undo (Ctrl+Z)">Undo</button><button id="tpredo" disabled title="Redo (Ctrl+Y)">Redo</button>
     <button id="tpprojsave" title="Saves the names, trims, settings and pictures in one file">Save project</button><button id="tpprojopen">Open project</button><input type="file" id="tpprojfile" accept=".json,application/json" hidden>
     <div class="tpseg" role="group" aria-label="Video shape"><button type="button" data-tpfmt="h" aria-pressed="true">16:9 YouTube</button><button type="button" data-tpfmt="v" aria-pressed="false">9:16 Shorts</button></div>
-    <button class="pri" id="tpexport">Download video</button><button id="tpexport2">Download both shapes</button>
+    <button class="pri" id="tpexport">Download</button>
   </header>
   <div class="tpgrid">
     <section class="tpleft" aria-label="Preview">
       <div class="tpstage" id="tpstage"><canvas id="tpcv" width="1920" height="1080"></canvas></div>
       <div class="tptrans"><button id="tpplay">Play</button><div class="tpstrip"><div class="tpblocks" id="tpblocks" aria-hidden="true"></div><input type="range" id="tpscrub" min="0" max="0" step="1" value="0" aria-label="Position in the video"></div><span class="tptime" id="tptime">0:00 / 0:00</span></div>
-      <p class="tpkey" aria-hidden="true"><span><i style="background:#0A3161"></i>Intro</span><span><i style="background:#B5231A"></i>Plays, with their number</span><span><i style="background:#8F640F"></i>Replay</span><span><i style="background:#006847"></i>Outro</span><span><i style="background:#3A3A42"></i>Screen hop</span></p>
-      <p class="tpnote" id="tphint">To move the name tag, drag it in the preview.</p>
+      <p class="tpkey" id="tpkey" aria-hidden="true" hidden><span><i style="background:#0A3161"></i>Intro</span><span><i style="background:#B5231A"></i>Plays, with their number</span><span><i style="background:#8F640F"></i>Replay</span><span><i style="background:#006847"></i>Outro</span><span><i style="background:#3A3A42"></i>Screen hop</span></p>
+      <p class="tpnote" id="tphint" hidden>To move the name tag, drag it in the preview.</p>
       <p class="tpmsg" id="tpmsg" role="status"></p>
       <div class="tpbox tpalert" id="tpcheck" hidden>
         <h2>Before you download</h2>
         <ul id="tpchecklist"></ul>
         <div class="tprow"><button class="pri" id="tpcheckgo">Download anyway</button><button id="tpcheckback">Go back and fix</button></div>
       </div>
+      <div class="tpbox tpalert" id="tpshape" hidden>
+        <h2>Which shape?</h2>
+        <div class="tprow"><button class="pri" data-shape="h">16:9 YouTube</button><button class="pri" data-shape="v">9:16 Shorts</button><button data-shape="hv">Both</button><button id="tpshapeback">Cancel</button></div>
+      </div>
       <div class="tpbox tpalert" id="tpproj" hidden>
         <h2>Open project</h2>
         <p class="tpnote" id="tpprojnote"></p>
         <div class="tprow"><button id="tpprojpick">Choose the clip files</button><button id="tpprojcancel">Cancel</button><input type="file" id="tpprojfiles" accept="video/*" multiple hidden></div>
       </div>
-      <div class="tpbox">
-        <h3>Intro and outro</h3>
+      <div class="tpbox" id="tpsettings" hidden>
+        <h3>The show</h3>
         <div class="tprow">
-          <label><input type="checkbox" id="tpintro" checked> Start with the intro</label>
-          <button class="tpsm" id="tpintrobtn">Choose intro video</button><input type="file" id="tpintrofile" accept="video/*" hidden>
-          <span class="tpnote" id="tpintronote"></span>
+          <label><input type="checkbox" id="tpintro" checked> Intro</label>
+          <label><input type="checkbox" id="tpoutro" checked> Outro</label>
+          <select id="tpokind" aria-label="Kind of outro"><option value="pd">Power down</option><option value="video">My own video</option></select><button type="button" class="tphelp" aria-label="Help: Power down: the camera pulls out of the last clip to the wall of screens, the screens switch off one by one, and the camera lands on the Top Plays logo. Then the end card shows." data-tip="Power down: the camera pulls out of the last clip to the wall of screens, the screens switch off one by one, and the camera lands on the Top Plays logo. Then the end card shows.">?</button>
+          <span id="tpovid" class="tprow" hidden><button class="tpsm" id="tpoutrobtn">Choose outro video</button><input type="file" id="tpoutrofile" accept="video/*" hidden>
+          <span class="tpnote" id="tpoutronote"></span><button class="tpsm" id="tpoutrodel" hidden>Remove outro</button></span>
         </div>
-        <div class="tprow">
-          <label><input type="checkbox" id="tpoutro" checked> End with an outro</label>
-          <button class="tpsm" id="tpoutrobtn">Choose outro video</button><input type="file" id="tpoutrofile" accept="video/*" hidden>
-          <span class="tpnote" id="tpoutronote"></span><button class="tpsm" id="tpoutrodel" hidden>Remove outro</button>
-        </div>
-        <h3>Look</h3>
         <div class="tprow">
           <label>Between clips <select id="tptrans"><option value="fade">Fade</option><option value="hop">Screen hop</option></select></label><button type="button" class="tphelp" aria-label="Help: Screen hop: the camera pulls out of the clip to a wall of screens, then dives into the next clip, with a whoosh sound." data-tip="Screen hop: the camera pulls out of the clip to a wall of screens, then dives into the next clip, with a whoosh sound.">?</button>
-          <label id="tpfadewrap">Fade length <select id="tpfade"><option value="0">None</option><option value="0.4">Short</option><option value="0.8">Medium</option><option value="1.4">Long</option></select></label>
-          </div>
-        <div class="tprow" id="tphandwrap" hidden>
-          <label>Cut the intro at <input type="number" id="tphand" min="0.5" max="60" step="0.1" value="4.6" style="width:84px"> seconds</label><button type="button" class="tphelp" aria-label="Help: With Screen hop the intro stops where its camera lands in the first screen, and your first clip starts right there. 4.6 fits the Crossfire intro." data-tip="With Screen hop the intro stops where its camera lands in the first screen, and your first clip starts right there. 4.6 fits the Crossfire intro.">?</button>
         </div>
         <div class="tprow">
-          <label><input type="checkbox" id="tpdown" checked> Count down (the last play is number 1)</label>
-        </div>
-        <div class="tprow" id="tpfitwrap" hidden>
-          <label>Wide clips in 9:16 <select id="tpfit"><option value="blur">Whole clip, blurred edges</option><option value="crop">Fill the screen (crops the sides)</option></select></label>
-        </div>
-        <h3>Sound</h3>
-        <div class="tprow">
-          <button class="tpsm" id="tpmusicbtn">Add background music</button><input type="file" id="tpmusicfile" accept="audio/*,video/mp4" hidden>
+          <button class="tpsm" id="tpmusicbtn">Add music</button><input type="file" id="tpmusicfile" accept="audio/*,video/mp4" hidden>
           <span class="tpnote" id="tpmusicname"></span>
-          <label id="tpmvolwrap" hidden>Music volume <input type="range" id="tpmvol" min="0" max="100" step="1" value="25"></label>
           <button class="tpsm" id="tpmusicdel" hidden>Remove music</button>
         </div>
-        <div class="tprow">
-          <button class="tpsm" id="tpeven" title="Turns the louder clips down to match the quietest">Make all clips equally loud</button>
-          <label><input type="checkbox" id="tploop"> Repeat when playing one clip</label>
-          <label id="tpsfxwrap" hidden>Hop sound <input type="range" id="tpsfx" min="0" max="100" step="1" value="100"></label>
-        </div>
+        <details class="tppd" id="tpmore"><summary>More settings</summary>
+          <h3>Intro</h3>
+          <div class="tprow">
+            <button class="tpsm" id="tpintrobtn">Choose intro video</button><input type="file" id="tpintrofile" accept="video/*" hidden>
+            <span class="tpnote" id="tpintronote"></span>
+            <label id="tpivolwrap">Intro volume <input type="range" id="tpivol" min="0" max="100" step="1" value="100"></label>
+          </div>
+          <div class="tprow" id="tphandwrap" hidden>
+            <label><input type="checkbox" id="tpcut"> Cut the intro short</label>
+            <label id="tphandlab">Cut it at <input type="number" id="tphand" min="0.5" max="60" step="0.1" value="4.6" style="width:84px"> seconds</label><button type="button" class="tphelp" aria-label="Help: Off: the whole intro plays. On: the intro stops where its camera lands in the first screen, and your first clip starts right there, so the end of the intro is not shown. 4.6 fits the Crossfire intro." data-tip="Off: the whole intro plays. On: the intro stops where its camera lands in the first screen, and your first clip starts right there, so the end of the intro is not shown. 4.6 fits the Crossfire intro.">?</button>
+          </div>
+          <div id="tppdwrap">
+            <h3>Outro</h3>
+            <div class="tprow">
+              <label>End card, line 1 <input type="text" data-pd="line1" maxlength="80"></label>
+              <label>Line 2 <input type="text" data-pd="line2" maxlength="80"></label>
+              <label>Outro volume <input type="range" id="tppdvol" min="0" max="100" step="1" value="100"></label>
+            </div>
+            <details class="tppd"><summary>Outro timing</summary>
+              <div class="tprow">
+                <label>Pull out <input type="number" data-pd="pullOut" min="0.2" max="3" step="0.1"> s</label>
+                <label>Return <input type="number" data-pd="ret" min="0.5" max="8" step="0.1"> s</label>
+                <label>Screens off by <input type="number" data-pd="cascadeEnd" min="0.1" max="1" step="0.01"> of the return</label>
+                <label>Hold on the logo <input type="number" data-pd="holdFull" min="0" max="5" step="0.1"> s</label>
+                <label>Fade to black <input type="number" data-pd="fade" min="0" max="3" step="0.1"> s</label>
+                <label>Black <input type="number" data-pd="gap" min="0" max="3" step="0.1"> s</label>
+                <label>End card <input type="number" data-pd="endCard" min="0" max="15" step="0.1"> s</label>
+                <label>Swing past the wall <input type="number" data-pd="overshoot" min="-0.3" max="0" step="0.01"></label>
+                <button class="tpsm" id="tppdreset">Reset timing</button>
+              </div>
+            </details>
+          </div>
+          <h3>Look</h3>
+          <div class="tprow">
+            <label id="tpsfxwrap" hidden>Transition volume <input type="range" id="tpsfx" min="0" max="100" step="1" value="100"></label>
+            <label id="tpfadewrap">Fade length <select id="tpfade"><option value="0">None</option><option value="0.4">Short</option><option value="0.8">Medium</option><option value="1.4">Long</option></select></label>
+            <label><input type="checkbox" id="tpdown" checked> Count down to number 1</label>
+          </div>
+          <div class="tprow" id="tpfitwrap" hidden>
+            <label>Wide clips in 9:16 <select id="tpfit"><option value="blur">Whole clip, blurred edges</option><option value="crop">Fill the screen (crops the sides)</option></select></label>
+          </div>
+          <h3>Sound</h3>
+          <div class="tprow">
+            <label id="tpmvolwrap" hidden>Music volume <input type="range" id="tpmvol" min="0" max="100" step="1" value="25"></label>
+            <label><input type="checkbox" id="tploop"> Loop a single clip</label>
+          </div>
+          <div class="tprow">
+            <label><input type="checkbox" id="tpautoloud" checked> Match the loudness of new clips</label>
+            <label>Target <input type="number" id="tploud" min="-30" max="-8" step="1" value="-16" style="width:74px"> LUFS</label><button type="button" class="tphelp" aria-label="Help: Listens to the part of each clip you kept and sets its volume so every clip sounds equally loud. Quiet clips are turned up and loud ones down. -16 suits YouTube and Shorts; a lower number, like -23, is quieter. A clip is never turned up so far that it distorts." data-tip="Listens to the part of each clip you kept and sets its volume so every clip sounds equally loud. Quiet clips are turned up and loud ones down. -16 suits YouTube and Shorts; a lower number, like -23, is quieter. A clip is never turned up so far that it distorts.">?</button>
+            <button class="tpsm" id="tpeven">Match all clips now</button>
+          </div>
+          <h3>House style</h3>
+          <div class="tprow"><span class="tpnote" id="tphousenote"></span></div>
+          <div class="tprow"><button class="tpsm" id="tphouseset">Set from open clip</button><button class="tpsm" id="tphouseall" hidden>Apply to all</button><button class="tpsm" id="tphousedel" hidden>Clear</button><button type="button" class="tphelp" aria-label="Help: The house style is what every new clip starts with: its fades, name tag timing and position, red label and replay setting. Set up one clip the way you like, open it, and press the first button." data-tip="The house style is what every new clip starts with: its fades, name tag timing and position, red label and replay setting. Set up one clip the way you like, open it, and press the first button.">?</button></div>
+        </details>
       </div>
     </section>
     <section class="tpright" id="tpright" aria-label="Clips">
       <div class="tphead"><h2>Clips</h2><span class="tpgrow"></span><button id="tpadd">+ Add clips</button><input type="file" id="tpfiles" accept="video/*" multiple hidden><input type="file" id="tppicfile" accept="image/*" hidden></div>
-      <div class="tpdrop" id="tpdrop"><ol class="tpsteps"><li><b>1</b>Add clips<span>Drop video files here, or press + Add clips.</span></li><li><b>2</b>Trim and name them<span>Cut each clip and type the player's name.</span></li><li><b>3</b>Download<span>Press the red Download video button at the top.</span></li></ol></div>
+      <div class="tpdrop" id="tpdrop"><ol class="tpsteps"><li><b>1</b>Add clips<span>Drop video files here, or press + Add clips.</span></li><li><b>2</b>Trim and name them<span>Cut each clip and type the player's name.</span></li><li><b>3</b>Download<span>Press the red Download button at the top.</span></li></ol></div>
       <ol class="tplist" id="tplist"></ol>
       <datalist id="tproster"></datalist>
     </section>
@@ -179,9 +222,9 @@
 window.TopPlays = (() => {
   const $ = id => document.getElementById(id);
   const KEY = 'top-plays-v1', RKEY = 'top-plays-roster-v1', FPS = 30, SR = 48000, MINLEN = 0.5, STEP = 1 / 30;
-  const S = {fmt: 'h', fit: 'blur', intro: true, outro: true, fade: 0.8, down: true, musicVol: 0.25, loop: false, trans: 'fade', handoff: 4.6, sfxVol: 1, clips: []};
-  const SET = ['fmt', 'fit', 'intro', 'outro', 'fade', 'down', 'musicVol', 'loop', 'trans', 'handoff', 'sfxVol'];
-  const META = ['id', 'fk', 'name', 'in', 'out', 'vol', 'mute', 'player', 'label', 'tag', 'cont', 'pts', 'open', 'tagIn', 'tagOut', 'pos', 'picZ', 'picX', 'picY', 'rp', 'rpIn', 'rpOut', 'rpRate', 'vz', 'vx', 'vy', 'tab'];
+  const S = {fmt: 'h', fit: 'blur', intro: true, outro: true, fade: 0.8, down: true, musicVol: 0.25, loop: false, trans: 'hop', handoff: 4.6, sfxVol: 1, outroKind: 'pd', pd: {}, cutIntro: false, introVol: 1, pdVol: 1, loud: -16, autoLoud: true, house: null, clips: []};
+  const SET = ['fmt', 'fit', 'intro', 'outro', 'fade', 'down', 'musicVol', 'loop', 'trans', 'handoff', 'sfxVol', 'outroKind', 'pd', 'cutIntro', 'introVol', 'pdVol', 'loud', 'house', 'autoLoud'];
+  const META = ['id', 'fk', 'name', 'in', 'out', 'vol', 'mute', 'player', 'label', 'tag', 'cont', 'pts', 'open', 'tagIn', 'tagOut', 'pos', 'picZ', 'picX', 'picY', 'rp', 'rpIn', 'rpOut', 'rpRate', 'vz', 'vx', 'vy', 'tab', 'fadeIn', 'fadeOut'];
   let intro = null, outro = null, music = null, T = 0, playing = false, cur = null, A = [], raf = 0, ready = null, busy = false, cancel = false, uid = 1, solo = null, hopT0 = 0, showTok = 0, hopView = true;
   let tagBox = null, lastLocal = 0, drag = false, picFor = 0, dragId = 0, last = null, lastAll = [], pending = null, want = [], lastSnap = null;
   const hist = [], fut = [], stored = new Set(), storedPics = new Map(), rosterPics = new Map();
@@ -233,10 +276,10 @@ window.TopPlays = (() => {
     v.onloadedmetadata = () => { if (!v.videoWidth || !isFinite(v.duration) || v.duration <= 0) fail(); else ok(v); }; v.onerror = fail; v.src = url; });
   const loadImg = blob => new Promise((ok, bad) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => bad(new Error('picture')); im.src = URL.createObjectURL(blob); });
   function mkClip(m, blob, v){ const d = v.duration, num = (x, def) => x != null && isFinite(+x) ? +x : def;
-    const c = {id: m.id, fk: m.fk || 'c' + m.id, name: m.name || 'clip', blob, v, dur: d, in: lim(num(m.in, 0), 0, d), out: Math.min(d, num(m.out, d) || d), vol: clamp(num(m.vol, 1)), mute: !!m.mute, player: String(m.player || ''), label: String(m.label == null ? '' : m.label), tag: m.tag !== false, cont: !!m.cont,
+    const c = {id: m.id, fk: m.fk || 'c' + m.id, name: m.name || 'clip', blob, v, dur: d, in: lim(num(m.in, 0), 0, d), out: Math.min(d, num(m.out, d) || d), vol: lim(num(m.vol, 1), 0, 4), mute: !!m.mute, player: String(m.player || ''), label: String(m.label == null ? '' : m.label), tag: m.tag !== false, cont: !!m.cont,
       pts: (Array.isArray(m.pts) ? m.pts : []).filter(p => p && isFinite(p.t) && isFinite(p.v)).map(p => ({t: lim(+p.t, 0, d), v: clamp(+p.v)})).sort((a, b) => a.t - b.t),
       pos: m.pos && typeof m.pos === 'object' ? m.pos : {}, picZ: num(m.picZ, 1) || 1, picX: num(m.picX, 0), picY: num(m.picY, 0), pic: null, open: m.open !== false, tagIn: num(m.tagIn, 0.4), tagOut: num(m.tagOut, 4.4),
-      rp: !!m.rp, rpIn: m.rpIn == null ? null : num(m.rpIn, null), rpOut: m.rpOut == null ? null : num(m.rpOut, null), rpRate: +m.rpRate === 0.25 ? 0.25 : 0.5, vz: num(m.vz, 1) || 1, vx: num(m.vx, 0), vy: num(m.vy, 0), tab: ['trim', 'tag', 'sound', 'extra'].includes(m.tab) ? m.tab : 'trim'};
+      rp: !!m.rp, rpIn: m.rpIn == null ? null : num(m.rpIn, null), rpOut: m.rpOut == null ? null : num(m.rpOut, null), rpRate: +m.rpRate === 0.25 ? 0.25 : 0.5, vz: num(m.vz, 1) || 1, vx: num(m.vx, 0), vy: num(m.vy, 0), tab: m.tab === 'tag' || m.tab === 'sound' ? 'tag' : 'trim', fadeIn: lim(num(m.fadeIn, 0), 0, 30), fadeOut: lim(num(m.fadeOut, 0), 0, 30)};
     if (c.out - c.in < MINLEN){ c.in = 0; c.out = d; } return c; }
 
   /* ---- sound: each file is decoded once, for the wave picture, the loudness button and the download ---- */
@@ -252,30 +295,41 @@ window.TopPlays = (() => {
   // slow-motion replay: a piece of the file, by default the last 3 seconds of the kept part
   function rpWin(c){ const a = lim(c.rpIn == null ? Math.max(c.in, c.out - 3) : c.rpIn, 0, c.dur - 0.3), b = lim(c.rpOut == null ? c.out : c.rpOut, a + 0.3, c.dur); return [a, b]; }
   function segs(){ let a = []; const N = nums(), hop = S.trans === 'hop'; let t = 0;
-    if (S.intro && intro) a.push({k: 'intro', v: intro.v, blob: intro.blob, in: 0, out: hop ? Math.min(intro.v.duration, Math.max(0.5, +S.handoff || 4.6)) : intro.v.duration, rate: 1, vol: 1, mute: false});
+    if (S.intro && intro) a.push({k: 'intro', v: intro.v, blob: intro.blob, in: 0, out: hop && S.cutIntro ? Math.min(intro.v.duration, Math.max(0.5, +S.handoff || 4.6)) : intro.v.duration, rate: 1, vol: clamp(S.introVol == null ? 1 : +S.introVol), mute: false});
     for (const c of S.clips){ const num = N.get(c.id).num; a.push({k: 'clip', c, v: c.v, blob: c.blob, in: c.in, out: c.out, rate: 1, vol: c.vol, mute: c.mute, num});
       if (c.rp){ const [ri, ro] = rpWin(c); a.push({k: 'replay', c, v: c.v, blob: c.blob, in: ri, out: ro, rate: c.rpRate || 0.5, vol: 0, mute: true, num}); } }
-    if (S.outro && outro) a.push({k: 'outro', v: outro.v, blob: outro.blob, in: 0, out: outro.v.duration, rate: 1, vol: 1, mute: false});
+    if (S.outro && S.outroKind === 'video' && outro) a.push({k: 'outro', v: outro.v, blob: outro.blob, in: 0, out: outro.v.duration, rate: 1, vol: 1, mute: false});
     for (const s of a) s.len = Math.max(0.05, (s.out - s.in) / s.rate);
     if (hop){ const w = wallPlan(), b = [];   // a hop goes in front of every new play, except the first clip after the intro
       a.forEach((s, i) => { b.push(s); const n = a[i + 1]; if (!n || n.k !== 'clip' || n.c.cont || !s.c || s.v === n.v) return; const sa = w.m.get(s.c.id), sb = w.m.get(n.c.id); if (sa === sb) return;
         const h = {k: 'hop', from: s, to: n, v: n.v, blob: n.blob, in: n.in, out: n.in, rate: 1, vol: 0, mute: true, len: HOPLEN, sa, sb, plan: w.plan, pull: Math.min(PULL, s.len / 2)}; s.hopOut = h; b.push(h); });
       a = b; a.hop = true; a.plan = w.plan; }
+    if (S.outro && S.outroKind !== 'video' && S.clips.length){ const w = wallPlan(), f = a[a.length - 1], o = pdS();   // the power-down outro starts inside the end of the last clip
+      const h = {k: 'pd', from: f, v: f.v, blob: f.blob, in: f.out, out: f.out, rate: 1, vol: 0, mute: true, o, len: Math.max(0.05, o.ret + o.holdFull + o.fade + o.gap + o.endCard), sa: w.m.get(S.clips[S.clips.length - 1].id), plan: w.plan, pull: Math.min(o.pullOut, f.len / 2)};
+      h.off = pdOff(h); f.pdOut = h; a.push(h); a.plan = w.plan; }
     // fi/fo: the picture fades from and to black. afi/afo: the same for the sound
-    a.forEach((s, i) => { s.fi = s.fo = s.afi = s.afo = 0; if (s.k === 'hop') return; const n = a[i + 1], p = a[i - 1];
-      if (!hop){ const f = Math.min(S.fade / 2, s.len / 2); s.fo = s.afo = f; s.fi = s.afi = i ? f : 0; return; }
+    a.forEach((s, i) => { s.fi = s.fo = s.afi = s.afo = 0; if (s.k === 'hop' || s.k === 'pd') return; const n = a[i + 1], p = a[i - 1];
+      if (!hop){ const f = Math.min(S.fade / 2, s.len / 2); s.fo = s.afo = f; s.fi = s.afi = i ? f : 0; if (s.pdOut){ s.fo = 0; s.afo = s.pdOut.pull; } return; }
       const f = Math.min(0.4, s.len / 2); if (s.k === 'intro' && n) s.afo = Math.min(0.25, s.len / 2); if (s.hopOut) s.afo = s.hopOut.pull; if (p && p.k === 'hop') s.afi = Math.min(0.15, s.len / 2);
-      if (!n || n.k === 'outro') s.fo = s.afo = f; if (s.k === 'outro') s.fi = s.afi = f; });
+      if (!n || n.k === 'outro') s.fo = s.afo = f; if (s.k === 'outro') s.fi = s.afi = f; if (s.pdOut){ s.fo = 0; s.afo = s.pdOut.pull; } });
     a.forEach((s, i) => { s.i = i; s.start = t; t += s.len; }); a.total = t; return a; }
   const segAt = (a, t) => { for (const s of a) if (t < s.start + s.len) return s; return a[a.length - 1]; };
-  const srcT = (s, local) => s.k === 'hop' ? s.in : s.in + local * s.rate;
+  const srcT = (s, local) => s.k === 'hop' || s.k === 'pd' ? s.in : s.in + local * s.rate;
   const endT = s => srcT(s, s.len - 0.5 / FPS);
   const ramp = (s, local, i, o) => { let a = 1; if (o) a = Math.min(a, (s.len - local) / o); if (i) a = Math.min(a, local / i); return clamp(a); };
   const env = (s, local) => ramp(s, local, s.fi, s.fo), aenv = (s, local) => ramp(s, local, s.afi, s.afo);
   // volume through the clip: points of {t: seconds into the file, v: 0..1}, joined by straight lines
   const curve = (P, t) => { if (!P || !P.length) return 1; if (t <= P[0].t) return P[0].v; for (let i = 1; i < P.length; i++) if (t <= P[i].t){ const a = P[i - 1], b = P[i]; return a.v + (b.v - a.v) * (t - a.t) / Math.max(1e-6, b.t - a.t); } return P[P.length - 1].v; };
-  const gain = (s, local) => s.mute ? 0 : s.vol * (s.c ? curve(s.c.pts, srcT(s, local)) : 1) * aenv(s, local);
-  const musicSpan = a => { const f = a[0], l = a[a.length - 1]; return [f && f.k === 'intro' ? f.len : 0, l && l.k === 'outro' ? l.start : a.total]; };   // music plays under the clips, not the intro or outro
+  // sound effects on a clip: a fade in at the start of the kept part and a fade out at its end. A clip with neither keeps any volume shape it was saved with
+  const fades = c => { const len = Math.max(0.05, c.out - c.in); let a = lim(+c.fadeIn || 0, 0, 30), b = lim(+c.fadeOut || 0, 0, 30); if (a + b > len){ const k = len / (a + b); a *= k; b *= k; } return [a, b]; };
+  const ptsOf = c => { const [a, b] = fades(c); if (!a && !b) return c.pts; const P = []; if (a) P.push({t: c.in, v: 0}, {t: c.in + a, v: 1}); if (b) P.push({t: c.out - b, v: 1}, {t: c.out, v: 0}); return P; };
+  const gain = (s, local) => s.mute ? 0 : s.vol * (s.c ? curve(ptsOf(s.c), srcT(s, local)) : 1) * aenv(s, local);
+  // a clip turned up past 100% plays through a booster, because a video on its own cannot go louder than full
+  let actx = null; const boosts = new WeakMap();
+  function setVol(v, g){ g = Math.max(0, g); if (g > 1 || boosts.has(v)) try { if (!actx) actx = new AudioContext(); if (actx.state === 'suspended') actx.resume();
+      if (!boosts.has(v)){ const n = actx.createGain(); actx.createMediaElementSource(v).connect(n).connect(actx.destination); boosts.set(v, n); } boosts.get(v).gain.value = Math.max(1, g); } catch(e){}
+    v.volume = clamp(g); }
+  const musicSpan = a => { const f = a[0], l = a[a.length - 1]; return [f && f.k === 'intro' ? f.len : 0, l && (l.k === 'outro' || l.k === 'pd') ? l.start : a.total]; };   // music plays under the clips, not the intro or outro
 
   /* ---- screen hop: the camera pulls out of one clip to a wall of 20 screens, drifts, and dives into the next clip ---- */
   const PULL = 0.45, TRAVEL = 0.4, PUNCH = 0.45, HOPLEN = TRAVEL + PUNCH;
@@ -303,7 +357,7 @@ window.TopPlays = (() => {
         if (v.videoWidth){ k = document.createElement('canvas'); k.width = 640; k.height = 360; const sc = Math.max(640 / v.videoWidth, 360 / v.videoHeight); k.getContext('2d').drawImage(v, (640 - v.videoWidth * sc) / 2, (360 - v.videoHeight * sc) / 2, v.videoWidth * sc, v.videoHeight * sc); }
       } catch(e){ k = null; } finally { v.removeAttribute('src'); v.load(); } WS.set(key, k); })); }
     return WSP.get(key); };
-  const wallLoad = a => { const ps = (a.plan || []).filter(p => p && !WS.has(wkey(p))); if (!ps.length) return Promise.resolve(); return Promise.all(ps.map(wallStill)).then(() => { if (!playing && !busy && cur && (cur.k === 'hop' || cur.hopOut)) show(); }); };
+  const wallLoad = a => { const ps = (a.plan || []).filter(p => p && !WS.has(wkey(p))); if (!ps.length) return Promise.resolve(); return Promise.all(ps.map(wallStill)).then(() => { if (!playing && !busy && cur && (cur.k === 'hop' || cur.hopOut || cur.k === 'pd' || cur.pdOut)) show(); }); };
   // the camera: slightly more than the frame, the left side a little further away, with a slow handheld drift. Returns wall point -> frame point
   function camera(t, W, H, v){ const {ww, wh} = wallDim(v), sc = Math.min(W / ww, H / wh) * 1.22, mx = ww / 2 + 14 * Math.sin(t * 0.9) + 6 * Math.sin(t * 2.3 + 1), my = wh / 2 + 9 * Math.sin(t * 1.3 + 2) + 4 * Math.sin(t * 3.1), hw = W / 2 / sc, hh = H / 2 / sc;
     const x0 = mx - hw * 1.06, y0 = my - hh * 1.10, x1 = mx + hw * 0.98, y1 = my - hh * 0.96, x2 = x1, y2 = my + hh * 0.96, x3 = x0, y3 = my + hh * 1.10;
@@ -337,12 +391,93 @@ window.TopPlays = (() => {
     if (blur){ g.globalAlpha = 0.4; g.drawImage(g.canvas, -W * 0.015, -H * 0.015, W * 1.03, H * 1.03); g.globalAlpha = 1; }
     if (flat && mix > 0){ g.globalAlpha = mix; g.drawImage(flat.canvas, zx + ox - W * fz / 2, zy + oy - H * fz / 2, W * fz, H * fz); g.globalAlpha = 1; }
     g.restore(); }
+  /* ---- power-down outro: the camera pulls out of the last clip, swings a little past the wall and comes straight back in to the same screen,
+     which now shows the Top Plays logo. The other 19 screens switch off on the way. Then hold, fade to black, end card. ---- */
+  const PD0 = {pullOut: 0.8, ret: 2.6, cascadeEnd: 0.62, holdFull: 0.8, fade: 0.6, gap: 0.3, endCard: 3.4, overshoot: -0.03, line1: 'JOIN THE COMMUNITY!', line2: 'discord.gg/crossfireto'};
+  const PDLIM = {pullOut: [0.2, 3], ret: [0.5, 8], cascadeEnd: [0.1, 1], holdFull: [0, 5], fade: [0, 3], gap: [0, 3], endCard: [0, 15], overshoot: [-0.3, 0]};
+  function pdS(){ const p = S.pd || {}, o = {...PD0}; for (const k in PDLIM){ const x = +p[k]; if (p[k] != null && p[k] !== '' && isFinite(x)) o[k] = lim(x, PDLIM[k][0], PDLIM[k][1]); }
+    for (const k of ['line1', 'line2']) if (typeof p[k] === 'string') o[k] = p[k].slice(0, 80); return o; }
+  const PDZ = 1.2, PDLINE = 0.1;   // the wall sits a little closer than in a hop; a screen's switch-off line lasts 0.1 s
+  const rnd = i => { const x = Math.sin(i * 78.233 + 1.7) * 43758.5453; return x - Math.floor(x); };
+  // when each screen switches off, in seconds after the pull-out starts: farthest from the logo screen first, spiralling in, a little uneven
+  function pdOff(h){ const o = h.o, ids = [], sc = sCol(h.sa), sr = sRow(h.sa); for (let i = 0; i < 20; i++) if (i !== h.sa) ids.push(i);
+    const d = i => Math.hypot(sCol(i) - sc, sRow(i) - sr) + (Math.atan2(sRow(i) - sr, sCol(i) - sc) + Math.PI) / (2 * Math.PI) * 0.45 + (rnd(i) - 0.5) * 0.5;
+    ids.sort((a, b) => d(b) - d(a)); const off = new Array(20).fill(Infinity), span = o.ret * o.cascadeEnd; ids.forEach((i, k) => { off[i] = h.pull + span * (k + 1) / ids.length; }); off.order = ids; return off; }
+  let lockImg = null; { const im = new Image(); im.onload = () => { lockImg = im; if (!playing && !busy && cur && cur.k === 'pd') show(); }; im.src = '__PD_LOCKUP__'; }
+  // the logo screen: drawn from the full-size logo every frame, so it is sharp at every size
+  function pdPlate(g, w, h){ g.fillStyle = '#08080A'; g.fillRect(0, 0, w, h);
+    const gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) / 2); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.9)'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    if (lockImg){ const tall = w < h, lw = w * (tall ? 0.8 : 1314 / 1920), lh = lw * lockImg.naturalHeight / lockImg.naturalWidth; g.drawImage(lockImg, (tall ? w / 2 : w * 949 / 1920) - lw / 2, (tall ? h / 2 : h * 528.5 / 1080) - lh / 2, lw, lh); } }
+  function pdCard(g, tc, o){ const W = g.canvas.width, H = g.canvas.height, out = o.endCard - tc < 0.5 ? clamp((o.endCard - tc) / 0.5) : 1;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.translate(W / 2, H / 2); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.letterSpacing = '0px';
+    g.font = '900 96px "Inter Display", Inter, sans-serif'; const w1 = g.measureText(o.line1).width; g.font = '700 54px Inter, sans-serif'; const w2 = g.measureText(o.line2).width, k = Math.min(1, W * 0.9 / Math.max(1, w1, w2)); g.scale(k, k);
+    const line = (txt, font, col, y, t0) => { const a = clamp((tc - t0) / 0.35); if (a <= 0 || !txt) return; g.globalAlpha = a * out; g.font = font; g.fillStyle = col; g.fillText(txt, 0, y + 16 * (1 - ease(a))); };
+    line(o.line1, '900 96px "Inter Display", Inter, sans-serif', '#fff', -50 + 35, 0.15); line(o.line2, '700 54px Inter, sans-serif', '#E31E24', 60 + 20, 0.55); g.restore(); }
+  // th: seconds since the pull-out started. t: place in the whole video, which drives the drift. fromLocal: where the last clip is
+  function pdDraw(g, h, th, t, fromLocal){ const W = g.canvas.width, H = g.canvas.height, v = W < H, {sw, sh} = wallDim(v), o = h.o, tA = h.pull, tB = tA + o.ret, tC = tB + o.holdFull, tD = tC + o.fade, tE = tD + o.gap;
+    if (th >= tD){ if (th >= tE) pdCard(g, th - tE, o); else { g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, W, H); g.restore(); } return; }
+    // e: 1 = the logo screen fills the frame, 0 = wall view. Out on a quarter sine, back on a raised cosine, so the two meet with no stop and the landing has no slam
+    const e = th < tA ? 1 + (o.overshoot - 1) * Math.sin(Math.PI / 2 * th / tA) : th < tB ? o.overshoot + (1 - o.overshoot) * (0.5 - 0.5 * Math.cos(Math.PI * (th - tA) / o.ret)) : 1;
+    const P = camera(t, W, H, v), fa = layer(W, H, 'a'), live = th < tA, ox = v ? 0 : -0.019 * W, oy = v ? 0 : -0.028 * H; if (live) frame(fa, h.from, fromLocal);
+    const Q = []; for (let i = 0; i < 20; i++){ const [x, y] = scrXY(i, v), p0 = P(x, y), p1 = P(x + sw, y), p2 = P(x + sw, y + sh), p3 = P(x, y + sh);
+      Q.push({cx: W / 2 + ox + ((p0[0] + p1[0] + p2[0] + p3[0]) / 4 - W / 2) * PDZ, cy: H / 2 + oy + ((p0[1] + p1[1] + p2[1] + p3[1]) / 4 - H / 2) * PDZ, ux: (p1[0] - p0[0] + p2[0] - p3[0]) / 2 * PDZ, uy: (p1[1] - p0[1] + p2[1] - p3[1]) / 2 * PDZ, vx: (p3[0] - p0[0] + p2[0] - p1[0]) / 2 * PDZ, vy: (p3[1] - p0[1] + p2[1] - p1[1]) / 2 * PDZ}); }
+    // zoom in log space about the logo screen, and slide it to the middle. The camera's slight tilt is eased out on the way in, so the screen lands square and exactly full frame
+    const qs = Q[h.sa], ul = Math.hypot(qs.ux, qs.uy), za = W / ul, z = Math.exp(Math.log(za) * e), w = easeIO(e), sx = qs.cx + (W / 2 - qs.cx) * e, sy = qs.cy + (H / 2 - qs.cy) * e;
+    const u0 = (qs.ux + (ul - qs.ux) * w) * z, u1 = qs.uy * (1 - w) * z, v0 = qs.vx * (1 - w) * z, v1 = (qs.vy + (H / za - qs.vy) * w) * z, det = qs.ux * qs.vy - qs.vx * qs.uy;
+    const m11 = (u0 * qs.vy - v0 * qs.uy) / det, m12 = (v0 * qs.ux - u0 * qs.vx) / det, m21 = (u1 * qs.vy - v1 * qs.uy) / det, m22 = (v1 * qs.ux - u1 * qs.vx) / det;
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingQuality = 'high'; g.fillStyle = '#060606'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 20; i++){ const q = Q[i], dx = q.cx - qs.cx, dy = q.cy - qs.cy, mx = sx + m11 * dx + m12 * dy, my = sy + m21 * dx + m22 * dy, ux = m11 * q.ux + m12 * q.uy, uy = m21 * q.ux + m22 * q.uy, vx = m11 * q.vx + m12 * q.vy, vy = m21 * q.vx + m22 * q.vy, rx = (Math.abs(ux) + Math.abs(vx)) * 0.56, ry = (Math.abs(uy) + Math.abs(vy)) * 0.56;
+      if (mx + rx < 0 || mx - rx > W || my + ry < 0 || my - ry > H) continue;
+      g.setTransform(ux / sw, uy / sw, vx / sh, vy / sh, mx - ux / 2 - vx / 2, my - uy / 2 - vy / 2);
+      g.fillStyle = '#161616'; g.fillRect(-10, -10, sw + 20, sh + 20); g.fillStyle = '#28282C'; g.fillRect(-2, -2, sw + 4, sh + 4);
+      if (i === h.sa){ if (live) g.drawImage(fa.canvas, 0, 0, sw, sh); else pdPlate(g, sw, sh); continue; }
+      const dt = th - h.off[i];
+      if (dt < 0){ const p = h.plan[i], st = p ? WS.get(wkey(p)) : null;
+        if (st){ const cw = Math.min(640, 360 * sw / sh); g.drawImage(st, (640 - cw) / 2, 0, cw, 360, 0, 0, sw, sh); } else { g.fillStyle = '#0B0B0D'; g.fillRect(0, 0, sw, sh); }
+        g.fillStyle = `rgba(0,0,0,${(1 - BRIGHT[i]).toFixed(3)})`; g.fillRect(0, 0, sw, sh); }
+      else { g.fillStyle = '#030304'; g.fillRect(0, 0, sw, sh);   // off: black at once, then a thin white line shrinks to a dot, which holds a frame or two
+        if (dt < PDLINE + 1.5 / FPS){ const lh = 2 * sh / Math.hypot(vx, vy), lw = Math.max(lh * 1.5, sw * (1 - dt / PDLINE)); g.fillStyle = '#fff'; g.fillRect((sw - lw) / 2, (sh - lh) / 2, lw, lh); } } }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (th > tC){ g.fillStyle = `rgba(0,0,0,${clamp((th - tC) / Math.max(0.001, o.fade)).toFixed(3)})`; g.fillRect(0, 0, W, H); }
+    g.restore(); }
+  /* The outro's own sound, made once as a single track: dink on the kill, soft push, the wall's quiet clip sound thinning out as screens switch off,
+     a hiss per screen, the hum under the logo, and the settle whoosh. It starts up to a second before the pull-out. */
+  let PT = {key: ''}; const pdEl = new Audio();
+  const pdKey = h => JSON.stringify([h.o, h.sa, h.pull, Math.min(1, Math.max(0, h.from.len - h.pull)).toFixed(2), h.plan.map(p => p ? wkey(p) + (p.c.mute ? 'm' : '') : 0)]);
+  const peakOf = (b, a, len) => { const d = b.getChannelData(0), i0 = Math.max(0, Math.floor(a * b.sampleRate)), i1 = Math.min(d.length, Math.floor((a + len) * b.sampleRate)); let m = 0, at = i0; for (let i = i0; i < i1; i++){ const x = Math.abs(d[i]); if (x > m){ m = x; at = i; } } return {m, at: at / b.sampleRate}; };
+  const rmsOf = (b, a, len) => { const d = b.getChannelData(0), i0 = Math.max(0, Math.floor(a * b.sampleRate)), i1 = Math.min(d.length, Math.floor((a + len) * b.sampleRate)); let q = 0; for (let i = i0; i < i1; i++) q += d[i] * d[i]; return Math.sqrt(q / Math.max(1, i1 - i0)); };
+  function wavOf(b){ const n = b.length, ch = b.numberOfChannels, dv = new DataView(new ArrayBuffer(44 + n * ch * 2)), str = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); dv.setUint32(4, 36 + n * ch * 2, true); str(8, 'WAVEfmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, ch, true); dv.setUint32(24, b.sampleRate, true); dv.setUint32(28, b.sampleRate * ch * 2, true); dv.setUint16(32, ch * 2, true); dv.setUint16(34, 16, true); str(36, 'data'); dv.setUint32(40, n * ch * 2, true);
+    const cs = []; for (let c = 0; c < ch; c++) cs.push(b.getChannelData(c)); let o = 44; for (let i = 0; i < n; i++) for (let c = 0; c < ch; c++){ dv.setInt16(o, Math.round(lim(cs[c][i], -1, 1) * 32767), true); o += 2; } return new Blob([dv], {type: 'audio/wav'}); }
+  function pdTrack(h){ const key = pdKey(h); if (PT.key === key) return PT.p; const me = PT = {key, buf: null, lead: 0, dur: 0};
+    return me.p = (async () => { try { const o = h.o, lead = Math.min(1, Math.max(0, h.from.len - h.pull)), land = h.pull + o.ret, end = land + o.holdFull + o.fade, dur = lead + end + 0.05, off = new OfflineAudioContext(2, Math.ceil(dur * SR), SR), at = x => lead + x;
+        const [dink, push, hiss, whoosh] = await Promise.all(['dink', 'push', 'hiss', 'whoosh'].map(sfxBuf));
+        // one piece of a sound: when (seconds after the pull-out starts), where in the file, how long, how loud, fade in and out
+        const piece = (b, when, from, len, vol, fi, fo, loop) => { from = Math.max(0, Math.min(from, b.duration - 0.02)); if (!loop) len = Math.min(len, b.duration - from); let w = at(when); if (w < 0){ from -= w; len += w; w = 0; } if (len <= 0.01 || !(vol > 0)) return;
+          const src = off.createBufferSource(), g = off.createGain(); src.buffer = b; if (loop){ src.loop = true; src.loopStart = from; src.loopEnd = Math.min(b.duration, from + loop); }
+          g.gain.setValueAtTime(fi ? 0 : vol, w); if (fi) g.gain.linearRampToValueAtTime(vol, w + Math.min(fi, len / 2)); if (fo){ g.gain.setValueAtTime(vol, w + len - Math.min(fo, len / 2)); g.gain.linearRampToValueAtTime(0, w + len); }
+          src.connect(g).connect(off.destination); src.start(w, from); src.stop(w + len); };
+        if (dink){ const pk = peakOf(dink, 0.1, 2); piece(dink, -(pk.at - 0.1), 0.1, 3, 0.6, 0, 0.05); }                       // its peak sits on the kill, where the pull-out starts
+        if (push){ const pk = peakOf(push, 0.15, 1).m; piece(push, 0, 0.15, 1, 0.3 / Math.max(0.05, pk), 0.01, 0.3); }
+        for (let i = 0; i < 20; i++){ const p = h.plan[i]; if (i === h.sa || !p || p.c.mute) continue; const b = await audioOf(p.c.blob); if (!b) continue;      // the wall bed: each screen goes quiet when it switches off
+          piece(b, 0, p.t, Math.min(land, h.off[i]) + 0.05, 0.05, 0.05, 0.05); }
+        if (hiss) h.off.order.forEach((i, k) => piece(hiss, h.off[i], hiss.duration >= 9.8 ? 9.45 : Math.max(0, hiss.duration - 0.35), 0.35, Math.max(0.125, 0.5 * Math.pow(0.96, k)) * (0.85 + 0.3 * rnd(i + 31)), 0.004, 0.08));
+        if (hiss){ const from = Math.min(0.3, Math.max(0, hiss.duration - 0.5)), span = Math.max(0.2, Math.min(hiss.duration - from, 9.1)), r = rmsOf(hiss, from, Math.min(span, 2)), st = h.pull + o.ret * o.cascadeEnd, hold = Math.max(0.05, land + o.holdFull - st);
+          if (r > 1e-5){ const vol = Math.pow(10, -28 / 20) / r, w = at(st), src = off.createBufferSource(), g = off.createGain(); src.buffer = hiss; src.loop = true; src.loopStart = from; src.loopEnd = from + span;   // the hum: -28 dBFS, fading with the picture
+            g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(vol, w + 0.15); g.gain.setValueAtTime(vol, w + hold); g.gain.linearRampToValueAtTime(0, at(end)); src.connect(g).connect(off.destination); src.start(w, from); src.stop(at(end) + 0.02); } }
+        if (whoosh){ const pk = peakOf(whoosh, 1.1, 1).m; piece(whoosh, land - 0.9, 1.1, 1, 0.3 / Math.max(0.05, pk), 0.01, 0.1); }
+        const buf = await off.startRendering(), C = Math.pow(10, -1.4 / 20); for (let c = 0; c < buf.numberOfChannels; c++){ const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = C * Math.tanh(d[i] / C); }   // soft clip, never above -1.4 dBFS
+        me.buf = buf; me.lead = lead; me.dur = dur; if (PT === me){ if (pdEl.src) URL.revokeObjectURL(pdEl.src); pdEl.src = URL.createObjectURL(wavOf(buf)); }
+      } catch(e){} return me; })(); }
+  function pdSfx(s, local){ const h = s.k === 'pd' ? s : s.pdOut, ok = h && !solo && S.pdVol > 0 && PT.buf && PT.key === pdKey(h), tr = ok ? (s.k === 'pd' ? h.pull + local : local - (s.len - h.pull)) + PT.lead : -1;
+    if (tr < 0 || tr >= PT.dur - 0.03){ if (!pdEl.paused) pdEl.pause(); return; }
+    pdEl.volume = clamp(S.pdVol); if (pdEl.paused || Math.abs(pdEl.currentTime - tr) > 0.15){ try { pdEl.currentTime = tr; } catch(e){} pdEl.play().catch(() => {}); } }
   // every video that has to sit on the right frame before this moment can be drawn
-  function needs(s, local, plain){ if (s.k === 'hop') return [[s.from.v, endT(s.from)], [s.to.v, s.to.in]];
+  function needs(s, local, plain){ if (s.k === 'pd') return [[s.from.v, endT(s.from)]]; if (s.k === 'hop') return [[s.from.v, endT(s.from)], [s.to.v, s.to.in]];
     const o = [[s.v, srcT(s, local)]], h = !plain && s.hopOut; if (h && local > s.len - h.pull) o.push([h.to.v, h.to.in]); return o; }
   // the two hop sounds, kept inside the page
-  const SFX = {out: '__HOP_OUT__', in: '__HOP_IN__'}, sfxEl = {out: new Audio(SFX.out), in: new Audio(SFX.in)}, SB = {};
-  const sfxBuf = n => SB[n] || (SB[n] = (async () => { try { const bin = atob(SFX[n].split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return await new OfflineAudioContext(2, 1, SR).decodeAudioData(u.buffer); } catch(e){ return null; } })());
+  const SFX = {out: '__HOP_OUT__', in: '__HOP_IN__', dink: '__PD_DINK__', push: '__PD_PUSH__', hiss: '__PD_HISS__', whoosh: '__PD_WHOOSH__'}, sfxEl = {out: new Audio(SFX.out), in: new Audio(SFX.in)}, SB = {};
+  const sfxBuf = n => SB[n] || (SB[n] = (async () => { try { if (!SFX[n]) return null; const bin = atob(SFX[n].split(',')[1]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return await new OfflineAudioContext(2, 1, SR).decodeAudioData(u.buffer); } catch(e){ return null; } })());
   const ring = n => { const el = sfxEl[n]; el.volume = clamp(S.sfxVol); try { el.currentTime = 0; } catch(e){} el.play().catch(() => {}); };
   function sfx(s, local){ if (solo || S.sfxVol <= 0) return; const h = s.k === 'hop' ? s : s.hopOut; if (!h) return; const th = s.k === 'hop' ? h.pull + local : local - (s.len - h.pull); if (th < 0) return;
     if (h.p1 == null){ h.p1 = th > 0.2; h.p2 = th > h.pull + 0.3; }   // started in the middle of a hop: skip a sound that is already past
@@ -369,7 +504,7 @@ window.TopPlays = (() => {
     g.save(); g.globalAlpha = a.n; g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 26; g.shadowOffsetX = -4; g.shadowOffsetY = 12; g.fillStyle = '#fff'; g.fillText(s, nx - 60 * (1 - a.n), 951); g.restore();
     const name = String(c.player || '').trim().toUpperCase(), label = String(c.label || '').trim().toUpperCase(), pic = c.pic && c.pic.img;
     g.font = '900 36px Inter, sans-serif'; g.letterSpacing = '2px'; const nw = g.measureText(name).width; g.font = '700 17px Inter, sans-serif'; g.letterSpacing = '4px'; const lw = g.measureText(label).width;
-    const bx = Math.round(right - 18), w = Math.ceil(Math.max(266, nw + 31 + 36, lw + 22 + 22)), ly = name ? 868 : 820, bars = name || label, px = bars ? bx + w + 6 : bx + 24;
+    const bx = Math.round(right + 48), w = Math.ceil(Math.max(266, nw + 31 + 36, lw + 22 + 22)), ly = name ? 868 : 820, bars = name || label, px = bars ? bx + w + 6 : bx + 24;
     if (name && a.w > 0){ g.save(); g.beginPath(); g.rect(bx, 782, w * a.w, 81); g.clip(); g.fillStyle = '#fff'; g.fillRect(bx, 782, w, 81); g.fillStyle = '#0D0D0E'; g.font = '900 36px Inter, sans-serif'; g.letterSpacing = '2px'; g.fillText(name, bx + 31, 837); g.restore(); }
     if (label && a.r > 0){ g.save(); g.beginPath(); g.rect(bx, ly, w * a.r, 35); g.clip(); g.fillStyle = '#E31E24'; g.fillRect(bx, ly, w, 35); g.fillStyle = '#fff'; g.font = '700 17px Inter, sans-serif'; g.letterSpacing = '4px'; g.fillText(label, bx + 22, ly + 24); g.restore(); }
     // logo or player picture: a square the height of the two bars, on their right, with no backing
@@ -388,6 +523,8 @@ window.TopPlays = (() => {
   /* still: a paused look at one frame, drawn without the fade, so trimming never shows black. plain: no screen hop either */
   function paint(g, s, local, still, plain){ const W = g.canvas.width, H = g.canvas.height; if (g === cx){ tagBox = null; lastLocal = local; } if (!s){ g.fillStyle = '#000'; g.fillRect(0, 0, W, H); return; }
     if (s.k === 'hop'){ hopDraw(g, s, PULL + local, s.start + local, s.from.len - 0.5 / FPS); return; }
+    if (s.k === 'pd'){ pdDraw(g, s, s.pull + local, s.start + local, s.from.len - 0.5 / FPS); return; }
+    { const o = !plain && s.pdOut, ol = o ? local - (s.len - o.pull) : -1; if (ol > 0){ pdDraw(g, o, ol, s.start + local, local); return; } }
     const h = !plain && s.hopOut, pl = h ? local - (s.len - h.pull) : -1; if (pl > 0){ hopDraw(g, h, pl / h.pull * PULL, s.start + local, local); return; }
     frame(g, s, local); const a = still ? 1 : env(s, local); if (a < 1){ g.fillStyle = `rgba(0,0,0,${1 - a})`; g.fillRect(0, 0, W, H); } }
 
@@ -401,28 +538,28 @@ window.TopPlays = (() => {
     T = Math.min(Math.max(0, T), a.total); const s = segAt(a, T), local = Math.max(0, Math.min(T - s.start, s.len - 0.02)), tok = ++showTok; cur = s;
     const nd = needs(s, local, plain), draw = () => { if (!playing && tok === showTok) paint(cx, s, local, true, plain); }, off = nd.filter(([v, t]) => Math.abs(v.currentTime - t) > 0.015 || v.readyState < 2);
     if (off.length){ Promise.all(off.map(([v, t]) => seekTo(v, t))).then(draw); if (nd.every(([v]) => v.readyState >= 2)) draw(); } else draw();
-    if (a.hop) wallLoad(a); clock(a.total); }
-  async function begin(s, local){ cur = s; if (s.k === 'hop'){ hopT0 = performance.now() - local * 1000; s.to.v.pause(); s.from.v.pause(); return; }
- s.v.muted = s.mute; s.v.playbackRate = s.rate; s.v.volume = clamp(gain(s, local)); s.v.currentTime = srcT(s, local); try { await s.v.play(); } catch(e){}
+    if (a.plan) wallLoad(a); clock(a.total); }
+  async function begin(s, local){ cur = s; if (s.k === 'hop' || s.k === 'pd'){ hopT0 = performance.now() - local * 1000; if (s.to) s.to.v.pause(); s.from.v.pause(); return; }
+ s.v.muted = s.mute; s.v.playbackRate = s.rate; setVol(s.v, gain(s, local)); s.v.currentTime = srcT(s, local); try { await s.v.play(); } catch(e){}
     const n = A[s.i + 1]; if (n && n.v !== s.v){ n.v.pause(); n.v.currentTime = n.in; } }
-  function tick(){ if (!playing) return; const s = cur, hp = s.k === 'hop', local = hp ? (performance.now() - hopT0) / 1000 : Math.max(0, (s.v.currentTime - s.in) / s.rate);
+  function tick(){ if (!playing) return; const s = cur, hp = s.k === 'hop' || s.k === 'pd', local = hp ? (performance.now() - hopT0) / 1000 : Math.max(0, (s.v.currentTime - s.in) / s.rate);
     if (local >= s.len - 0.02 || (!hp && s.v.ended)){ if (!hp) s.v.pause(); const n = A[s.i + 1];
       if (solo && (!n || n.c !== solo)){ const f = A.find(x => x.c === solo); if (S.loop && f){ T = f.start; begin(f, 0); } else { pause(); return; } }
       else if (!n){ T = A.total; pause(); return; } else { T = n.start; begin(n, 0); } }
-    else { T = s.start + local; if (!hp) s.v.volume = clamp(gain(s, local)); paint(cx, s, local, false, !!solo); sfx(s, local); }
+    else { T = s.start + local; if (!hp) setVol(s.v, gain(s, local)); paint(cx, s, local, false, !!solo); sfx(s, local); pdSfx(s, local); }
     if (music){ const [ms, me] = musicSpan(A); if (T >= ms && T < me){ if (mEl.paused && mEl.duration){ mEl.currentTime = (T - ms) % mEl.duration; mEl.play().catch(() => {}); } mEl.volume = clamp(S.musicVol * Math.min(1, me - T)); } else if (!mEl.paused) mEl.pause(); }
     clock(A.total); raf = requestAnimationFrame(tick); }
-  async function play(only){ if (busy) return; hopView = true; A = segs(); if (!A.length) return; if (A.hop) wallLoad(A); solo = only || null;
+  async function play(only){ if (busy) return; hopView = true; A = segs(); if (!A.length) return; { const ph = A[A.length - 1]; if (ph.k === 'pd' && S.pdVol > 0) pdTrack(ph); } if (A.plan) wallLoad(A); solo = only || null;
     if (solo){ const f = A.find(x => x.c === solo); if (!f){ solo = null; return; } T = f.start; } else if (T >= A.total - 0.05) T = 0;
     playing = true; const s = segAt(A, T); await begin(s, Math.max(0, T - s.start)); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
-  function pause(){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur){ cur.v.pause(); cur.v.playbackRate = 1; } mEl.pause(); sfxEl.out.pause(); sfxEl.in.pause(); show(); }
+  function pause(){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur){ cur.v.pause(); cur.v.playbackRate = 1; } mEl.pause(); sfxEl.out.pause(); sfxEl.in.pause(); pdEl.pause(); show(); }
 
   /* ---- the clip list ---- */
   const bar = (cls, f1, f2, l1, l2) => `<div class="tptrim ${cls}"><div class="tptrk"></div><div class="tpsel"></div><input type="range" data-f="${f1}" min="0" max="1" step="0.01" value="0" aria-label="${l1}"><input type="range" data-f="${f2}" min="0" max="1" step="0.01" value="1" aria-label="${l2}"></div>`;
   const setBar = (li, cls, a, b, max) => { const q = s => li.querySelector('.' + cls + ' ' + s), i = q('input:nth-of-type(1)'), o = q('input:nth-of-type(2)'), sel = q('.tpsel'); i.max = o.max = max; i.value = a; o.value = b; sel.style.left = (a / max * 100) + '%'; sel.style.width = (Math.max(0, b - a) / max * 100) + '%'; };
   const nud = (w, what) => `<span class="tpnud"><button class="tpstep" data-act="nudge" data-w="${w}" data-d="-1" title="One frame earlier" aria-label="${what} one frame earlier">&#9664;</button><button class="tpstep" data-act="nudge" data-w="${w}" data-d="1" title="One frame later" aria-label="${what} one frame later">&#9654;</button></span>`;
   const tip = t => `<button type="button" class="tphelp" aria-label="Help: ${esc(t)}" data-tip="${esc(t)}">?</button>`;
-  const TABS = [['trim', 'Trim'], ['tag', 'Name tag'], ['sound', 'Sound'], ['extra', 'Extras']];
+  const TABS = [['trim', 'Clip'], ['tag', 'Tag and sound']];
   const openOnly = c => { for (const x of S.clips) x.open = x === c; };   // one clip open at a time keeps the list short
   function row(c, i, n, N){ const {num, play: isPlay} = N.get(c.id), open = c.open !== false, tab = c.tab || 'trim', pane = k => `class="tppane" data-pane="${k}"${tab === k ? '' : ' hidden'}`;
     return `<li class="tpclip" data-id="${c.id}">
@@ -434,24 +571,25 @@ window.TopPlays = (() => {
         <div><div class="tpvhead"><span>Keep this part</span>${tip('Drag the two handles to cut the start and the end. The small arrows move one frame at a time.')}</div>
           ${bar('tptrimbar', 'in', 'out', 'Start of the clip', 'End of the clip')}
           <div class="tptimes">${nud('in', 'Start')}<span data-o="in"></span><span class="tpgrow"></span><span data-o="len"></span><span class="tpgrow"></span><span data-o="out"></span>${nud('out', 'End')}</div></div>
-        <div class="tpc3"><button class="tpsm" data-act="solo">Play this clip</button><button class="tpsm" data-act="split">Split at the preview position</button>${tip('Split cuts this clip in two where the preview is. Move the preview to the spot first.')}</div>
+        <div class="tpc3"><button class="tpsm" data-act="solo">Play this clip</button><button class="tpsm" data-act="split">Split here</button>${tip('Split cuts this clip in two where the preview is. Move the preview to the spot first.')}</div>
       </div>
       <div ${pane('tag')}>
         <div class="tpc2"><label>Player name<input data-f="player" value="${esc(c.player)}" placeholder="KORR" maxlength="24" list="tproster" autocomplete="off"></label><label>Red label<input data-f="label" value="${esc(c.label)}" maxlength="34"></label><label class="tpchk"><input type="checkbox" data-f="tag" ${c.tag ? 'checked' : ''}> Name tag</label></div>
-        <div class="tpc3"><button class="tpsm" data-act="pic">${c.pic ? 'Change picture' : 'Add logo or player picture'}</button>${c.pic ? `<span class="tpfile" title="${esc(c.pic.name)}">${esc(c.pic.name)}</span><button class="tpsm" data-act="picdel">Remove picture</button>` : ''}
-          <span data-o="posrow" hidden><button class="tpsm" data-act="posreset">Put the tag back</button> <button class="tpsm" data-act="posall">Use this tag position on every clip</button></span></div>
+        <div class="tpc3"><button class="tpsm" data-act="pic">${c.pic ? 'Change picture' : 'Add picture'}</button>${c.pic ? `<span class="tpfile" title="${esc(c.pic.name)}">${esc(c.pic.name)}</span><button class="tpsm" data-act="picdel">Remove picture</button>` : ''}
+          <span data-o="posrow" hidden><button class="tpsm" data-act="posreset">Put the tag back</button> <button class="tpsm" data-act="posall">Use position on every clip</button></span></div>
         ${c.pic ? `<div class="tpc3 tpcroprow"><canvas class="tpcrop" data-crop width="192" height="192" tabindex="0" role="img" aria-label="The part of the picture that shows. Drag it, or use the arrow keys, to move the picture."></canvas><div class="tpcropside"><span class="tplab">Zoom <input type="range" data-f="picZ" min="100" max="500" step="1" value="${Math.round((c.picZ || 1) * 100)}" aria-label="Picture zoom"></span><span class="tplab" data-o="picz"></span><button class="tpsm" data-act="piccenter">Center</button><button class="tpsm" data-act="picfit">Fit to box</button>${tip('Drag the picture in the square to choose the part that shows. Zoom in to crop it.')}</div></div>` : ''}
         <div data-o="tagrow"><div class="tpvhead"><span>On screen</span>${tip('Drag the two handles to set when the name tag comes on and goes off. The bar is the part of the clip you kept.')}<span data-o="tagt"></span><span class="tpgrow"></span><button class="tpsm" data-act="tagwhole">Whole clip</button><button class="tpsm" data-act="tagall">Use on every clip</button></div>
           ${bar('tptagbar', 'tagIn', 'tagOut', 'When the name tag comes on', 'When the name tag goes off')}</div>
       </div>
-      <div ${pane('sound')}>
-        <div><div class="tpvhead"><span>Volume through the clip</span>${tip("The grey shape is the clip's sound. Click in the box to add a point, then drag it: up is louder, down is quieter. Add more points to change the volume during the clip. Double-click a point to remove it.")}<span data-o="pt"></span><span class="tpgrow"></span><button class="tpsm" data-act="ptclear" hidden>Reset</button></div>
+      <div ${pane('tag')}>
+        <div><div class="tpvhead"><span>Sound effects</span>${tip("The grey shape is the clip's sound, and the white line shows how loud it plays. Fade in starts the clip quiet and brings it up. Fade out brings it down at the end. Type how many seconds each one takes; 0 turns it off.")}<span data-o="pt"></span><span class="tpgrow"></span><button class="tpsm" data-act="ptclear" hidden>Remove old shape</button></div>
+          <div class="tpc3"><label class="tplab">Fade in <input type="number" data-f="fadeIn" min="0" max="30" step="0.1" value="${+c.fadeIn || 0}" style="width:74px" aria-label="Fade in, seconds"> s</label><label class="tplab">Fade out <input type="number" data-f="fadeOut" min="0" max="30" step="0.1" value="${+c.fadeOut || 0}" style="width:74px" aria-label="Fade out, seconds"> s</label><button class="tpsm" data-act="fxall">Use on every clip</button></div>
           <div class="tpvol" data-lane><canvas class="tpwave" width="600" height="60" aria-hidden="true"></canvas><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="tpvfill"></polygon><polyline class="tpvline"></polyline></svg><div class="tpvcut tpvl"></div><div class="tpvcut tpvr"></div></div></div>
-        <div class="tpc3"><span class="tplab">Overall volume <input type="range" data-f="vol" min="0" max="100" step="1" value="${Math.round(c.vol * 100)}" aria-label="Clip volume"></span><span class="tplab" data-o="vol"></span><button class="tpsm" data-act="mute" aria-pressed="${c.mute}">${c.mute ? 'Muted' : 'Mute'}</button></div>
+        <div class="tpc3"><span class="tplab">Overall volume <input type="range" data-f="vol" min="0" max="400" step="1" value="${Math.round(c.vol * 100)}" aria-label="Clip volume"></span><span class="tplab" data-o="vol"></span><button class="tpsm" data-act="mute" aria-pressed="${c.mute}">${c.mute ? 'Muted' : 'Mute'}</button></div>
       </div>
-      <div ${pane('extra')}>
-        ${i ? `<label class="tpchk2"><input type="checkbox" data-f="cont" ${c.cont ? 'checked' : ''}> Same play as the clip above (keeps the same number)</label>` : ''}
-        <div><div class="tpc3"><label class="tpchk2"><input type="checkbox" data-f="rp" ${c.rp ? 'checked' : ''}> Slow-motion replay after this clip</label>${tip('The replay plays right after the clip, with a REPLAY label and no clip sound.')}</div>
+      <div ${pane('trim')}>
+        ${i ? `<label class="tpchk2"><input type="checkbox" data-f="cont" ${c.cont ? 'checked' : ''}> Same play as the clip above</label>` : ''}
+        <div><div class="tpc3"><label class="tpchk2"><input type="checkbox" data-f="rp" ${c.rp ? 'checked' : ''}> Slow-motion replay</label>${tip('The replay plays right after the clip, with a REPLAY label and no clip sound.')}</div>
           ${c.rp ? `<div class="tpvhead"><span>Replay this part</span><span data-o="rpt"></span><span class="tpgrow"></span><select data-f="rpRate" aria-label="Replay speed" style="width:auto"><option value="0.5"${c.rpRate === 0.25 ? '' : ' selected'}>Half speed</option><option value="0.25"${c.rpRate === 0.25 ? ' selected' : ''}>Quarter speed</option></select></div>${bar('tprpbar', 'rpIn', 'rpOut', 'Start of the replay', 'End of the replay')}` : ''}</div>
         <div data-o="vrow" hidden><div class="tpc3"><span class="tplab">9:16 zoom <input type="range" data-f="vz" min="100" max="400" step="1" value="${Math.round((c.vz || 1) * 100)}" aria-label="Clip zoom in 9:16"></span><span class="tplab" data-o="vz"></span><button class="tpsm" data-act="vcenter">Center the clip</button>${tip('Zoom in, then drag the picture in the preview to choose the part of the clip that shows.')}</div></div>
         <p class="tpnote" data-o="vnote">To zoom and move this clip for Shorts, switch to 9:16 Shorts at the top.</p>
@@ -467,14 +605,13 @@ window.TopPlays = (() => {
     q('[data-o=sum]').textContent = (c.player.trim() ? c.player.trim().toUpperCase() + ' · ' : '') + mmss(len) + (c.rp ? ' + replay' : '') + ' · '; const o = c.pos && c.pos[S.fmt]; q('[data-o=posrow]').hidden = !(o && (o.x || o.y)); }
   function wave(li, c){ const k = li.querySelector('.tpwave'); if (!k || k.dataset.w) return; k.dataset.w = '1';
     peaksOf(c.blob).then(p => { if (!p || !k.isConnected) return; const g = k.getContext('2d'), W = k.width, H = k.height, bw = W / p.length; g.clearRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.3)'; for (let i = 0; i < p.length; i++){ const h = Math.max(1, p[i] * H); g.fillRect(i * bw, (H - h) / 2, Math.max(1, bw), h); } }); }
-  function lane(li, c, focus){ const L = li.querySelector('[data-lane]'), P = c.pts, x = t => +(t / c.dur * 100).toFixed(3), y = v => +((1 - v) * 100).toFixed(2);
+  function lane(li, c, focus){ const L = li.querySelector('[data-lane]'), P = ptsOf(c), fx = P !== c.pts, x = t => +(t / c.dur * 100).toFixed(3), y = v => +((1 - v) * 100).toFixed(2);
     const line = P.length ? [[0, y(P[0].v)], ...P.map(p => [x(p.t), y(p.v)]), [100, y(P[P.length - 1].v)]] : [[0, 0], [100, 0]], str = a => a.map(p => p.join(',')).join(' ');
     L.querySelector('.tpvline').setAttribute('points', str(line)); L.querySelector('.tpvfill').setAttribute('points', str(line.concat([[100, 100], [0, 100]])));
     L.querySelector('.tpvl').style.width = x(c.in) + '%'; L.querySelector('.tpvr').style.width = (100 - x(c.out)) + '%';
     for (const e of L.querySelectorAll('.tpvpt')) e.remove();
-    P.forEach((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tpvpt'; b.dataset.pi = i; b.style.left = x(p.t) + '%'; b.style.top = y(p.v) + '%';
-      b.setAttribute('aria-label', `Volume point at ${mmss(p.t)}: ${Math.round(p.v * 100)} percent. Arrow keys move it, Delete removes it.`); L.appendChild(b); if (i === focus) b.focus({preventScroll: true}); });
-    li.querySelector('[data-act=ptclear]').hidden = !P.length; li.querySelector('[data-o=pt]').textContent = focus != null && P[focus] ? `${mmss(P[focus].t)} · ${Math.round(P[focus].v * 100)}%` : '';
+    li.querySelector('[data-act=ptclear]').hidden = fx || !P.length; li.querySelector('[data-o=pt]').textContent = !fx && P.length ? 'Has an old volume shape.' : '';
+    for (const k of ['fadeIn', 'fadeOut']){ const e = li.querySelector(`[data-f=${k}]`); if (e && document.activeElement !== e) e.value = +c[k] || 0; }
     if (c.open !== false) wave(li, c); }
   function crop(li, c){ const k = li.querySelector('[data-crop]'); if (!k || !c.pic) return; const g = k.getContext('2d'), n = k.width; g.clearRect(0, 0, n, n);
     for (let y = 0; y < n; y += 16) for (let x = 0; x < n; x += 16){ g.fillStyle = (x + y) / 16 % 2 ? '#2E2E35' : '#3A3A42'; g.fillRect(x, y, 16, 16); }
@@ -499,30 +636,50 @@ window.TopPlays = (() => {
   const picMoved = (li, c) => { crop(li, c); T = tagTime(c); show(); };
   const peek = (c, t) => { T = startOf(c) + Math.min(Math.max(0, t - c.in), Math.max(0, c.out - c.in - 0.03)); show(); };
   const peekRp = (c, t) => { const s = segs().find(x => x.c === c && x.k === 'replay'); if (s){ T = s.start + lim((t - s.in) / s.rate, 0, s.len - 0.03); show(); } };
-  function syncControls(){ $('tpintro').checked = S.intro; $('tpoutro').checked = S.outro; $('tpfade').value = String(S.fade); $('tptrans').value = S.trans === 'hop' ? 'hop' : 'fade'; $('tphand').value = S.handoff; $('tpsfx').value = Math.round(S.sfxVol * 100); $('tpdown').checked = S.down; $('tpfit').value = S.fit; $('tpmvol').value = Math.round(S.musicVol * 100); $('tploop').checked = S.loop; }
-  function render(){ const L = $('tplist'), n = S.clips.length, N = nums(); L.innerHTML = S.clips.map((c, i) => row(c, i, n, N)).join(''); [...L.children].forEach((li, i) => { fill(li, S.clips[i]); thumb(li, S.clips[i]); }); $('tpdrop').hidden = n > 0; undoUI();
-    { const hop = S.trans === 'hop'; $('tpfadewrap').hidden = hop; $('tphandwrap').hidden = !hop; $('tpsfxwrap').hidden = !hop; }
-    $('tpintronote').textContent = intro ? 'Intro: ' + mmss(intro.v.duration) : 'No intro video chosen yet.'; $('tpintrobtn').textContent = intro ? 'Change intro video' : 'Choose intro video';
+  function syncControls(){ $('tpintro').checked = S.intro; $('tpoutro').checked = S.outro; $('tpfade').value = String(S.fade); $('tptrans').value = S.trans === 'hop' ? 'hop' : 'fade'; $('tphand').value = S.handoff; $('tpsfx').value = Math.round(S.sfxVol * 100); $('tpdown').checked = S.down; $('tpfit').value = S.fit; $('tpmvol').value = Math.round(S.musicVol * 100); $('tploop').checked = S.loop;
+    $('tpcut').checked = !!S.cutIntro; $('tploud').value = lim(+S.loud || -16, -30, -8); $('tpautoloud').checked = S.autoLoud !== false; $('tppdvol').value = Math.round(clamp(S.pdVol == null ? 1 : +S.pdVol) * 100); $('tpivol').value = Math.round(clamp(S.introVol == null ? 1 : +S.introVol) * 100); $('tpokind').value = S.outroKind === 'video' ? 'video' : 'pd'; { const o = pdS(); for (const e of $('tppdwrap').querySelectorAll('[data-pd]')) e.value = o[e.dataset.pd]; } }
+  function render(){ const L = $('tplist'), n = S.clips.length, N = nums(); L.innerHTML = S.clips.map((c, i) => row(c, i, n, N)).join(''); [...L.children].forEach((li, i) => { fill(li, S.clips[i]); thumb(li, S.clips[i]); }); $('tpdrop').hidden = n > 0; $('tpsettings').hidden = $('tpkey').hidden = $('tphint').hidden = !n; undoUI();
+    { const hop = S.trans === 'hop'; $('tpfadewrap').hidden = hop; $('tphandwrap').hidden = !hop; $('tphandlab').hidden = !S.cutIntro; const pd = S.outroKind !== 'video'; $('tpsfxwrap').hidden = !hop; $('tpovid').hidden = pd; $('tppdwrap').hidden = !pd || !S.outro; }
+    $('tpintronote').textContent = intro ? 'Intro: ' + mmss(intro.v.duration) : 'No intro video chosen yet.'; $('tpintrobtn').textContent = intro ? 'Change intro video' : 'Choose intro video'; $('tpivolwrap').hidden = !intro || !S.intro;
     $('tpoutronote').textContent = outro ? 'Outro: ' + mmss(outro.v.duration) : 'No outro video chosen yet.'; $('tpoutrobtn').textContent = outro ? 'Change outro video' : 'Choose outro video'; $('tpoutrodel').hidden = !outro;
-    $('tpmusicname').textContent = music ? music.name : ''; $('tpmusicbtn').textContent = music ? 'Change music' : 'Add background music'; $('tpmvolwrap').hidden = $('tpmusicdel').hidden = !music; }
+    $('tphousenote').textContent = S.house ? 'New clips start with: ' + houseText(S.house) + '.' : 'No house style yet. New clips copy the name tag of the clip before them.'; $('tphouseall').hidden = $('tphousedel').hidden = !S.house; $('tphouseset').disabled = !n;
+    $('tpmusicname').textContent = music ? music.name : ''; $('tpmusicbtn').textContent = music ? 'Change music' : 'Add music'; $('tpmvolwrap').hidden = $('tpmusicdel').hidden = !music; }
   const refocus = (c, sel) => { const li = liOf(c), e = li && li.querySelector(sel); if (e) e.focus({preventScroll: true}); };
-  async function addFiles(files){ if (busy) return; pause(); const failed = []; let first = null; msg('Opening the clips…');
+  async function addFiles(files){ if (busy) return; pause(); const failed = [], added = []; let first = null, note = ''; msg('Opening the clips…');
     for (const f of files){ try { const v = await mkVideo(f), l = S.clips[S.clips.length - 1], id = uid++;
-        const c = mkClip({id, name: f.name, label: l ? l.label : 'CROSSFIRE ARENA', tagIn: l ? l.tagIn : 0.4, tagOut: l ? l.tagOut : 4.4, pos: l ? JSON.parse(JSON.stringify(l.pos || {})) : {}}, f, v); S.clips.push(c); first = first || c; }
+        const c = mkClip(S.house ? {...JSON.parse(JSON.stringify(S.house)), pos: S.house.pos || {}, id, name: f.name} : {id, name: f.name, label: l ? l.label : 'CROSSFIRE ARENA', tagIn: l ? l.tagIn : 0.4, tagOut: l ? l.tagOut : 4.4, pos: l ? JSON.parse(JSON.stringify(l.pos || {})) : {}}, f, v); S.clips.push(c); added.push(c); first = first || c; }
       catch(e){ failed.push(f.name); } }
+    if (added.length && S.autoLoud !== false) note = await evenOut(added) || '';
     if (first) openOnly(first); save(); render(); if (first) T = tagTime(first); show();
-    msg(failed.length ? 'Could not open: ' + failed.join(', ') + '. Use MP4 files.' : '', failed.length ? 'err' : ''); }
+    msg(failed.length ? 'Could not open: ' + failed.join(', ') + '. Use MP4 files.' + note : note.trim(), failed.length ? 'err' : note ? 'ok' : ''); }
   async function split(c){ const s = cur && cur.k === 'clip' && cur.c === c ? cur : null, t = s ? c.in + lim(T - s.start, 0, s.len) : -1;
     if (!s || t < c.in + MINLEN || t > c.out - MINLEN){ msg('Move the preview to the spot where you want to cut, inside this clip and at least half a second from each end. Then press Split.', 'err'); return; }
     let v; try { v = await mkVideo(c.blob); } catch(e){ msg('Could not split this clip.', 'err'); return; }
-    const m = JSON.parse(JSON.stringify(metaOf(c))), b = mkClip({...m, id: uid++, in: t, out: c.out, cont: true, tag: false, open: true}, c.blob, v); b.pic = c.pic; b.rp = c.rp; c.rp = false; c.out = t;
+    const m = JSON.parse(JSON.stringify(metaOf(c))), b = mkClip({...m, id: uid++, in: t, out: c.out, cont: true, tag: false, open: true}, c.blob, v); b.pic = c.pic; b.rp = c.rp; c.rp = false; c.out = t; b.fadeIn = 0; c.fadeOut = 0;   // the fade in stays on the first half, the fade out on the second
     S.clips.splice(S.clips.indexOf(c) + 1, 0, b); openOnly(b); save(); render(); T = startOf(b); show(); msg('Split in two. The second part counts as the same play; untick that on the clip if it is a new play.', 'ok'); refocus(b, '[data-act=show]'); }
-  async function evenOut(){ if (busy) return; pause(); msg('Listening to the clips…'); const rows = [];
-    for (const c of S.clips){ if (c.mute) continue; const b = await audioOf(c.blob); if (!b) continue; const d = b.getChannelData(0), e = Math.min(d.length, Math.floor(c.out * b.sampleRate)); let s = 0, n = 0; for (let i = Math.floor(c.in * b.sampleRate); i < e; i += 4){ s += d[i] * d[i]; n++; } const r = n ? Math.sqrt(s / n) : 0; if (r > 0.003) rows.push([c, r]); }
-    if (rows.length < 2){ msg('This needs at least two clips that have sound and are not muted.', 'err'); return; }
-    const target = Math.min(...rows.map(r => r[1])); for (const [c, r] of rows) c.vol = Math.max(0.05, Math.round(target / r * 100) / 100);
-    save(); render(); show(); msg(`Evened out ${rows.length} clips: the louder ones were turned down to match the quietest. Undo puts the old volumes back.`, 'ok'); }
-
+  /* How loud a clip sounds, the way broadcasters measure it (LUFS): the sound is weighted the way ears hear it, cut into 0.4 second blocks,
+     and the silent and very quiet blocks are left out. Returns {l: loudness, peak: the highest sample} for the kept part of the clip. */
+  function loudOf(b, from, to){ const sr = b.sampleRate, i0 = Math.max(0, Math.floor(from * sr)), i1 = Math.min(b.length, Math.floor(to * sr)), n = i1 - i0, blk = Math.round(0.4 * sr), hop = Math.round(0.1 * sr); if (n < blk) return null;
+    const k = sr === 48000 ? 1 : 0, sq = new Float32Array(n); let peak = 0; if (!k && Math.abs(sr - 44100) > 1) return null;
+    const A = k ? [[1.53512485958697, -2.69169618940638, 1.19839281085285, -1.69065929318241, 0.73248077421585], [1, -2, 1, -1.99004745483398, 0.99007225036621]] : [[1.5308412300503478, -2.6509799951547297, 1.1690790799215869, -1.6636551132560204, 0.7125954280732254], [1, -2, 1, -1.9891696736297957, 0.9891990357870394]];
+    for (let c = 0; c < b.numberOfChannels; c++){ const d = b.getChannelData(c); let x1 = 0, x2 = 0, y1 = 0, y2 = 0, u1 = 0, u2 = 0, w1 = 0, w2 = 0; const [p, q] = A;
+      for (let i = 0; i < n; i++){ const x = d[i0 + i], ax = Math.abs(x); if (ax > peak) peak = ax; const y = p[0] * x + p[1] * x1 + p[2] * x2 - p[3] * y1 - p[4] * y2; x2 = x1; x1 = x; y2 = y1; y1 = y;
+        const w = q[0] * y + q[1] * u1 + q[2] * u2 - q[3] * w1 - q[4] * w2; u2 = u1; u1 = y; w2 = w1; w1 = w; sq[i] += w * w; } }
+    const bl = []; let acc = 0; for (let i = 0; i < blk; i++) acc += sq[i]; for (let st = 0; ; st += hop){ bl.push(acc / blk); if (st + hop + blk > n) break; for (let i = 0; i < hop; i++) acc += sq[st + blk + i] - sq[st + i]; }
+    const L = m => -0.691 + 10 * Math.log10(Math.max(m, 1e-12)), mean = a => a.reduce((x, y) => x + y, 0) / a.length, g1 = bl.filter(m => L(m) > -70); if (!g1.length) return null;
+    const rel = L(mean(g1)) - 10, g2 = g1.filter(m => L(m) > rel); return {l: L(mean(g2.length ? g2 : g1)) + (b.numberOfChannels === 1 ? 3.01 : 0), peak}; }   // one-channel sound plays from both speakers, which is 3 louder
+  // only: just these clips (the ones that were added a moment ago), and then the result comes back as a short note for the caller's own message
+  async function evenOut(only){ if (busy) return ''; const auto = Array.isArray(only); if (!auto) pause(); msg('Listening to the clips…'); const target = lim(+S.loud || -16, -30, -8); let n = 0; const held = [], silent = [];
+    for (const c of auto ? only : S.clips){ if (c.mute) continue; const b = await audioOf(c.blob), m = b && loudOf(b, c.in, c.out); if (!m || m.peak < 0.002){ silent.push(c.name); continue; }
+      const want = Math.pow(10, (target - m.l) / 20), top = Math.min(4, 0.89 / m.peak), g = Math.min(want, top); if (want > top * 1.06) held.push(c.name);   // never past the point where the loudest moment would distort
+      c.vol = Math.max(0.05, Math.round(g * 100) / 100); n++; }
+    if (auto) return n ? ` Volume set to match (${target} LUFS)` + (held.length ? '; too quiet to bring all the way up: ' + held.join(', ') : '') + '.' : '';
+    if (!n){ msg('None of the clips has sound to measure.', 'err'); return; }
+    save(); render(); show(); msg(`Set the volume of ${n} clip${n === 1 ? '' : 's'} to sound equally loud (${target} LUFS). Undo puts the old volumes back.` + (held.length ? ' Too quiet to bring all the way up without distorting, so still quieter than the rest: ' + held.join(', ') + '.' : '') + (silent.length ? ' No sound to measure in: ' + silent.join(', ') + '.' : ''), held.length ? 'err' : 'ok'); }
+  /* ---- house style: the settings every new clip starts with ---- */
+  const HOUSE = ['fadeIn', 'fadeOut', 'tag', 'tagIn', 'tagOut', 'label', 'pos', 'rp', 'rpRate'];
+  const houseOf = c => { const h = {}; for (const k of HOUSE) h[k] = c[k] == null ? null : JSON.parse(JSON.stringify(c[k])); return h; };
+  const houseText = h => [h.fadeIn || h.fadeOut ? `Fade in ${+h.fadeIn || 0} s, fade out ${+h.fadeOut || 0} s` : 'No fades', h.tag === false ? 'Name tag off' : `Name tag on from ${(+h.tagIn || 0).toFixed(1)} s to ${h.tagOut > 900 ? 'the end' : (+h.tagOut || 4.4).toFixed(1) + ' s'}`, h.label ? 'Red label ' + String(h.label).toUpperCase() : 'No red label', h.rp ? `Replay on, ${h.rpRate === 0.25 ? 'quarter' : 'half'} speed` : 'Replay off'].join(' · ');
   $('tplist').addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || busy) return; const li = b.closest('li'), i = S.clips.findIndex(c => c.id === +li.dataset.id), c = S.clips[i], act = b.dataset.act; if (!c) return;
     if (act === 'tab'){ c.tab = b.dataset.t; for (const x of li.querySelectorAll('[data-act=tab]')) x.setAttribute('aria-pressed', x === b); for (const x of li.querySelectorAll('[data-pane]')) x.hidden = x.dataset.pane !== c.tab; if (c.tab === 'tag' && !playing){ T = tagTime(c); show(); } save(); return; }
     if (act === 'fold'){ if (c.open === false) openOnly(c); else c.open = false; save(); render(); refocus(c, '[data-act=fold]'); return; }
@@ -540,6 +697,7 @@ window.TopPlays = (() => {
     if (act === 'posreset'){ if (c.pos) delete c.pos[S.fmt]; save(); fill(li, c); T = tagTime(c); show(); li.querySelector('[data-act=show]').focus(); return; }
     if (act === 'posall'){ const o = c.pos && c.pos[S.fmt]; for (const x of S.clips) x.pos = {...x.pos, [S.fmt]: o ? {...o} : undefined}; save(); render(); msg('Every clip now uses this tag position.', 'ok'); refocus(c, '[data-act=posall]'); return; }
     if (act === 'ptclear'){ c.pts = []; lane(li, c); save(); return; }
+    if (act === 'fxall'){ for (const x of S.clips){ x.fadeIn = +c.fadeIn || 0; x.fadeOut = +c.fadeOut || 0; if (x.fadeIn || x.fadeOut) x.pts = []; } save(); msg('Every clip now has the same fade in and fade out.', 'ok'); return; }
     if (act === 'mute'){ c.mute = !c.mute; b.setAttribute('aria-pressed', c.mute); b.textContent = c.mute ? 'Muted' : 'Mute'; fill(li, c); save(); return; }
     if (act === 'del') S.clips.splice(i, 1);
     else if (act === 'up' && i > 0) S.clips.splice(i - 1, 0, S.clips.splice(i, 1)[0]);
@@ -558,7 +716,8 @@ window.TopPlays = (() => {
       else { c.tagIn = a; c.tagOut = Math.max(v, a + 1); T = st + Math.max(0, Math.min(len - 0.03, Math.min(c.tagOut, len) - 0.56)); } }
     else if (f === 'picZ'){ c.picZ = +e.target.value / 100; T = tagTime(c); }
     else if (f === 'vz'){ c.vz = +e.target.value / 100; if (!cur || cur.c !== c) T = st + Math.min(1, len / 2); }
-    else if (f === 'vol') c.vol = +e.target.value / 100;
+    else if (f === 'vol') c.vol = lim(+e.target.value / 100, 0, 4);
+    else if (f === 'fadeIn' || f === 'fadeOut'){ c[f] = lim(+e.target.value || 0, 0, 30); if (c.fadeIn || c.fadeOut) c.pts = []; lane(li, c); return; }
     else if (f === 'in'){ c.in = Math.min(+e.target.value, c.out - MINLEN); T = st; }
     else if (f === 'out'){ c.out = Math.max(+e.target.value, c.in + MINLEN); T = st + (c.out - c.in) - 0.03; }
     fill(li, c); show(); });
@@ -566,14 +725,6 @@ window.TopPlays = (() => {
     if (c && e.target.dataset.f === 'player' && !c.pic) recall(c).then(ok => { if (!ok) return; save(); render(); T = tagTime(c); show(); msg(`Used the saved picture for ${c.player.trim().toUpperCase()}.`, 'ok'); });
     if (c && e.target.dataset.f === 'in') thumb(li, c);
     save(); });
-  $('tplist').addEventListener('pointerdown', e => { const L = e.target.closest('[data-lane]'); if (!L || busy || e.button) return; const li = L.closest('li'), c = clipOf(li); if (!c) return; e.preventDefault(); if (playing) pause();
-    const r = L.getBoundingClientRect(), at = ev => ({t: clamp((ev.clientX - r.left) / r.width) * c.dur, v: Math.round(clamp(1 - (ev.clientY - r.top) / r.height) * 100) / 100});
-    let i = e.target.dataset.pi != null ? +e.target.dataset.pi : -1;
-    if (i < 0){ const p = at(e); c.pts.push(p); c.pts.sort((a, b) => a.t - b.t); i = c.pts.indexOf(p); lane(li, c, i); peek(c, p.t); } else li.querySelector('[data-o=pt]').textContent = `${mmss(c.pts[i].t)} · ${Math.round(c.pts[i].v * 100)}%`;
-    try { L.setPointerCapture(e.pointerId); } catch(err){}
-    const move = ev => { const p = at(ev), lo = i > 0 ? c.pts[i - 1].t + 0.02 : 0, hi = i < c.pts.length - 1 ? c.pts[i + 1].t - 0.02 : c.dur; c.pts[i].t = Math.min(hi, Math.max(lo, p.t)); c.pts[i].v = p.v; lane(li, c, i); peek(c, c.pts[i].t); };
-    const up = () => { L.removeEventListener('pointermove', move); L.removeEventListener('pointerup', up); L.removeEventListener('pointercancel', up); save(); };
-    L.addEventListener('pointermove', move); L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up); });
   $('tplist').addEventListener('pointerdown', e => { const k = e.target.closest('[data-crop]'); if (!k || busy || e.button) return; const li = k.closest('li'), c = clipOf(li); if (!c || !c.pic) return; e.preventDefault(); if (playing) pause(); k.focus({preventScroll: true});
     const r = k.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, ox = c.picX || 0, oy = c.picY || 0; try { k.setPointerCapture(e.pointerId); } catch(err){} k.style.cursor = 'grabbing';
     const move = ev => { c.picX = ox + (ev.clientX - x0) / r.width; c.picY = oy + (ev.clientY - y0) / r.height; picMoved(li, c); };
@@ -581,14 +732,6 @@ window.TopPlays = (() => {
     k.addEventListener('pointermove', move); k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); });
   $('tplist').addEventListener('keydown', e => { const k = e.target.closest('[data-crop]'), d = {ArrowLeft: [-0.02, 0], ArrowRight: [0.02, 0], ArrowUp: [0, -0.02], ArrowDown: [0, 0.02]}[e.key]; if (!k || !d || busy) return; const li = k.closest('li'), c = clipOf(li); if (!c || !c.pic) return;
     e.preventDefault(); if (playing) pause(); c.picX = (c.picX || 0) + d[0]; c.picY = (c.picY || 0) + d[1]; picMoved(li, c); save(); });
-  const dropPt = (li, c, i) => { c.pts.splice(i, 1); lane(li, c, Math.min(i, c.pts.length - 1)); save(); };
-  $('tplist').addEventListener('dblclick', e => { const L = e.target.closest('[data-lane]'); if (!L || busy) return; const li = L.closest('li'), c = clipOf(li); if (!c) return;   // the lane holds the pointer, so find the point by where the click landed
-    let best = -1, bd = 15; L.querySelectorAll('.tpvpt').forEach(b => { const q = b.getBoundingClientRect(), d = Math.hypot(e.clientX - q.left - q.width / 2, e.clientY - q.top - q.height / 2); if (d < bd){ bd = d; best = +b.dataset.pi; } });
-    if (best >= 0) dropPt(li, c, best); });
-  $('tplist').addEventListener('keydown', e => { const b = e.target.closest('.tpvpt'); if (!b || busy) return; const li = b.closest('li'), c = clipOf(li), i = +b.dataset.pi, p = c && c.pts[i]; if (!p) return;
-    const d = {ArrowLeft: [-0.1, 0], ArrowRight: [0.1, 0], ArrowUp: [0, 0.05], ArrowDown: [0, -0.05]}[e.key];
-    if (d){ e.preventDefault(); if (playing) pause(); const lo = i > 0 ? c.pts[i - 1].t + 0.02 : 0, hi = i < c.pts.length - 1 ? c.pts[i + 1].t - 0.02 : c.dur; p.t = Math.min(hi, Math.max(lo, p.t + d[0])); p.v = Math.round(clamp(p.v + d[1]) * 100) / 100; lane(li, c, i); peek(c, p.t); save(); }
-    else if (e.key === 'Delete' || e.key === 'Backspace'){ e.preventDefault(); dropPt(li, c, i); } });
   /* drag a clip by its grip to reorder */
   const unmark = () => { for (const li of $('tplist').children) li.classList.remove('tpdb', 'tpda', 'tpdrag'); };
   $('tplist').addEventListener('dragstart', e => { const gp = e.target.closest('.tpgrip'); if (!gp || busy){ e.preventDefault(); return; } const li = gp.closest('li'); dragId = +li.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(dragId)); try { e.dataTransfer.setDragImage(li, 20, 20); } catch(err){} li.classList.add('tpdrag'); });
@@ -614,7 +757,7 @@ window.TopPlays = (() => {
     const up = () => { drag = false; cv.style.cursor = ''; cv.removeEventListener('pointermove', move); cv.removeEventListener('pointerup', up); cv.removeEventListener('pointercancel', up); save(); const li = liOf(c); if (li) fill(li, c); };
     cv.addEventListener('pointermove', move); cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); });
   $('tpplay').addEventListener('click', () => playing ? pause() : play());
-  $('tpscrub').addEventListener('input', e => { if (busy) return; if (playing){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur) cur.v.pause(); mEl.pause(); sfxEl.out.pause(); sfxEl.in.pause(); } hopView = true; T = +e.target.value / 100; show(); });
+  $('tpscrub').addEventListener('input', e => { if (busy) return; if (playing){ playing = false; solo = null; cancelAnimationFrame(raf); if (cur) cur.v.pause(); mEl.pause(); sfxEl.out.pause(); sfxEl.in.pause(); pdEl.pause(); } hopView = true; T = +e.target.value / 100; show(); });
   // while a clip is being worked on in the list, the preview shows the plain frame, not the wall
   for (const ev of ['input', 'pointerdown', 'keydown']) $('tplist').addEventListener(ev, () => { hopView = false; }, true);
   $('tpundo').addEventListener('click', undo); $('tpredo').addEventListener('click', redo);
@@ -626,14 +769,18 @@ window.TopPlays = (() => {
   R.addEventListener('drop', e => { if (dragId) return; e.preventDefault(); R.classList.remove('tpover'); const f = [...e.dataTransfer.files].filter(x => x.type.startsWith('video/') || /\.(mp4|mov|m4v|webm)$/i.test(x.name)); if (f.length) addFiles(f); });
   for (const b of document.querySelectorAll('[data-tpfmt]')) b.addEventListener('click', () => { if (busy) return; pause(); S.fmt = b.dataset.tpfmt; size(); save(); render(); show(); });
   const opt = (id, key, conv) => $(id).addEventListener('change', e => { if (busy) return; pause(); S[key] = conv(e.target); save(); render(); show(); });
-  opt('tpintro', 'intro', t => t.checked); opt('tpoutro', 'outro', t => t.checked); opt('tpfade', 'fade', t => +t.value); opt('tpdown', 'down', t => t.checked); opt('tpfit', 'fit', t => t.value); opt('tploop', 'loop', t => t.checked); opt('tptrans', 'trans', t => t.value); opt('tphand', 'handoff', t => { const x = lim(+t.value || 4.6, 0.5, 60); t.value = x; return x; });
-  $('tpsfx').addEventListener('input', e => { S.sfxVol = +e.target.value / 100; }); $('tpsfx').addEventListener('change', save);
+  opt('tpintro', 'intro', t => t.checked); opt('tpoutro', 'outro', t => t.checked); opt('tpfade', 'fade', t => +t.value); opt('tpdown', 'down', t => t.checked); opt('tpfit', 'fit', t => t.value); opt('tploop', 'loop', t => t.checked); opt('tptrans', 'trans', t => t.value); opt('tpokind', 'outroKind', t => t.value); opt('tpcut', 'cutIntro', t => t.checked);
+  $('tppdwrap').addEventListener('change', e => { const k = e.target.dataset.pd; if (!k || busy) return; pause(); S.pd = {...pdS(), [k]: e.target.value}; S.pd = pdS(); syncControls(); save(); render();
+    const a = segs(), h = a[a.length - 1]; if (h && h.k === 'pd'){ const o = h.o, card = o.ret + o.holdFull + o.fade + o.gap; T = h.start + (/^line/.test(k) || k === 'endCard' ? Math.min(h.len - 0.6, card + 1.2) : k === 'pullOut' || k === 'overshoot' ? 0 : Math.min(h.len - 0.05, o.ret * 0.6)); } show(); });
+  $('tppdreset').addEventListener('click', () => { if (busy) return; pause(); const o = pdS(); S.pd = {line1: o.line1, line2: o.line2}; S.pd = pdS(); syncControls(); save(); render(); show(); }); opt('tphand', 'handoff', t => { const x = lim(+t.value || 4.6, 0.5, 60); t.value = x; return x; });
+  $('tpsfx').addEventListener('input', e => { S.sfxVol = +e.target.value / 100; sfxEl.out.volume = sfxEl.in.volume = clamp(S.sfxVol); }); $('tpsfx').addEventListener('change', save);
+  $('tppdvol').addEventListener('input', e => { S.pdVol = +e.target.value / 100; pdEl.volume = clamp(S.pdVol); }); $('tppdvol').addEventListener('change', save);
   $('tpintrobtn').addEventListener('click', () => $('tpintrofile').click());
   $('tpintrofile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; pause();
     try { const v = await mkVideo(f); intro = {v, blob: f}; put('intro', f); S.intro = true; syncControls(); save(); render(); T = 0; show(); msg(''); } catch(err){ msg('Could not open that intro video. Use an MP4 file.', 'err'); } });
   $('tpoutrobtn').addEventListener('click', () => $('tpoutrofile').click());
   $('tpoutrofile').addEventListener('change', async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; pause();
-    try { const v = await mkVideo(f); outro = {v, blob: f}; put('outro', f); S.outro = true; syncControls(); save(); render(); const a = segs(); T = a[a.length - 1].start; show(); msg(''); } catch(err){ msg('Could not open that outro video. Use an MP4 file.', 'err'); } });
+    try { const v = await mkVideo(f); outro = {v, blob: f}; put('outro', f); S.outro = true; S.outroKind = 'video'; syncControls(); save(); render(); const a = segs(); T = a[a.length - 1].start; show(); msg(''); } catch(err){ msg('Could not open that outro video. Use an MP4 file.', 'err'); } });
   $('tpoutrodel').addEventListener('click', () => { pause(); outro = null; del('outro'); save(); render(); show(); $('tpoutrobtn').focus(); });
   $('tpmusicbtn').addEventListener('click', () => $('tpmusicfile').click());
   const setMusic = (blob, name) => new Promise(res => { const url = URL.createObjectURL(blob), a = new Audio(); a.onloadedmetadata = () => { if (music) URL.revokeObjectURL(mEl.src); music = {blob, name}; mEl.src = url; res(true); }; a.onerror = () => { URL.revokeObjectURL(url); res(false); }; a.src = url; });
@@ -641,7 +788,13 @@ window.TopPlays = (() => {
     if (await setMusic(f, f.name)){ put('music', f); save(); render(); msg(''); } else msg('Could not open that music file. Use MP3, WAV or M4A.', 'err'); });
   $('tpmusicdel').addEventListener('click', () => { pause(); if (music) URL.revokeObjectURL(mEl.src); music = null; mEl.removeAttribute('src'); del('music'); save(); render(); $('tpmusicbtn').focus(); });
   $('tpmvol').addEventListener('input', e => { S.musicVol = +e.target.value / 100; mEl.volume = clamp(S.musicVol); }); $('tpmvol').addEventListener('change', save);
-  $('tpeven').addEventListener('click', evenOut);
+  $('tpivol').addEventListener('input', e => { S.introVol = +e.target.value / 100; for (const x of A) if (x.k === 'intro') x.vol = S.introVol; if (cur && cur.k === 'intro') cur.vol = S.introVol; }); $('tpivol').addEventListener('change', save);
+  $('tpeven').addEventListener('click', () => evenOut());
+  $('tpautoloud').addEventListener('change', e => { S.autoLoud = e.target.checked; save(); });
+  $('tploud').addEventListener('change', e => { S.loud = lim(Math.round(+e.target.value) || -16, -30, -8); e.target.value = S.loud; save(); });
+  $('tphouseset').addEventListener('click', () => { if (busy) return; const c = S.clips.find(c => c.open !== false) || S.clips[0]; if (!c) return; S.house = houseOf(c); save(); render(); msg('House style set from ' + c.name + '. Every clip you add from now on starts with it.', 'ok'); });
+  $('tphouseall').addEventListener('click', () => { if (busy || !S.house) return; pause(); for (const c of S.clips) for (const k of HOUSE) if (k !== 'label' && S.house[k] != null){ c[k] = JSON.parse(JSON.stringify(S.house[k])); if ((k === 'fadeIn' || k === 'fadeOut') && c[k]) c.pts = []; } save(); render(); show(); msg('Every clip now uses the house style. Each clip kept its own red label. Undo puts the old settings back.', 'ok'); });
+  $('tphousedel').addEventListener('click', () => { if (busy) return; S.house = null; save(); render(); $('tphouseset').focus(); });
   addEventListener('keydown', e => { if ($('tp').hidden) return; const tag = e.target.tagName, typing = tag === 'TEXTAREA' || (tag === 'INPUT' && !/^(range|checkbox|file)$/.test(e.target.type));
     if ((e.ctrlKey || e.metaKey) && !e.altKey && /^[zy]$/i.test(e.key)){ if (typing) return; e.preventDefault(); (e.key.toLowerCase() === 'y' || e.shiftKey) ? redo() : undo(); return; }
     if (e.code !== 'Space' || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(tag)) return; e.preventDefault(); playing ? pause() : play(); });
@@ -678,16 +831,17 @@ window.TopPlays = (() => {
     for (const s of a){ if (s.mute || s.vol <= 0) continue; const b = await audioOf(s.blob); if (!b){ if (s.k === 'clip') quiet.push(s.c.name); continue; } any = true;
       const src = off.createBufferSource(), g = off.createGain(), fi = s.afi, fo = s.afo, end = s.start + s.len; src.buffer = b;
       if (fi || fo){ g.gain.setValueAtTime(fi ? 0 : s.vol, s.start); if (fi) g.gain.linearRampToValueAtTime(s.vol, s.start + fi); if (fo){ g.gain.setValueAtTime(s.vol, Math.max(s.start + fi, end - fo)); g.gain.linearRampToValueAtTime(0, end); } } else g.gain.value = s.vol;
-      let node = src; const P = s.c && s.c.pts;
+      let node = src; const P = s.c && ptsOf(s.c);
       if (P && P.length){ const k = off.createGain(); k.gain.setValueAtTime(curve(P, s.in), s.start); for (const p of P) if (p.t > s.in && p.t < s.out) k.gain.linearRampToValueAtTime(p.v, s.start + p.t - s.in); k.gain.linearRampToValueAtTime(curve(P, s.out), end); src.connect(k); node = k; }
       node.connect(g).connect(off.destination); src.start(s.start, s.in, s.len); }
     if (music){ const b = await audioOf(music.blob), [ms, me] = musicSpan(a); if (b && me > ms){ any = true; const src = off.createBufferSource(), g = off.createGain(); src.buffer = b; src.loop = true;
         g.gain.setValueAtTime(S.musicVol, ms); g.gain.setValueAtTime(S.musicVol, Math.max(ms, me - 1)); g.gain.linearRampToValueAtTime(0, me); src.connect(g).connect(off.destination); src.start(ms); src.stop(me); } }
     if (S.sfxVol > 0) for (const h of a) if (h.k === 'hop') for (const [n, at] of [['out', h.start - h.pull], ['in', h.start + 0.05]]){ const b = await sfxBuf(n); if (!b) continue; any = true; const src = off.createBufferSource(), g = off.createGain(); src.buffer = b; g.gain.value = S.sfxVol; src.connect(g).connect(off.destination); src.start(Math.max(0, at)); }
+    { const ph = a[a.length - 1]; if (ph && ph.k === 'pd' && S.pdVol > 0){ const tr = await pdTrack(ph); if (tr && tr.buf){ any = true; const src = off.createBufferSource(), g = off.createGain(), w = ph.start - ph.pull - tr.lead; src.buffer = tr.buf; g.gain.value = S.pdVol; src.connect(g).connect(off.destination); src.start(Math.max(0, w), Math.max(0, -w)); } } }
     return {buf: any ? await off.startRendering() : null, quiet}; }
   async function build(fmt, note){ const a = segs(), v = fmt === 'v', W = v ? 1080 : 1920, H = v ? 1920 : 1080, N = Math.max(1, Math.round(a.total * FPS));
     if (!window.Mp4Muxer) await addScript('https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/build/mp4-muxer.js');
-    msg(note + 'Getting the sound ready…'); const {buf, quiet} = await mixAudio(a); if (a.hop) await wallLoad(a);
+    msg(note + 'Getting the sound ready…'); const {buf, quiet} = await mixAudio(a); if (a.plan) await wallLoad(a);
     let cfg = null; for (const codec of ['avc1.64002a', 'avc1.4d002a', 'avc1.42002a']) for (const hardwareAcceleration of ['prefer-hardware', 'prefer-software', 'no-preference']){ if (cfg) break; const x = {width: W, height: H, bitrate: 12e6, framerate: FPS, codec, hardwareAcceleration}; try { if ((await VideoEncoder.isConfigSupported(x)).supported) cfg = x; } catch(e){} }
     if (!cfg) throw new Error('This browser cannot make MP4 videos. Use Chrome or Edge');
     let acfg = null, aname = ''; if (buf) for (const [codec, name] of [['mp4a.40.2', 'aac'], ['opus', 'opus']]){ const x = {codec, sampleRate: SR, numberOfChannels: 2, bitrate: 192000}; try { if ((await AudioEncoder.isConfigSupported(x)).supported){ acfg = x; aname = name; break; } } catch(e){} }
@@ -711,7 +865,7 @@ window.TopPlays = (() => {
   // things worth a second look before a long export
   async function issues(){ const out = [], N = nums();
     if (S.intro && !intro) out.push({t: 'No intro video is chosen, so the video will start without one.'});
-    if (S.outro && !outro) out.push({t: 'No outro video is chosen, so the video will end without one.'});
+    if (S.outro && S.outroKind === 'video' && !outro) out.push({t: 'No outro video is chosen, so the video will end without one.'});
     for (const c of S.clips){ const n = N.get(c.id), who = `Play ${n.num}${n.play ? '' : ' (continued)'}, ${c.name}`, len = c.out - c.in, [a, b] = tagWin(c);
       if (c.tag && !c.player.trim()) out.push({t: `${who}: the name tag has no player name.`, id: c.id});
       if (c.tag && b - a <= 0.9) out.push({t: `${who}: too short to show the name tag.`, id: c.id});
@@ -726,7 +880,7 @@ window.TopPlays = (() => {
       for (let i = 0; i < fmts.length; i++){ const r = await build(fmts[i], fmts.length > 1 ? `Video ${i + 1} of ${fmts.length}. ` : ''), name = `crossfire-top-plays-${fmts[i] === 'v' ? '9x16' : '16x9'}.mp4`; saveAs(r.blob, name); last = r; lastAll.push(r); done.push(`${name} (${mmss(r.secs)}, ${Math.round(r.blob.size / 1048576)} MB${r.sound ? '' : ', no sound'})`); if (i < fmts.length - 1) await sleep(800); }
       msg(`Saved to your Downloads folder: ${done.join(' and ')}.` + (last.quiet.length ? ' No sound could be read from: ' + last.quiet.join(', ') + '.' : '') + (fmts.length > 1 ? ' If only one file arrived, allow this page to download more than one file.' : ''), 'ok'); }
     catch(err){ msg((err.message === 'cancelled' ? 'Stopped.' : 'Could not make the video: ' + err.message + '.') + (done.length ? ' Already saved: ' + done.join(', ') + '.' : ' No video was saved.'), 'err'); }
-    busy = false; $('tpexport').textContent = 'Download video'; for (const e of $('tp').querySelectorAll('button,input,select')) if ('was' in e.dataset){ e.disabled = e.dataset.was === '1'; delete e.dataset.was; }
+    busy = false; $('tpexport').textContent = 'Download'; for (const e of $('tp').querySelectorAll('button,input,select')) if ('was' in e.dataset){ e.disabled = e.dataset.was === '1'; delete e.dataset.was; }
     undoUI(); show(); }
   async function askExport(fmts){ if (busy){ cancel = true; return; } pause();
     if (!S.clips.length){ msg('Add at least one clip first.', 'err'); return; }
@@ -734,14 +888,15 @@ window.TopPlays = (() => {
     msg('Checking the clips…'); const list = await issues(); msg('');
     if (!list.length) return runExport(fmts);
     want = fmts; $('tpchecklist').innerHTML = list.map(x => `<li><span>${esc(x.t)}</span>${x.id ? `<button class="tpsm" data-goto="${x.id}">Show</button>` : ''}</li>`).join(''); $('tpcheck').hidden = false; $('tpcheckgo').focus(); $('tpcheck').scrollIntoView({block: 'nearest'}); }
-  $('tpexport').addEventListener('click', () => askExport([S.fmt]));
-  $('tpexport2').addEventListener('click', () => askExport(['h', 'v']));
+  $('tpexport').addEventListener('click', () => { if (busy){ cancel = true; return; } pause(); $('tpcheck').hidden = true; if (!S.clips.length){ msg('Add at least one clip first.', 'err'); return; } $('tpshape').hidden = false; $('tpshape').querySelector(`[data-shape=${S.fmt}]`).focus(); $('tpshape').scrollIntoView({block: 'nearest'}); });
+  $('tpshape').addEventListener('click', e => { const b = e.target.closest('[data-shape]'); if (!b) return; $('tpshape').hidden = true; askExport(b.dataset.shape.split('')); });
+  $('tpshapeback').addEventListener('click', () => { $('tpshape').hidden = true; $('tpexport').focus(); });
   $('tpcheckgo').addEventListener('click', () => runExport(want));
   $('tpcheckback').addEventListener('click', () => { $('tpcheck').hidden = true; $('tpexport').focus(); });
   $('tpchecklist').addEventListener('click', e => { const b = e.target.closest('[data-goto]'), c = b && S.clips.find(c => c.id === +b.dataset.goto); if (!c || busy) return; pause(); openOnly(c); c.tab = 'tag'; save(); render(); T = tagTime(c); show(); const li = liOf(c); li.scrollIntoView({block: 'nearest'}); li.querySelector('[data-f=player]').focus({preventScroll: true}); });
 
   /* ---- start up ---- */
-  const fonts = () => Promise.all(["italic 900 300px Inter", "900 36px Inter", "700 17px Inter"].map(f => document.fonts.load(f, '7KORR').catch(() => {})));
+  const fonts = () => Promise.all(["italic 900 300px Inter", "900 36px Inter", "700 17px Inter", "900 96px Inter", "700 54px Inter"].map(f => document.fonts.load(f, '7KORR').catch(() => {})));
   async function restore(){ let j = null; try { j = JSON.parse(localStorage.getItem(KEY)); } catch(e){}
     if (j){ for (const k of SET) if (k in j) S[k] = j[k]; uid = Math.max(uid, +j.uid || 1); }
     syncControls(); size(); rosterList();
@@ -749,6 +904,9 @@ window.TopPlays = (() => {
     const own = await get('intro'); if (own) ib = own;
     if (ib) try { intro = {v: await mkVideo(ib), blob: ib}; } catch(e){}
     const ob = await get('outro'); if (ob) try { outro = {v: await mkVideo(ob), blob: ob}; } catch(e){}
+    if (j && !('outroKind' in j)){ S.outroKind = outro ? 'video' : 'pd'; syncControls(); }   // a show saved before the power-down outro keeps the outro video it had
+    if (j && !('pdVol' in j) && j.sfxVol != null){ S.pdVol = clamp(+j.sfxVol); syncControls(); }   // the outro used to share the transition's volume
+    S.pd = pdS();
     const blobs = new Map();
     for (const m of (j && j.clips) || []){ const fk = m.fk || 'c' + m.id; if (!blobs.has(fk)) blobs.set(fk, await get(fk)); const blob = blobs.get(fk); if (!blob) continue;
       try { const c = mkClip(m, blob, await mkVideo(blob)); uid = Math.max(uid, c.id + 1); stored.add(c.fk);
